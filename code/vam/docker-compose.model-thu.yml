@@ -1,0 +1,11 @@
+# Thay hai dịch vụ mô hình cần GPU bằng bản chạy CPU để thử. Xem model-thu/README.md.
+services:
+  model-thu:
+    image: vam-model-thu:dev
+    build: ./model-thu
+    pull_policy: never
+    networks:
+      default:
+        aliases:
+          - image-object-detection
+          - point-cloud-object-detection

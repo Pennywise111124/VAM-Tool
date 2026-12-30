@@ -1,0 +1,1 @@
+{"compilerOptions":{"baseUrl":".","paths":{"/@/utils/auth":["./dang_nhap_gia.ts"]}}}

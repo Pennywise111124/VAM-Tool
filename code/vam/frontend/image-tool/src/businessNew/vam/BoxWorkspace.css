@@ -1,0 +1,89 @@
+.image-tool-layout:has(.vam-header) {
+  --results-width: 300px;
+  color-scheme: dark;
+  background: #1e1f22;
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+}
+.image-tool-layout:has(.vam-header) .operation-wrap {
+  flex: 0 0 var(--results-width);
+  box-sizing: border-box;
+}
+.image-tool-layout:has(.vam-header) .main-wrap { min-width: 0; }
+.image-tool-editor:has(.vam-header) .main-container :is(.editor-wrap, .editor-render) {
+  min-height: 0;
+  background: #1e1f22;
+}
+.image-tool-layout:has(.vam-header) :is(.vam-dock, .vam-frames, .vam-inspector) {
+  background: #2b2a2e;
+  color: #fff;
+  font-family: inherit;
+}
+.image-tool-layout:has(.vam-header) :is(.vam-header, .vam-side, .vam-dock, .vam-frames) :focus-visible {
+  outline: 3px solid #57ccef !important;
+  outline-offset: 2px;
+}
+
+/* Place, size and layer of the drop-down come from shared/editor.css, as in the 3D tool. */
+.vam-header .vam-side.vam-drop {
+  right: 8px;
+  box-sizing: border-box;
+  white-space: normal;
+  background: #2b2a2e;
+}
+.vam-header .vam-drop summary { padding-right: 44px; }
+.vam-header .vam-drop details { margin: 0; }
+.vam-header .vam-drop .feedback-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+}
+.vam-header .vam-drop .feedback-close:hover { background: #3a393e; }
+.vam-header .vam-drop button.accent { background: #3a393e; border-color: #57575c; }
+.vam-header .vam-drop .body + .body { border-top: 1px solid #3a393e; }
+
+.vam-inspector.vam-side { border-left: 1px solid #3a393e; }
+/* Objects lie under their classes, in the look of the list in the 3D editor. */
+.vam-inspector.vam-side { background: #2a2a2c; }
+.vam-inspector h3 { display: flex; align-items: center; justify-content: space-between; height: 30px; margin: 0; padding: 0 6px 0 12px; background: #1e1f23; color: #bdbdbd; font-size: 14px; font-weight: 600; }
+.vam-inspector .more { position: relative; }
+.vam-inspector.vam-side .more > button:first-child { display: block; width: 28px; height: 24px; padding: 0; border: 0; background: transparent; color: #bec1ca; }
+.vam-inspector.vam-side .more > button:first-child:hover { color: #fff; }
+.vam-inspector .more svg { display: block; margin: auto; width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.vam-inspector.vam-side .more .all { position: absolute; z-index: 4; top: 26px; right: 0; width: max-content; white-space: nowrap; font-weight: 400; box-shadow: 0 6px 20px #0007; }
+.vam-inspector .class-head { padding-left: 6px; }
+.vam-inspector .class-head:hover { background: #353841; }
+.vam-inspector .class-head.on { background: #424d6d; }
+.vam-inspector .group .card { margin-left: 20px; }
+.vam-inspector.vam-side .card { border-radius: 6px; margin-bottom: 3px; }
+.vam-inspector :is(.head, .class-head) { display: flex; align-items: center; height: 26px; padding-right: 4px; }
+.vam-inspector .class-head { height: 30px; }
+.vam-inspector .class-head span { margin-left: 2px; }
+.vam-inspector :is(.head, .class-head) .arrow { flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; }
+.vam-inspector :is(.head, .class-head) svg { display: block; margin: auto; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform .15s; }
+.vam-inspector :is(.head, .class-head) .arrow[aria-expanded='true'] svg { transform: rotate(90deg); }
+.vam-inspector :is(.head, .class-head) .eye svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.vam-inspector :is(.head, .class-head) .eye[aria-pressed='true'] { color: #57ccef; }
+.vam-inspector :is(.head, .class-head) .item { display: flex; flex: 1; align-items: center; min-width: 0; height: 26px; padding: 0 6px 0 0; font-size: 13px; white-space: nowrap; }
+.vam-inspector :is(.head, .class-head) :is(.dot, b) { flex: none; }
+.vam-inspector :is(.class-head, .frame-tags .head) b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vam-inspector :is(.head, .class-head) small { min-width: 0; margin: 0 0 0 6px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; }
+.vam-inspector.vam-side .card .detail { padding: 4px 6px 6px; }
+.vam-inspector .box-empty { padding: 12px; font-size: 13px; }
+.vam-inspector .group b { font-weight: 400; }
+
+/* Undo and redo come from the tools column. */
+#vam-steps { display: flex; gap: 2px; }
+.vam-frames .start:has(#vam-steps:empty) { display: none; }
+
+/* The search stays in sight above a long list. */
+.vam-inspector .results-bar { position: sticky; top: 0; z-index: 5; }
+.vam-inspector .card { scroll-margin-top: 42px; }
+.vam-inspector .frame-tags { padding-bottom: 6px; }
+.vam-inspector .frame-tags .card { margin-left: 6px; }
+.vam-inspector .frame-tags .head b { font-weight: 400; }

@@ -1,0 +1,38 @@
+/* The side panel and header buttons of a VAM task, in the look of the original editors */
+.vam-side { position: absolute; inset: 0; overflow: auto; padding: 0 0 16px; background: #3a393e; color: #fff; font: 14px/1.5 'Segoe UI', sans-serif; text-align: left; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #57575c transparent; }
+.vam-side.flat { position: static; overflow: visible; padding: 0; background: transparent; }
+.vam-side.flat > .body { background: #1e1f23; }
+.vam-side nav { padding: 8px 12px; }
+.vam-side a { color: #57ccef; }
+.vam-side details { margin-bottom: 6px; background: #2b2a2e; }
+.vam-side summary { padding: 9px 12px; background: #1e1f22; color: #fff; font-weight: 600; cursor: pointer; }
+.vam-side summary::marker { color: #bec1ca; font-size: 11px; }
+.vam-side .body { padding: 8px 10px 10px; }
+.vam-side p, .vam-side small { display: block; margin: 4px 0; color: #bec1ca; }
+.vam-side .warn, .vam-side [role='alert'] { color: #fcb17a; }
+.vam-side label.line { display: block; margin: 0 0 8px; color: #bec1ca; }
+.vam-side button, .vam-side select, .vam-side textarea, .vam-side input:not([type='checkbox']):not([type='range']) { box-sizing: border-box; max-width: 100%; padding: 5px 9px; border: 1px solid #57575c; border-radius: 6px; background: #1e1f22; color: #fff; font: inherit; }
+.vam-side button { background: #4a494f; white-space: normal; cursor: pointer; }
+.vam-side label.line select, .vam-side textarea { display: block; width: 100%; margin-top: 3px; }
+.vam-side button:hover:enabled { border-color: #57ccef; }
+.vam-side button.accent { border-color: #60a9fe; background: #2f6fb8; }
+.vam-side :disabled:not(fieldset) { opacity: .55; cursor: default; }
+.vam-side :focus-visible, .vam-act:focus-visible { outline: 2px solid #ffce76 !important; }
+.vam-side .card { margin-bottom: 4px; border: 1px solid transparent; border-radius: 4px; background: #1e1f22; }
+.vam-side .card.on { border-color: #57ccef; }
+.vam-side .item, .vam-side .cloud-row { display: block; width: 100%; padding: 6px 9px; border: 0; background: transparent; text-align: left; }
+.vam-side .item:hover, .vam-side .cloud-row:hover { background: #ffffff14; }
+.vam-side .dot { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
+.vam-side .detail { padding: 6px 9px 9px; border-top: 1px solid #3a393e; }
+.vam-side .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin-bottom: 6px; }
+.vam-side .row > span:first-child { flex: 1 1 90px; min-width: 0; color: #bec1ca; }
+.vam-side .row > select { flex: 1 1 120px; width: 120px; min-width: 0; }
+.vam-act { height: 32px; margin-left: 8px; padding: 0 14px; border: 0; border-radius: 6px; background: #3a393e; color: #fff; font: 14px/1 -apple-system, 'Segoe UI', sans-serif; white-space: nowrap; cursor: pointer; }
+a.vam-act { display: inline-block; line-height: 32px; }
+a.vam-act:hover { color: #fff; filter: brightness(1.12); }
+.vam-act[aria-expanded='true'] { background: #57ccef; color: #10222b; }
+/* Issues and review, opened from the header next to the results */
+.vam-side.vam-drop { position: fixed; z-index: 900; inset: auto; top: 58px; width: 340px; max-height: calc(100vh - 130px); padding: 0; border: 1px solid #57575c; border-radius: 8px; box-shadow: 0 12px 40px #0007; }
+.vam-act.submit { background: #57ccef; color: #10222b; font-weight: 600; }
+.vam-act:hover:enabled { filter: brightness(1.12); }
+.vam-act:disabled { opacity: .5; cursor: default; }

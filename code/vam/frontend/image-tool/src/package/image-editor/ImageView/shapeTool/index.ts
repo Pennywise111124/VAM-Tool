@@ -1,0 +1,25 @@
+import ShapeTool, { ToolEvent } from './ShapeTool';
+import RectTool from './RectTool';
+import PolygonTool from './PolygonTool';
+import PolylineTool from './PolylineTool';
+import KeyPointTool from './KeyPointTool';
+import { EllipseTool, PointsTool, CuboidTool } from './VamTools';
+
+export { ShapeTool, RectTool, PolygonTool, PolylineTool, KeyPointTool };
+
+export type ShapeToolCtr = new (...args: any) => ShapeTool;
+
+export const toolMap = {
+  rect: RectTool,
+  polyline: PolylineTool,
+  polygon: PolygonTool,
+  'key-point': KeyPointTool,
+  ellipse: EllipseTool,
+  points: PointsTool,
+  cuboid: CuboidTool,
+};
+
+export const allTools = toolMap as Record<string, ShapeToolCtr>;
+
+export type IToolName = keyof typeof toolMap;
+export type { ToolEvent };

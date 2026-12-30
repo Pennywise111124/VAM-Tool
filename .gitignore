@@ -1,0 +1,38 @@
+# Mật khẩu, cấu hình riêng
+.env
+.env.*
+!.env.example
+# Cấu hình build của giao diện, không có bí mật
+!/code/vam/frontend/main/.env
+!/code/vam/frontend/main/.env.development
+!/code/vam/frontend/main/.env.production
+!/code/vam/frontend/main/.env.test
+
+# Dữ liệu gốc của dataset và file nặng
+/data/
+*.tfrecord
+*.parquet
+*.pcd
+!/code/vam/frontend/*/public/case-padaset/00.pcd
+*.zip
+
+# Python, Node
+__pycache__/
+*.pyc
+venv/
+.venv/
+node_modules/
+dist/
+
+# Trình soạn thảo, hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+hs_err_pid*.log
+replay_pid*.log
+
+# VAM · cấu hình máy phát triển và kết quả build cục bộ
+/code/vam/docker-compose.develop.yml
+/code/vam/backend/target/
+/code/vam/backend/logs/

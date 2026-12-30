@@ -1,0 +1,4 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM3.6 4v16c0 .22.18.4.4.4h16a.4.4 0 0 0 .4-.4V4a.4.4 0 0 0-.4-.4H4a.4.4 0 0 0-.4.4ZM6 6h3.2v12H6V6Zm4.4 0h3.2v8h-3.2V6Zm4.4 0H18v5h-3.2V6Z" fill="url(#vam_project)"/>
+<defs><linearGradient id="vam_project" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#57CCEF"/><stop offset="1" stop-color="#86E5C9"/></linearGradient></defs>
+</svg>

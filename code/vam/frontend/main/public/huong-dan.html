@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guide - VAM</title><link rel="icon" href="/vam.svg" />
+<style>
+  body { margin: 0; background: #f3f7fa; color: #18344a; font: 16px/1.65 'Segoe UI', Arial, sans-serif; }
+  main { max-width: 820px; margin: auto; padding: 32px 20px 64px; }
+  h1 { font-size: 30px; margin: 20px 0 8px; } h2 { font-size: 21px; margin: 36px 0 8px; }
+  a { color: #087568; } nav a { margin-right: 18px; }
+  code, pre { font: 14px/1.6 Consolas, monospace; background: #e6eef3; border-radius: 6px; } code { padding: 1px 5px; } pre { padding: 14px; overflow: auto; }
+</style>
+</head>
+<body><main>
+<img src="/vam.svg" width="96" alt="VAM" />
+<h1>VAM guide</h1>
+<nav><a href="#label">Labeling</a><a href="#attributes">Attributes</a><a href="#review">Review</a><a href="#manage">Managing a project</a><a href="#data">Uploading data</a><a href="#export">Export</a><a href="#api">API</a></nav>
+
+<h2 id="label">Labeling</h2>
+<ol>
+  <li>Open <b>My tasks</b> and click <b>Open editor</b>. The top bar shows <b>Editing</b>. If it shows <b>View only</b>, the task is open in another tab or it is not your turn.</li>
+  <li>Click a drawing tool in the left bar and draw. The three dots below it, or a right click on the tool, let you choose how to draw, and whether you draw a <b>Track</b> or a <b>Shape</b>. A track is one object that you follow across frames. A shape is on this frame only. After drawing, the pointer goes back to <b>Select</b>.</li>
+  <li>A track appears on every later frame. Correct it where it is off: that frame becomes a keyframe, and the boxes between two keyframes are filled in and look fainter. Press <b>Shift+O</b> on the first frame where the object is no longer in the scene. <b>K</b> turns a keyframe on or off.</li>
+  <li>To finish a polygon, click its first point, double-click or press <b>Enter</b>. Polylines end with a double-click or <b>Enter</b>, points with <b>Enter</b>. A box takes one drag.</li>
+  <li>To make neighbouring polygons share their corners, turn on <b>Snap to points of other objects</b> behind the three dots of Polygon. <b>Simplify</b> under Edit leaves out points a shape does not need.</li>
+  <li><b>Tag</b> (Shift+T) describes the whole frame, such as the weather. Pick a tag, then set its attributes under <b>Frame tags</b> in Results. Managers add tags on the <b>Create tasks</b> page.</li>
+  <li>For masks, use <b>P</b> to paint, <b>E</b> to erase and <b>[</b> <b>]</b> or <b>Shift</b> + scroll for the size. A stroke goes into the selected mask. Press <b>N</b> to start the next object. The three dots below the brush have a round or square brush, the class, and <b>Replace other masks where they overlap</b>.</li>
+  <li>In LiDAR tasks, press <b>F</b> and drag around the points of an object. The box fits itself to them. Check it in the three side views.</li>
+  <li>The bar above the image shows all frames. Green means labeled, orange means not saved yet. <b>Next empty frame</b> takes you to the next frame without labels.</li>
+  <li>Box tasks are saved when you go to another frame. Click <b>Save</b> after your last change and wait for <b>Saved</b>. Then click <b>Submit</b>.</li>
+</ol>
+<p>Click an object to select it, and an empty place to select nothing. Right-click an object to see and change its class and attributes on the spot. <b>H</b> hides the selected object. <b>Shift+K</b> locks it, so nothing can change it by mistake. <b>Shift+H</b> shows only the selected object, or hides all when nothing is selected. Press the same key again to bring them back. Hiding never changes a label. <b>Delete</b> removes a track on all frames, after a confirmation.</p>
+<p>Objects are listed under their classes. Click a class to use it for the next object. The lock, the eye and the bin beside a class work on all its objects on the frame.</p>
+<p>On a busy frame, use the bar above the results. Type an <b>ID</b> to find an object, or open the filter to list objects by class, state or attribute. The scene shows only what is listed. The eye, the lock and the arrows work on everything that is listed. Clicking an object in the scene scrolls the list to its card.</p>
+<p>On images, scroll to zoom and drag with the right mouse button to move. The settings at the bottom of the left bar change brightness, contrast, line width and opacity. Set <b>Color by</b> to <b>Object</b> to tell objects of the same class apart. This computer remembers your choice.</p>
+<p>In LiDAR tasks, scroll and drag inside a camera image to look closer. Double-click it to enlarge it. A tool that cannot be used now tells you why.</p>
+<p>Press <b>?</b> in the editor for all keyboard shortcuts. If a save was not confirmed, keep the tab open and click <b>Save</b> again.</p>
+
+<h2 id="attributes">Attributes, layers and groups</h2>
+<p>Select an object. Its card in the right panel opens and shows its class and attributes. Only the arrow closes a card, so several can stay open. Some attributes, such as brake lights, can change over time: a new value holds from this frame until the next change. The others have one value for the whole object.</p>
+<p>When two shapes overlap on an image, the one with the higher <b>Layer</b> lies in front. Use <b>Group</b> for objects that belong together, such as a truck and its trailer. Each keeps its own number and shape.</p>
+<p>Managers define attributes on the <b>Create tasks</b> page. Click a class, add a name, an input and its values, then choose <b>Save for the whole project</b>. Turn on <b>Mutable</b> if the value can change during the sequence, such as brake lights. Annotators who have a task open need to reload the page.</p>
+
+<h2 id="review">Review</h2>
+<ol>
+  <li>Open a task from <b>My tasks</b>. Click an object, a spot on the image or a LiDAR point to report an issue. The quick comments fill in common findings.</li>
+  <li>To return a task, report at least one issue in this round and give a reason.</li>
+  <li>Annotators find returned tasks under <b>To fix</b>. They correct the labels and answer each issue before they submit again.</li>
+  <li>Close the answered issues, then approve. A task is accepted after two reviews.</li>
+</ol>
+
+<h2 id="manage">Managing a project</h2>
+<ol>
+  <li>Add members. Each task needs an annotator and two reviewers, three different people.</li>
+  <li>Attach the datasets, match their classes and register a sequence.</li>
+  <li>Create tasks from the sequence and assign them. VAM warns you when two tasks of the same type share frames.</li>
+  <li>Export the accepted versions.</li>
+</ol>
+
+<h2 id="data">Uploading data</h2>
+<p>Pack everything into one zip file. Files of the same frame need the same name.</p>
+<pre>Images                 Images and LiDAR
+sequence-1/            sequence-1/
+  image_0/40.jpg         camera_config/40.json
+  image_0/41.jpg         camera_image_0/40.jpg
+                         lidar_point_cloud_0/40.pcd</pre>
+<p>Each <code>camera_config</code> file is a list with one entry per camera, in the order of <code>camera_image_0</code>, <code>camera_image_1</code> and so on. An entry has <code>camera_internal</code> (fx, fy, cx, cy), <code>camera_external</code> with 16 numbers, <code>rowMajor</code>, <code>width</code> and <code>height</code>.</p>
+<p>Classes are imported from a JSON file like <a href="/mau-lop.json" download>this example</a>. <code>toolType</code> is the shape, for example <code>BOUNDING_BOX</code> for image boxes and <code>CUBOID</code> for LiDAR boxes.</p>
+
+<h2 id="export">Export</h2>
+<p>The export button of a dataset is for data that is not part of a VAM project. It gives a zip file with the data and one JSON file per frame. Data in a VAM project is exported by its manager, from accepted versions.</p>
+
+<h2 id="api">API</h2>
+<p>Send the API token in the header <code>Authorization: Bearer &lt;token&gt;</code>. All calls are listed in <code>docs/02_Backend/08_API.md</code> of the team repository.</p>
+</main></body>
+</html>

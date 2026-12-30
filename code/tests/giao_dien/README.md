@@ -1,0 +1,13 @@
+# Kiểm tra logic của giao diện
+
+`kiem_tra_logic.ts` kiểm tra phần tính toán của giao diện VAM mà không cần trình duyệt: đổi hình giữa trình vẽ và máy chủ, gộp, tách, cắt, mặt nạ và bản kê khung. Bài này không thay phần thử nút bấm trên trình duyệt.
+
+`kiem_tra_nhan.ts` kiểm tra phần khai báo lớp, thuộc tính và đọc JSON nhãn của CVAT ở trang tạo việc. Chạy bằng lệnh dưới, thay `kiem_tra_logic.ts` bằng `kiem_tra_nhan.ts`.
+
+`kiem_tra_danh_sach.ts` kiểm tra thứ tự việc, hạn làm, tiến độ, tìm kiếm và số trang của danh sách việc. Bài này cần thêm `vue@3.2` ở bước cài gói.
+
+Chạy từ thư mục `code`, cần Docker:
+
+```powershell
+docker run --rm -v "${PWD}:/code:ro" node:16 sh -c "mkdir /t && cd /t && npm init -y >/dev/null && npm i --silent esbuild@0.17 uuid@8 && NODE_PATH=/t/node_modules npx esbuild /code/tests/giao_dien/kiem_tra_logic.ts --bundle --platform=node --tsconfig=/code/tests/giao_dien/tsconfig.json --outfile=/t/t.js --log-level=error && node t.js"
+```

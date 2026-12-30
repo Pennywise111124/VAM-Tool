@@ -1,0 +1,152 @@
+.vam-catalog, .vam-catalog-dialog {
+  font: 14px/1.5 -apple-system, "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #1d1d1f;
+  button, input, .ant-card, .ant-modal, .ant-btn { font-family: inherit; }
+  :focus-visible, .ant-input-affix-wrapper:focus-within, .ant-select-focused .ant-select-selector,
+  .ant-picker-focused, .ant-radio-wrapper:focus-within {
+    outline: 3px solid #087568 !important;
+    outline-offset: 2px;
+  }
+  .ant-input-affix-wrapper input:focus-visible { outline: none !important; }
+  .ant-input-affix-wrapper, .ant-select:not(.ant-select-customize-input) .ant-select-selector,
+  .ant-picker, .ant-form-item-control-input-content > .ant-input {
+    height: 36px;
+    border-radius: 8px;
+    box-shadow: none;
+    border-color: #8f8f95;
+    align-items: center;
+  }
+  .ant-input, .ant-select-selection-item { font-size: 14px; color: #1d1d1f; }
+  input::placeholder { color: #5c5c61; }
+  .ant-radio-checked .ant-radio-inner { border-color: #087568; }
+  .ant-radio-inner::after { background: #087568; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+}
+
+.vam-catalog {
+  background: #f5f5f7;
+  height: calc(100vh - 60px);
+  padding: 16px 24px;
+  min-width: 0;
+
+  .catalog-tools {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0 auto 16px;
+    max-width: 1240px;
+    .ant-input-affix-wrapper { width: 300px; min-width: 0; }
+  }
+  .catalog-create, .catalog-create.ant-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #087568;
+    border: none;
+    border-radius: 8px !important;
+    box-shadow: none;
+    text-shadow: none;
+    color: white;
+    cursor: pointer;
+    transition: background-color .15s;
+    &:hover { background: #065e54; color: white; }
+  }
+  .catalog-empty {
+    padding: 48px 16px;
+    text-align: center;
+    color: #5c5c61;
+    background: white;
+    border: 1px solid #e2e2e7;
+    border-radius: 12px;
+  }
+  .more {
+    position: relative;
+    flex: none;
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #1d1d1f;
+      cursor: pointer;
+      &:hover { background: #f5f5f7; }
+    }
+    .action-list {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      z-index: 10;
+      padding: 4px;
+      background: white;
+      border: 1px solid #e2e2e7;
+      border-radius: 12px;
+      .item {
+        width: 128px;
+        padding: 0 8px;
+        justify-content: flex-start;
+        span { font-size: 14px; color: inherit; }
+        img { width: 14px; margin-left: 0; }
+        &:last-child { color: #aa3b2e; }
+      }
+    }
+    &:hover, &:focus-within { .action-list { display: block; } }
+  }
+}
+
+.vam-catalog-dialog {
+  .ant-modal-content {
+    border-radius: 12px;
+    box-shadow: none;
+    color: #1d1d1f;
+    overflow-wrap: anywhere;
+  }
+  .ant-modal-header, .ant-modal-footer {
+    background: white;
+    border-color: #e2e2e7;
+    padding: 16px 20px;
+  }
+  .ant-modal-header { border-radius: 12px 12px 0 0; }
+  .ant-modal-footer { border-radius: 0 0 12px 12px; }
+  .ant-modal-title, .ant-modal-title span {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1d1d1f;
+  }
+  .ant-modal-body { padding: 20px; }
+  .ant-form-item-label {
+    white-space: normal;
+    > label { min-height: 36px; height: auto; color: #1d1d1f; font-weight: 600; }
+  }
+  .ant-modal-footer .ant-btn {
+    background: #f5f5f7;
+    color: #1d1d1f;
+    height: 36px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: none;
+    text-shadow: none;
+    &:hover { background: #e2e2e7; }
+    &.ant-btn-dangerous, &.ant-btn-danger { color: #aa3b2e; }
+    &:disabled, &[disabled] { opacity: 1; color: #5c5c61 !important; background: #f5f5f7 !important; cursor: not-allowed; }
+  }
+  &.vam-catalog-create .ant-modal-footer .ant-btn-primary {
+    background: #087568;
+    color: white;
+  }
+}

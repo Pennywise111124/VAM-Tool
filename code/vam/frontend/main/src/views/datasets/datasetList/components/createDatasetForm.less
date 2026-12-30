@@ -1,0 +1,27 @@
+.datasetForm {
+  .img-radio {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .ant-radio-wrapper {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 4px 12px;
+    margin: 0;
+    white-space: normal;
+    border: 1px solid #e2e2e7;
+    border-radius: 12px;
+    color: #1d1d1f;
+    &.ant-radio-wrapper-checked { border-color: #087568; font-weight: 600; }
+  }
+  .img-tool-form {
+    text-align: center;
+    font-size: 13px;
+    img { width: 100%; height: 72px; object-fit: contain; }
+  }
+}
