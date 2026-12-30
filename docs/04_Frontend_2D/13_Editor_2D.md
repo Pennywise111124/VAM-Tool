@@ -17,10 +17,10 @@
 |---|---|---|
 | Đa giác | Ít nhất 3 đỉnh phân biệt. Bấm lại điểm đầu, bấm đúp hoặc Enter để khép, báo cạnh tự cắt | Di chuyển một đỉnh rồi hoàn tác, đỉnh khác không đổi |
 | Cọ và tẩy | Cọ tròn hoặc vuông, vòng cỡ cọ đi theo chuột. Vẽ lên mặt nạ độ phân giải gốc, giữ lỗ và nhiều vùng rời của cùng cá thể. Có thể chọn cho nét mới thay phần chồng lên mặt nạ khác, trừ mặt nạ bị khóa | Tô hình vuông 10×10, tẩy vùng trong 2×2. Còn 96 pixel khi dùng mẫu nhị phân thẳng hàng |
-| Gợi ý | Hiện lớp nháp riêng. Nhận thì tạo thay đổi, Esc hủy | Tắt AI vẫn dùng đa giác, cọ và tẩy |
+| Gợi ý, chưa có | Hiện lớp nháp riêng. Nhận thì tạo thay đổi, Esc hủy | Tắt AI vẫn dùng đa giác, cọ và tẩy |
 | Xóa | Track xóa ở mọi khung, Shape và mặt nạ xóa ở khung đang mở. Luôn hỏi trước, báo số khung | Hoàn tác một bước thì hình về đủ mọi khung |
 
-Mặt nạ mới chưa tô gì thì bỏ qua khi lưu. Đổi lớp của mặt nạ áp dụng cho mọi khung của vật đó và tạo mã vật mới, vì mã có tên lớp. Chỉ chọn được lớp có loại `mask2d`, hiện bộ lớp chung chỉ có Xe.
+Mặt nạ mới chưa tô gì thì bỏ qua khi lưu. Đổi lớp của mặt nạ áp dụng cho mọi khung của vật đó và tạo mã vật mới, vì mã có tên lớp. Chỉ chọn được lớp có loại `mask2d`, hiện bộ lớp chung chỉ có Vehicle.
 
 Lưu mask nhị phân không mất dữ liệu. Không dùng ảnh chụp canvas làm nhãn. Kiểm TC-14 bằng cách giải mã và đếm số pixel khác nhau, phải bằng 0. Hai ảnh có cùng tổng diện tích vẫn có thể khác vị trí. Nếu tệp tải lên thất bại, giữ nháp, không cập nhật tham chiếu nhãn.
 
@@ -36,7 +36,7 @@ Lưu mask nhị phân không mất dữ liệu. Không dùng ảnh chụp canvas
 
 Tag lưu và xuất trong gói VAM với loại `tag2d`, chỉ thuộc khung được gắn, không nội suy, không gộp, tách hay nhóm. Nhãn `tag2d` cũ gắn theo lớp vật thể vẫn đọc và xuất được. Trang 2D Segmentation và 3D chưa có Tag.
 
-Trang 2D không có công cụ vẽ hộp khối, D quyết định ngày 31/12/2026. Nhãn `cuboid2d` đã có vẫn hiện, sửa và xuất được.
+Trang 2D không có công cụ vẽ hộp khối, Lead chốt ngày 31/12/2026. Nhãn `cuboid2d` đã có vẫn hiện, sửa và xuất được.
 
 ## Thiết lập hiển thị
 
@@ -44,6 +44,6 @@ Nút cuối cột trái có độ sáng, tương phản, làm mượt ảnh, đ�
 
 ## Trạng thái của vật trên thanh thời gian
 
-Tuần 1 chỉ hiện mốc có hộp đã lưu. Ở khung trống, có thể vẽ hộp và gắn lại đúng mã vật. Track luôn có mặt ở mọi khung cho tới khi đánh dấu ra khỏi cảnh. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
+Track luôn có mặt ở mọi khung cho tới khi đánh dấu ra khỏi cảnh. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
 
 Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Dấu loại theo khung chỉ còn trong dữ liệu cũ hoặc dữ liệu nhập, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).

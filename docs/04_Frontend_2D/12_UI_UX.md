@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
 
-[Mockup sáu màn hình](mockup/VAM_mockup.html) dùng để đối chiếu bố cục. Trong Xtreme1, mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D, điểm và bản đồ từ pc-tool. Giữ thanh trạng thái quyền, task, khung, phiên bản và lưu nhất quán giữa các trang. Không mang token vào URL khi điều hướng.
+**Hiện trạng ngày 31/12/2026.** Các trang đăng nhập, dự án, việc của tôi, ảnh, mặt nạ, hộp 3D và duyệt đã có trên bản web. Vùng vẽ điểm và bản đồ chưa có. [Mockup sáu màn hình](mockup/VAM_mockup.html) là bản thiết kế ban đầu, khi khác thì theo bản web. Trong Xtreme1, mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D, điểm và bản đồ từ pc-tool. Giữ thanh trạng thái quyền, task, khung, phiên bản và lưu nhất quán giữa các trang. Không mang token vào URL khi điều hướng.
 
 ## Từ đăng nhập tới hoàn thành
 
@@ -18,7 +18,7 @@
 
 ## Thanh thời gian của hộp 2D và 3D
 
-Hiển thị bằng chữ và ký hiệu riêng cho khung đã gán, hộp nội suy, khung chưa gán, khung bị xóa và vật ra khỏi cảnh. Khung chưa gán không được tính là người dùng đã xác nhận không có vật. Tuần đầu, khi chuyển từ 40 sang 41 chưa gán, ẩn ngay hình ở 40. Nếu cần kiểm tra, cho nhảy tới mốc trước hoặc sau. Tuần sau khi bật nội suy, hộp nháp có nét đứt và nhãn nguồn.
+Hiển thị bằng chữ và ký hiệu riêng cho khung đã gán, hộp nội suy, khung chưa gán, khung bị xóa và vật ra khỏi cảnh. Khung chưa gán không được tính là người dùng đã xác nhận không có vật. Việc hộp mới dùng nội suy: track có mặt ở mọi khung từ mốc đầu tới khi ra khỏi cảnh, khung giữa hai mốc được tính. Có nút nhảy tới mốc trước, mốc sau và tới khung trống kế tiếp.
 
 Trước khi xác nhận Delete, hiện mã vật, camera nếu có, số khung và các mốc lân cận cần chốt. Sau khi xóa, cho phép hoàn tác. K chỉ thay đổi mốc, X đánh dấu ra khỏi cảnh. Tắt thao tác không phù hợp với trạng thái. Xem [quy tắc dữ liệu](../03_Data/09_Du_lieu.md).
 
@@ -30,8 +30,8 @@ Thanh trên giữ tên việc, vai, trạng thái khóa và lưu. Thanh trái l�
 |---|---|---|
 | Đang gửi | Đang lưu 2 thay đổi | Cho tiếp tục vẽ, chờ xác nhận trước nộp |
 | Đã lưu | Đã lưu bản 9 | Có thể nộp nếu hết lỗi chặn |
-| Mất mạng | Tuần 1 báo chưa xác nhận, giữ tab mở. Tuần 2 báo số thay đổi còn trong nháp cục bộ | Kết nối lại, xác minh đúng phiên bản rồi đồng bộ |
-| Xung đột | Dữ liệu trên máy chủ đã đổi | Xem hai bản, giữ nháp trước khi chọn |
+| Mất mạng | Hiện báo chưa xác nhận và giữ trong tab. FR-22 sẽ báo số thay đổi còn trong nháp cục bộ | Kết nối lại, xác minh đúng phiên bản rồi đồng bộ |
+| Xung đột | Dữ liệu trên máy chủ đã đổi | Hiện chuyển sang chỉ xem và báo tải lại. FR-22 sẽ cho xem hai bản, giữ nháp trước khi chọn |
 | Chỉ xem | Người khác đang sửa hoặc bài đã khóa | Xem lịch sử, ẩn thao tác thay đổi |
 
-Phím tắt chỉ hoạt động khi vùng vẽ có tiêu điểm. Cho sửa, báo trùng và khôi phục mặc định. Luôn có nút tương đương. Dùng chữ hoặc biểu tượng kèm màu. Thử chuyển theo thứ tự bằng Tab, gõ lý do mà không kích hoạt công cụ, đổi kích thước cửa sổ rồi kiểm tra vị trí hộp với TC-13.
+Phím tắt không chạy khi đang gõ chữ. Hiện phím cố định, xem bằng phím **?**. FR-33 sẽ cho sửa, báo trùng và khôi phục mặc định. Luôn có nút tương đương. Dùng chữ hoặc biểu tượng kèm màu. Thử chuyển theo thứ tự bằng Tab, gõ lý do mà không kích hoạt công cụ, đổi kích thước cửa sổ rồi kiểm tra vị trí hộp với TC-13.

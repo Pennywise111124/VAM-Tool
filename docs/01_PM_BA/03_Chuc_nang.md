@@ -77,7 +77,29 @@ Cột tuần của FR dùng tuần nội bộ Phase 2. Cột căn cứ của NFR
 | NFR-09 | Tải 100 phiên độc lập | Mỗi phiên lưu 10 giây/lần và đổi khung 5 giây/lần. p95 lưu dưới 500 ms, 0 lỗi, đọc lại đúng | Mức đỉnh đổi khung mỗi giây báo riêng | [TC-45](../09_QA/22_Test_cases.md#tc-45) |
 | NFR-10 | Truyền đám mây điểm | Thử PCD binary_compressed theo mục 14. Tối đa 800.000 byte mỗi khung 160.000 điểm, giữ thứ tự gốc | Dự toán 128 Mbps ở mức chuẩn và 640 Mbps ở mức đỉnh, chỉ tính dữ liệu điểm | [TC-43](../09_QA/22_Test_cases.md#tc-43) |
 
-## Quản lý 36 ý tưởng
+## Hiện trạng ngày 31/12/2026
+
+Đọc từ mã và minh chứng. “Có” nghĩa là chức năng đã chạy, chưa có nghĩa ca thử chính thức đã đạt.
+
+| Nhóm | Đã có | Còn thiếu |
+|---|---|---|
+| Tài khoản và quy trình, FR-01 đến FR-10, FR-21 | Lead cấp tài khoản, vai theo dự án, giao việc, hạn, ưu tiên, tiến độ, hủy và khôi phục việc, hai vòng duyệt khác người, góp ý, trả bài mở thẳng chỗ lỗi, nghiệm thu, mở lại, khóa sửa và kiểm tra phiên bản | Buộc đổi mật khẩu lần đầu. So hai bản khi xung đột |
+| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D | Gói cho điểm và làn. COCO, KITTI. Bản đồ |
+| Ảnh, FR-16a, FR-16b | Hộp, đa giác, đường, điểm, elip, thẻ khung, cọ, tẩy, bắt điểm, giảm đỉnh, lỗ, cắt, nối | Nội suy cho hình khác hộp và cho mặt nạ |
+| Hộp 3D, FR-16c, FR-23, FR-24, FR-38 | Kéo vùng tự căn, ba góc nhìn, track, mốc, nội suy trong hệ thế giới, bị che, ra khỏi cảnh, gộp, tách | Đo lại FR-23, FR-24 trên bản VAM |
+| Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Loại nhãn đã khai báo trong cơ sở dữ liệu | Lưu, trình vẽ, duyệt, xuất |
+| Chiếu và camera, FR-18, FR-31, FR-35 | Hiện hộp 3D trên ảnh theo mô hình lỗ kim | Bù chuyển động, hộp 2D nháp, chế độ tập trung |
+| Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
+| AI, FR-26 đến FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
+| QC và số đo, FR-19, FR-34 | Ngưỡng QC đã đo ở Phase 1 | Quy tắc trong máy chủ, thời gian thao tác, nguồn nhãn |
+| Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Lưu theo thời gian, nháp khi mất mạng, đổi phím |
+| Vận hành, NFR | Giới hạn mạng. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | Máy chung, sao lưu, tải 100 phiên |
+
+FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. Cần chốt cách chạy TC-41 trước v1.0. Không bỏ ca này khỏi mẫu số.
+
+## Quản lý ý tưởng
+
+Danh mục gồm 36 ý tưởng ban đầu và 13 ý tưởng bổ sung ngày 31/12/2026, nhóm G.
 
 Chức năng gắn FR theo mốc phải thông qua ca thử tương ứng. Ý tưởng chưa gắn FR cần người phụ trách, ví dụ dữ liệu và điều kiện nghiệm thu trước khi đưa vào kế hoạch.
 
@@ -87,8 +109,8 @@ Chức năng gắn FR theo mốc phải thông qua ca thử tương ứng. Ý t�
 | A2 | Siết box sát điểm sau khi đặt tay | Nên làm, FR-23 |
 | A3 | Hạ box xuống mặt đường | Nên làm, FR-37 |
 | A4 | Tự xoay đầu xe theo hướng chạy | **Mới** |
-| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | **Mới** |
-| A6 | Gộp point cloud của nhiều frame | **Mới** |
+| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | Có một phần: sau mốc cuối hộp đứng yên trong hệ thế giới. Còn thiếu các khung trước mốc đầu và nút đánh dấu. Đề xuất làm cho v1.0 |
+| A6 | Gộp point cloud của nhiều frame | Để sau, cần đo độ mượt |
 | A7 | Khóa kích thước cho cả track | Nên làm, FR-25 |
 | A8 | Xem và sửa một vật trên nhiều frame cùng lúc | Nên làm, FR-25 |
 | A9 | Nội suy giữa các frame chính | Nên làm, FR-24: tính trong hệ thế giới |
@@ -107,7 +129,7 @@ Chức năng gắn FR theo mốc phải thông qua ca thử tương ứng. Ý t�
 | D1 | Khoanh vùng hoặc quét cọ để chọn điểm | Base |
 | D2 | Lấy mọi điểm trong box 3D | Base, rồi FR-30 |
 | D3 | Tách mặt đường tự động | Nên làm, FR-37 |
-| D4 | Ẩn điểm đã gán | **Mới** |
+| D4 | Ẩn hoặc khóa điểm đã gán | Đề xuất làm cùng FR-16d |
 | D5 | Lọc điểm theo độ cao, cường độ | Nên làm, FR-37 |
 | E1 | Vẽ làn trên nền point cloud | Base |
 | E2 | Bắt dính đỉnh, tách và nối đường | Nên làm, FR-32 |
@@ -119,6 +141,19 @@ Chức năng gắn FR theo mốc phải thông qua ca thử tương ứng. Ý t�
 | F5 | Đánh dấu vật bị che, vật đã ra khỏi cảnh | Base theo FR-38, kiểm tra lại khi bật nội suy |
 | F6 | Thước đo khoảng cách | Để sau |
 | F7 | Chọn cảnh khó để gán trước | Để sau |
+| G1 | Chọn nhiều vật, đổi lớp, thuộc tính, xóa một lần | Đề xuất v1.0 |
+| G2 | Vẽ hộp 2D bằng bốn điểm mép | Đề xuất v1.0, nếu kịp |
+| G3 | Kích thước mặc định theo lớp khi vật có ít điểm | Đề xuất v1.0 |
+| G4 | Bấm một cụm điểm để gán, sau khi tách mặt đường | Đề xuất v1.0 |
+| G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | Đề xuất Phase 3 |
+| G6 | Gợi ý vạch đường từ cường độ LiDAR | Đề xuất Phase 3, làm nháp |
+| G7 | Vẽ đường song song với đường có sẵn | Đề xuất Phase 3 |
+| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Đề xuất Phase 3 |
+| G9 | Lọc nhãn theo nguồn tạo | Đề xuất cùng FR-34 |
+| G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Đề xuất Phase 3 |
+| G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Đề xuất cùng FR-27 |
+| G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Đề xuất Phase 3 |
+| G13 | Tìm vật bằng câu chữ | Để sau, cần GPU và duyệt giấy phép |
 
 ## Ưu tiên tích hợp tuần 2
 

@@ -1,6 +1,6 @@
 # Giấy phép của mã bên thứ ba
 
-VAM xây trên Xtreme1 v0.9.3, giấy phép Apache 2.0 ở `code/vam/LICENSE`.
+VAM xây trên Xtreme1 v0.9.3, giấy phép Apache 2.0 ở `code/vam/LICENSE.txt`.
 
 ## CVAT 2.81.0
 

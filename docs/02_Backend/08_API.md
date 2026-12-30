@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
 
-**Phần mở rộng cần triển khai trong backend Spring Boot của Xtreme1.** Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
+**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ hai dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, làn. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
 
 ## Đường dẫn trên trình duyệt và trong Spring
 
@@ -12,8 +12,8 @@
 |---|---|---|
 | Có sẵn | POST `/api/user/login` | POST `/user/login` |
 | Có sẵn | POST `/api/annotate/data/save` | POST `/annotate/data/save` |
-| Cần thêm | GET `/api/vam/v1/me` | GET `/vam/v1/me` |
-| Cần thêm | PATCH `/api/vam/v1/tasks/12/annotations` | PATCH `/vam/v1/tasks/12/annotations` |
+| Của VAM | GET `/api/vam/v1/me` | GET `/vam/v1/me` |
+| Của VAM | PATCH `/api/vam/v1/tasks/12/annotations` | PATCH `/vam/v1/tasks/12/annotations` |
 
 Thử bằng tài khoản được giao việc qua cùng cổng Nginx mà nhóm sử dụng. Nếu gặp 404, so URL ngoài, đường dẫn sau rewrite và mapping trong controller. Nếu gặp 401 hoặc 403, kiểm tra phiên và quyền trước khi sửa route.
 
@@ -66,8 +66,8 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | GET hoặc POST /tasks/{t}/issues | task_rev, client_op, frame, label_id hoặc vị trí, body khi tạo | Danh sách hoặc 201 lỗi thuộc vòng hiện tại |
 | POST /issues/{i}/answer, /close, /reopen | body, task_rev, client_op. Người gán gửi thêm lease_id khi trả lời | 200 lỗi cập nhật cùng phiên bản nhiệm vụ |
 | GET /tasks/{t}/snapshots, GET /tasks/{t}/snapshots/{rev} | Không có | Danh sách bản nghiệm thu gồm rev, thời điểm, băm. Bản cụ thể trả nguyên tệp đã đóng băng |
-| POST /tasks/{t}/qc, GET /projects/{p}/stats | Phiên bản cần kiểm tra hoặc phạm vi thống kê | errors, warnings hoặc số việc và thời gian theo nguồn |
-| POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
+| **Chưa có.** POST /tasks/{t}/qc, GET /projects/{p}/stats | Phiên bản cần kiểm tra hoặc phạm vi thống kê | errors, warnings hoặc số việc và thời gian theo nguồn |
+| **Chưa có.** POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
 | POST /projects/{p}/exports | snapshot_ids, format là vam | 202 job_id kèm báo cáo. Xem lại tại /jobs/{j}, tải gói tại GET /jobs/{j}/file |
 | POST /projects/{p}/imports | Thân là tệp zip, kiểu application/zip, tối đa 200 MB. Dự án phải chưa có nhiệm vụ ở đoạn đó | Mặc định chỉ kiểm tra và trả 200 báo cáo. Thêm confirm=true mới ghi, trả 202 job_id |
 | POST /projects/{p}/datasets | dataset_id | 201, gắn dataset của chính người gọi vào dự án |

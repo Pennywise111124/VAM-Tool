@@ -2,11 +2,61 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
 
+## Đầu ra từng giai đoạn
+
+Cập nhật ngày 31/12/2026. Ngày v0.5 mới là **đề xuất, chờ Lead chốt**: lùi từ 03/01 sang 06/01/2027. Nhãn điểm 3D và HD Map chưa lưu, chưa có trình vẽ và chưa xuất được, trong khi v0.5 đòi đủ năm loại. Work Plan chỉ ghi số tuần, nên ngày của Phase 3 tính tiếp từ 10/01.
+
+| Giai đoạn | Đầu ra phải có | Bằng chứng để đóng |
+|---|---|---|
+| Phase 1, tuần 1–2 | Báo cáo khảo sát dữ liệu, hệ tọa độ, công cụ. Yêu cầu hệ thống. Số đo thử ban đầu | Báo cáo nhóm và cá nhân, mã minh chứng |
+| Phase 2, khung, 28–31/12, đã qua lượt kiểm tra tự động cuối | Tài khoản, dự án, giao việc, hai vòng duyệt, khóa sửa, lịch sử. Gán, xuất và nhập lại hộp 2D, mặt nạ 2D, hộp 3D. Repo riêng cho mã | K01–K18 xong, lượt kiểm tra lại không còn lỗi, máy thứ hai dựng được |
+| Phase 2, bản nội bộ, 03/01 | Máy dùng chung cho 5 người. Lưu và mở lại được nhãn điểm và làn ở mức thử | Năm người mở việc của mình từ máy riêng |
+| Phase 2, v0.5, 06/01 | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập lại | 21/21 ca, 5 người thật làm 30 phút, không còn lỗi nghiêm trọng |
+| Phase 2, v1.0, đích 10/01 | Tự lưu, QC, nội suy, chiếu 3D lên ảnh, sửa theo track, AI gợi ý, COCO và KITTI, sao lưu | 42/42 ca A, ít nhất 7/8 ca B, bằng chứng khôi phục |
+| Phase 3, tuần 5, 11–17/01 | Đo thời gian và chất lượng cả năm loại, sửa lỗi theo kết quả khảo sát | Ít nhất 3 người gán, so gán tay với có hỗ trợ theo [mục 23](../09_QA/23_Danh_gia.md) |
+| Phase 3, tuần 6, 18–24/01 | Báo cáo kỹ thuật, hướng dẫn sử dụng, demo nhiều người từ xa, lộ trình tiếp theo | Người ngoài nhóm làm theo hướng dẫn chạy được, video demo |
+
+### Lịch chi tiết 31/12 đến 10/01
+
+| Ngày | Đầu ra cuối ngày |
+|---|---|
+| 31/12 | Khung đã kiểm tra lại, không còn mục hỏng. Tách repo |
+| 01/01 | Mỗi người dựng được trên máy mình. Chốt hợp đồng dữ liệu của nhãn điểm và làn |
+| 02/01 | Máy chung chạy. Lưu rồi mở lại được một tệp điểm và một làn. **Cổng 1, buổi tối** |
+| 03/01 | Bản nội bộ cho cả nhóm thử với ba loại nhãn đã ổn |
+| 04/01 | Có trình vẽ điểm và làn. Tự lưu và giữ nháp khi mất mạng |
+| 05/01 | Góp ý, duyệt, xuất và nhập lại điểm và làn |
+| 06/01 | Chạy 21 ca, buổi thử 5 người. **Cổng 2, buổi tối: công bố v0.5 hoặc dời** |
+| 07/01 | QC, nội suy, chiếu 3D lên ảnh chạy trên cùng bản build |
+| 08/01 | Mốc tích hợp 5/5 ca. **Cổng 3, 12 giờ trưa: ngừng thêm chức năng, quyết định ngày v1.0** |
+| 09/01 | Chạy các ca A còn lại, tải 100 phiên, thử khôi phục |
+| 10/01 | Ra v1.0 khi đủ điều kiện. Thiếu thì chuyển sang 17/01 và ghi rõ ca thiếu |
+
+| Cổng | Điều kiện qua | Nếu không qua |
+|---|---|---|
+| 1 · 02/01 | Điểm và làn lưu, mở lại đúng | Dồn thêm người cho phần chậm, báo ngày mới |
+| 2 · 06/01 | 21/21 ca | Không công bố v0.5 |
+| 3 · 08/01 | 5/5 ca tích hợp, không còn ca A nào chưa có người làm | Dời v1.0 sang 17/01. Việc đo của tuần 5 bắt đầu với các loại đã ổn |
+
+### Khớp với Work Plan
+
+| Work Plan yêu cầu | Đầu ra của VAM | Mốc |
+|---|---|---|
+| Luồng frontend và backend tối thiểu | Khung đã dựng | 31/12 |
+| Máy chủ tập trung, truy cập từ xa, dữ liệu dùng chung | Máy chung, TC-19, TC-20 | v0.5 |
+| Nội suy, xử lý hàng loạt, sửa nhiều nhãn | FR-24, FR-25 | v1.0 |
+| Phím tắt sửa được | FR-33 | v1.0 |
+| Tích hợp hiệu chuẩn, ego-pose | FR-18, nội suy trong hệ thế giới | v1.0 |
+| AI hỗ trợ, tự lan nhãn | FR-26 đến FR-31 | v1.0 |
+| QC tự động theo kích thước, hướng, ID | FR-19 | v1.0 |
+| Đánh giá tốc độ và chất lượng năm loại | Mục 23 và mục 25 | Phase 3, tuần 5 |
+| Demo nhiều người, báo cáo kỹ thuật | Mục 26 | Phase 3, tuần 6 |
+
 ## Dựng khung trước khi phân công
 
 Cập nhật tiến độ khung Xtreme1 và CVAT · Dùng bảng K01–K18 cho phần dựng khung. Mục này quy định các mốc chung và bài kiểm tra tích hợp.
 
-Lead kiểm tra một luồng tối thiểu trên mã nguồn Xtreme1 v0.9.3. Chỉ phân chia đầu việc sau khi có bản chạy lại được. Các mốc v0.5 và v1.0 dùng để kiểm tra phạm vi. Danh sách người và lịch cũ không còn là lệnh giao việc.
+Lead kiểm tra một luồng tối thiểu trên mã nguồn Xtreme1 v0.9.3. Chỉ phân chia đầu việc sau khi có bản chạy lại được. Các mốc v0.5 và v1.0 dùng để kiểm tra phạm vi. Việc được chia theo chức năng, mỗi chức năng một người chịu trách nhiệm và một người khác kiểm tra.
 
 | Thứ tự | Việc phải chứng minh | Đầu ra |
 |---|---|---|
@@ -53,7 +103,7 @@ Sau năm ca này, hoàn thiện các ca A còn thiếu và đủ ca B theo mục
 
 ## Phạm vi 3D segment và HD Map
 
-Lead chốt ngày 30/12/2026. Chưa viết mã. Chia việc cho các thành viên sau khi xong khung công việc và tách repo. Máy chủ hiện còn từ chối lưu cả hai loại nhãn này.
+Lead chốt ngày 30/12/2026. Chưa viết mã. Mỗi loại giao cho một thành viên. Máy chủ hiện còn từ chối lưu cả hai loại nhãn này.
 
 | Đợt | 3D segment | HD Map |
 |---|---|---|

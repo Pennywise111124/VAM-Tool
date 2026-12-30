@@ -43,11 +43,20 @@ flowchart TD
 - Nhãn gốc cần dùng làm đầu vào được nhập một lần có đối chiếu. Không ghi song song nhãn đang làm vào hai kho. Dự án gốc nằm ngoài phạm vi VAM tiếp tục dùng chức năng gốc. Trong phạm vi đã liên kết, chặn đường ghi gốc lên dữ liệu đã giao và kiểm quyền cả khi đọc, sao chép, tải tệp hoặc xuất. [Mục 06](06_Tich_hop_Xtreme1.md) giải thích lý do.
 - Khi mở lại một việc đã duyệt, giữ bản cũ, lập bản làm việc mới và ghi lý do. Mọi tác vụ nền mang phiên bản đầu vào. Nếu phiên bản thay đổi, trả gợi ý về trạng thái cần kiểm tra.
 
+## Hiện trạng ngày 31/12/2026
+
+| Phần | Đã chạy | Chưa có |
+|---|---|---|
+| main | Dự án, tài khoản, thành viên, tạo và theo dõi việc, việc của tôi, duyệt, xuất gói | Trang nhập gói, thống kê thời gian |
+| image-tool | Hộp và các hình 2D, mặt nạ, Tag, track, nội suy hộp | Nội suy hình khác, gợi ý AI |
+| pc-tool | Hộp 3D tự khít, ba góc nhìn, track, nội suy, chiếu lên ảnh | Nhãn điểm, lớp bản đồ, chiếu bù chuyển động |
+| Backend `vam` | Quyền, khóa, phiên bản, hai vòng duyệt, bản nghiệm thu, gói xuất và nhập của hộp 2D, mặt nạ, hộp 3D | Lưu điểm và làn, QC, AI, thống kê, sao lưu |
+
 ## Tích hợp phần thiếu từ CVAT
 
-Giữ Xtreme1 là lõi duy nhất trong khung đầu tiên. Chỉ bổ sung thành phần sau khi so chức năng bằng cùng một mẫu. Không cần thêm máy chủ CVAT, đồng bộ người dùng hoặc viết hai lần mỗi khi lưu. Phân biệt mã gốc, phần thử nghiệm Team 3 và phần mới của VAM theo [mục 06](06_Tich_hop_Xtreme1.md).
+Xtreme1 là lõi duy nhất. Track, mốc, thuộc tính, thứ tự, nhóm và cách lọc đã làm theo hành vi của CVAT. Chỉ bổ sung thành phần sau khi so chức năng bằng cùng một mẫu. Không cần thêm máy chủ CVAT, đồng bộ người dùng hoặc viết hai lần mỗi khi lưu. Phân biệt mã gốc, phần thử nghiệm Team 3 và phần mới của VAM theo [mục 06](06_Tich_hop_Xtreme1.md).
 
-Luồng kiểm chứng bắt đầu từ đăng nhập Xtreme1, chọn việc VAM, sửa nhãn trong trình vẽ sẵn có, lưu qua Spring và kiểm tra lại từ máy thứ hai. Chỉ sau khi luồng này hoạt động mới thay hoặc bổ sung công cụ còn thiếu. Dùng luồng này để phát hiện lỗi tích hợp trước khi mở rộng phạm vi.
+Luồng kiểm chứng bắt đầu từ đăng nhập Xtreme1, chọn việc VAM, sửa nhãn trong trình vẽ sẵn có, lưu qua Spring và kiểm tra lại từ máy thứ hai. Luồng này đã chạy trên một máy, còn cần thử trên hai máy tính. Chạy lại luồng sau mỗi lần ghép chức năng mới.
 
 ## Bằng chứng và giới hạn
 

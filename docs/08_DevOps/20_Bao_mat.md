@@ -33,7 +33,7 @@ Thử với hai phiên độc lập của cùng người dùng. Đăng xuất �
 
 ## Sổ nguồn và giấy phép
 
-**D-05 được Nguyễn Văn Đại (Lead) duyệt ngày 29/12/2026.** Trong PoC nội bộ, cho phép hai dịch vụ [MySQL Community](https://www.mysql.com/products/community/) (GPL) và [MinIO](https://github.com/minio/minio/blob/master/LICENSE) (AGPLv3) chạy riêng, giữ nguyên mã. Đây là quyết định về tiêu chí NFR-07 trong nhóm. Vẫn phải tuân thủ giấy phép thực tế. Khi sửa dịch vụ, thay cách phân phối hoặc mở rộng ngoài PoC, rà lại trước khi dùng.
+**D-05 được Lead duyệt ngày 29/12/2026.** Trong PoC nội bộ, cho phép hai dịch vụ [MySQL Community](https://www.mysql.com/products/community/) (GPL) và [MinIO](https://github.com/minio/minio/blob/master/LICENSE) (AGPLv3) chạy riêng, giữ nguyên mã. Đây là quyết định về tiêu chí NFR-07 trong nhóm. Vẫn phải tuân thủ giấy phép thực tế. Khi sửa dịch vụ, thay cách phân phối hoặc mở rộng ngoài PoC, rà lại trước khi dùng.
 
 Mã nhóm viết và thư viện đóng gói trong image frontend hoặc backend phải có giấy phép MIT, Apache 2.0, BSD hoặc được duyệt riêng. Tách mã nguồn, image nền, dịch vụ, dữ liệu và trọng số mô hình. Ghi tên, phiên bản, mã băm, nguồn, tệp LICENSE và NOTICE nếu có, cách dùng, thay đổi, người duyệt và ngày.
 

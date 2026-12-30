@@ -2,14 +2,16 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 3
 
-**Luồng cần kiểm tra trên Xtreme1 đã tích hợp VAM.** Mở “My tasks” trên trang chính. Từ đó chọn nhiệm vụ để vào trình vẽ ảnh hoặc LiDAR theo phân công. Nếu máy chỉ có bản gốc, các màn hình quản lý nhiệm vụ VAM chưa xuất hiện. Có thể xem [mockup](../04_Frontend_2D/mockup/VAM_mockup.html). Tên nút và phím cần xác nhận trên bản chạy thật trước bàn giao. Chuẩn bị tài khoản được cấp và đúng mạng dự án.
+**Luồng cần kiểm tra trên Xtreme1 đã tích hợp VAM.** Mở “My tasks” trên trang chính. Từ đó chọn nhiệm vụ để vào trình vẽ ảnh hoặc LiDAR theo phân công. Chuẩn bị tài khoản được Lead cấp và đúng mạng dự án. Tên nút dưới đây lấy từ bản ngày 31/12/2026. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Điểm 3D và làn chưa mở được.
 
 ## Quản lý
 
-1. Vào Quản lý, chọn dự án thử và danh mục lớp. Thêm người gán, người duyệt 1 và người duyệt 2 khác nhau.
-2. Chọn Nạp dữ liệu, chọn đoạn đã đăng ký. Đọc số khung, camera, điểm, tư thế và bản đồ. Nếu thiếu thành phần bắt buộc, ghi mã tiến trình cho người quản trị.
-3. Chọn khoảng khung, tạo từng việc theo loại nhãn. Thử một việc hộp ảnh trước. Kiểm tra người nhận trong danh sách.
-4. Sau nghiệm thu, chọn bản đã khóa, xuất gói VAM, nhập vào dự án thử trống và đối chiếu báo cáo. Nếu cần sửa tiếp, mở lại có lý do và giữ nguyên bản cũ.
+1. Lead vào **Projects**, tạo dự án rồi giao vai quản lý. Lead cấp tài khoản ở trang **Accounts**.
+2. Trong dự án, mục **Members**, bấm **Add member** để thêm người gán, người duyệt 1 và người duyệt 2. Với từng việc, ba người phải khác nhau.
+3. Mục **Attach datasets**: chọn dataset của mình rồi bấm **Attach to project**. Mục **Register a sequence**: kiểm tra số khung, camera rồi bấm **Register sequence**. Thiếu hiệu chuẩn thì trang báo đúng khung và camera.
+4. Trang tạo việc có bốn phần. **Labels** khai báo lớp, thuộc tính và Tag, sửa bằng biểu mẫu hoặc JSON. **Frames** chọn đoạn và chia khung. **Label types and people** chọn một hoặc nhiều loại nhãn và người làm. **Due date, priority and note** đặt hạn, ưu tiên và lời dặn. Thử một việc hộp ảnh trước.
+5. Danh sách **Tasks** lọc được theo trạng thái. Chọn một hoặc nhiều việc để đổi người, đổi hạn, hủy hoặc khôi phục. Hủy việc không xóa nhãn.
+6. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
 
 ## Người gán
 
@@ -18,10 +20,10 @@ Mở My tasks, ưu tiên bài bị trả. Xem đúng đoạn, khung và lớp đ
 | Việc | Thao tác mẫu | Tự kiểm |
 |---|---|---|
 | Hộp 2D | Nhấn B, kéo quanh xe, đặt mã xe-17 | Lật qua khung kế, giữ đúng mã |
-| Mặt nạ | L đặt đỉnh, P tô, E tẩy | Phóng to kiểm tra nền và lỗ |
-| Hộp 3D | Chọn cụm điểm, đặt hộp, chỉnh ba góc | Kiểm tra đáy và mũi xe |
-| Điểm | Khoanh cụm, xoay lại, bỏ phần nền | Xem số điểm, lớp và cá thể |
-| Làn | L đặt đỉnh theo chiều chạy, chọn đầu nối | Kiểm tra mũi tên và quan hệ |
+| Mặt nạ | N tạo mặt nạ mới, P tô, E tẩy, L đặt đỉnh | Phóng to kiểm tra nền và lỗ |
+| Hộp 3D | Nhấn F, kéo quanh cụm điểm để hộp tự khít, chỉnh ba góc | Kiểm tra đáy và mũi xe |
+| Điểm, chưa có trên bản web | Khoanh cụm, xoay lại, bỏ phần nền | Xem số điểm, lớp và cá thể |
+| Làn, chưa có trên bản web | Đặt đỉnh theo chiều chạy, chọn đầu nối | Kiểm tra mũi tên và quan hệ |
 
 Phím chính trên bản web, xem đủ bằng phím **?** trong trình vẽ:
 
@@ -39,7 +41,7 @@ Phím chính trên bản web, xem đủ bằng phím **?** trong trình vẽ:
 
 Khi bấm nút vẽ, chọn **Track** nếu theo dõi vật qua nhiều khung, **Shape** nếu chỉ vẽ ở một khung.
 
-**Khi chuyển khung.** Tuần đầu, khung chưa gán để trống. Vẽ và chọn lại mã xe nếu vật còn trong ảnh. Track vẽ ở một khung luôn có mặt ở mọi khung sau đó. Sửa hộp ở khung nào thì khung đó thành mốc và phần mềm tính các khung ở giữa. Dùng Shift+O ở khung mà xe đã ra khỏi cảnh, K để bỏ mốc và cho phép tính lại. O giữ hộp khi xe bị che. Delete xóa track ở mọi khung, còn Shape chỉ có một khung. Cả hai đều hỏi trước và hoàn tác được bằng Ctrl+Z.
+**Khi chuyển khung.** Phần mềm tự lưu khi sang khung. Track vẽ ở một khung luôn có mặt ở mọi khung sau đó. Sửa hộp ở khung nào thì khung đó thành mốc và phần mềm tính các khung ở giữa. Dùng Shift+O ở khung mà xe đã ra khỏi cảnh, K để bỏ mốc và cho phép tính lại. O giữ hộp khi xe bị che. Delete xóa track ở mọi khung, còn Shape chỉ có một khung. Cả hai đều hỏi trước và hoàn tác được bằng Ctrl+Z.
 
 **Thẻ trong Results.** Mỗi vật mở và đóng chi tiết riêng bằng mũi tên. Nút trên thẻ nào thì sửa vật của thẻ đó. Ẩn vật chỉ đổi cách hiển thị, không đổi nhãn.
 
@@ -51,7 +53,7 @@ Cả ba trang xếp vật dưới lớp của nó, kèm số vật. Bấm tên l
 
 **Khóa vật.** Vật bị khóa vẫn chọn và xem được nhưng không dời, sửa, đổi lớp hay xóa được. Khóa chỉ để tránh sửa nhầm trong tab đang mở, không lưu vào nhãn và mất khi tải lại trang, giống CVAT.
 
-Nhấn Ctrl+S, chờ báo đã lưu, xem cảnh báo rồi nộp. Nếu có lỗi bị trả, bấm từng góp ý, sửa, trả lời cách sửa và nộp lại qua vòng 1. Không tự đóng lỗi. Khi AI gợi ý, chỉ nhận phần đã kiểm tra.
+Trước khi nộp, nhấn Ctrl+S và chờ báo đã lưu. Nếu có lỗi bị trả, bấm từng góp ý, sửa, trả lời cách sửa và nộp lại qua vòng 1. Không tự đóng lỗi. Khi có AI gợi ý, chỉ nhận phần đã kiểm tra.
 
 ## Người duyệt 1
 
@@ -64,5 +66,7 @@ Mở từng việc chờ duyệt. Kiểm tra thiếu vật, lớp, biên, kích 
 ## Khi gặp sự cố
 
 - Chỉ xem được thì kiểm tra vai, bước và người đang giữ khóa. Không mở thêm tab để cố ghi.
-- Mất mạng thì giữ tab, chờ kết nối và xác nhận đã lưu trước khi đóng. Tuần đầu chưa có cam kết khôi phục nháp sau khi đóng trình duyệt. Xung đột thì so từng thay đổi và áp lại trên bản mới.
+- Mất mạng thì giữ tab, chờ kết nối rồi bấm lưu lại. Đóng hoặc tải lại tab trước khi báo đã lưu thì mất phần chưa lưu, vì phần mềm chưa giữ nháp trên máy.
+- Nếu có người lưu xen, trang chuyển sang chỉ xem và nêu lý do. Ghi lại phần của mình rồi tải lại trang. Chưa có màn hình so hai bản.
+- Khung không tải được thì trang ở lại khung cũ. Kiểm tra mạng rồi chuyển khung lại.
 - Khi báo lỗi, cung cấp mã việc, khung, thời điểm, thao tác cuối và thông báo. Không gửi mật khẩu hoặc ảnh thật ra ngoài phạm vi được phép.
