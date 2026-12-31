@@ -1,6 +1,7 @@
 package ai.basic.x1.adapter.dto.vam;
 
 import ai.basic.x1.adapter.dto.request.UserAuthRequestDTO;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
@@ -215,8 +216,27 @@ public final class VamRequests {
         @Size(max = 1000)
         @Valid
         private List<LabelOp> ops;
+        /**
+         * Only for 3D segmentation, one uploaded file for each frame that changes
+         */
+        @Size(max = 1000)
+        @Valid
+        private List<@NotNull PointFile> pointFiles;
     }
 
+    @Data
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public static class PointFile {
+        @NotNull
+        private Integer frame;
+        @NotBlank
+        private String uploadId;
+    }
+
+    /**
+     * The fields that came later are left out of the digest of client_op while they are empty,
+     * so a request that was answered before they existed is still recognised.
+     */
     @Data
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public static class LabelOp {
@@ -234,6 +254,23 @@ public final class VamRequests {
         private String scope;
         private Integer frame;
         private Map<String, Object> data;
+        /**
+         * The other lane of link and unlink
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String toId;
+        /**
+         * The model behind a label with source ai or ai_edited
+         */
+        @Size(max = 64)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String modelVersion;
+        /**
+         * Time a person worked on the label for this change, in milliseconds
+         */
+        @Min(0)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private Integer activeMs;
     }
 
     @Data

@@ -36,7 +36,7 @@ Cần sửa tệp của khu khác thì nhắn người giữ tệp trước. Ng�
 |---|---|
 | `VamLabelUseCase.java`, `VamRequests.java` | Chỉ khu E sửa. Nhãn điểm và bản đồ được chuyển sang `VamPointUseCase` và `VamMapUseCase` |
 | `VamPackageUseCase.java`, gói xuất và nhập | Khu E giữ. Khu A, B, D viết phần đọc và ghi của mình ở tệp riêng, tệp này chỉ gọi |
-| Tệp migration | Chỉ khu E thêm vào `main`, bắt đầu từ **V12**. Khu khác gửi câu lệnh SQL trong PR và để tên tệp không có số. Đã gộp thì không sửa lại |
+| Tệp migration | Chỉ khu E thêm vào `main`, số kế tiếp là **V13**. Khu khác gửi câu lệnh SQL trong PR và để tên tệp không có số. Đã gộp thì không sửa lại |
 | Lớp và mã số lớp | Thêm qua migration của khu E. Mã số lớp ghi ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem), không ai tự đặt trong mã |
 | `source` của nhãn | Chỉ dùng `manual`, `interpolated`, `ai`, `ai_edited` theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) |
 | Phím tắt trong `frontend/shared/commands.ts` | Mỗi loại việc có bảng phím riêng trong `KEYS`. Khu A thêm bảng `points3d`, khu B thêm bảng `lane`. Phím chung trong `COMMON` giữ nguyên nghĩa ở mọi trang |
@@ -51,7 +51,12 @@ Không đổi định dạng hàng loạt, không đổi tên hoặc dời tệp
 
 ## PR mở đường, gộp trước tiên trong ngày 31/12
 
-Khu E gộp PR này trước, vì mã hiện tại còn chặn nhãn điểm, bản đồ và AI ở những chỗ dưới đây. Trong lúc chờ, các khu khác viết tệp mới của mình theo đúng tên trường ở cột phải.
+Khu E gộp PR này trước, vì mã cũ chặn nhãn điểm, bản đồ và AI ở những chỗ dưới đây. PR đã mở mọi chỗ, trừ dòng cuối về trang nạp đoạn.
+
+**Khu A và B viết tiếp ở đâu.**
+
+- Máy chủ. `VamPointUseCase` và `VamMapUseCase` cùng theo giao diện `VamLabelPart`. `VamLabelUseCase` lo khóa, phiên bản, chống gửi lặp, lớp, nguồn và ghi lịch sử, rồi gọi các hàm `create`, `change`, `finish`, `read`, `write`. Viết xong thì cho `isReady` trả `true`, khi đó việc lưu và gói xuất nhập cùng mở.
+- Trang vẽ. `points/index.ts` và `map/index.ts` cùng theo giao diện `VamPart` trong `part.ts`. `VamSession` lo khóa, lưu, gửi lại khi mất mạng. Viết xong thì bỏ loại việc khỏi `viewOnly` trong `frontend/shared/work.ts`. Trước đó việc mở được ở chế độ chỉ xem.
 
 | Chỗ đang chặn | Cách mở |
 |---|---|

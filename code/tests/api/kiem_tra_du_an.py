@@ -128,7 +128,7 @@ expect("Quản lý dự án B không thêm được vào A", mem("quanlyB", "man
 expect("Vai lạ bị từ chối", mem("ngoai", "admin", M), 400, "PARAM_ERROR")
 expect("Không gỡ được quản lý cuối cùng", mem("quanly", "manager", M, active=False), 409, "INVALID_STATE")
 c = expect("Đọc danh mục lớp", call("GET", f"/vam/v1/projects/{A}/classes", tok=T["gan"]), 200, "OK")
-check("classes-v1 đủ 6 lớp", [k["key"] for k in c["classes"]] == ["vehicle", "pedestrian", "cyclist", "sign", "lane", "lane_line"])
+check("classes-v1 đủ 13 lớp", [k["key"] for k in c["classes"]] == ["vehicle", "pedestrian", "cyclist", "sign", "lane", "lane_line", "road_surface", "building", "vegetation", "road_edge", "crosswalk", "speed_bump", "stop_sign"])
 expect("Người dự án B không đọc lớp của A", call("GET", f"/vam/v1/projects/{A}/classes", tok=T["quanlyB"]), 403, "FORBIDDEN")
 miss = call("GET", "/vam/v1/projects/99999999/classes", tok=T["quanlyB"]); den = call("GET", f"/vam/v1/projects/{A}/classes", tok=T["quanlyB"])
 check("Dự án không tồn tại và dự án cấm trả lời giống nhau", (miss[0], miss[1]["code"], miss[1]["message"]) == (den[0], den[1]["code"], den[1]["message"]))

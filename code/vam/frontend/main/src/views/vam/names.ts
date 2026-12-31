@@ -1,4 +1,5 @@
-export const TOOLS: Record<string, string> = { box2d: 'image', mask2d: 'image', box3d: 'pc' };
+/** The editor of each kind of task */
+export { tools as TOOLS } from '../../../../shared/work';
 export const STATES: Record<string, string> = {
   unassigned: 'Unassigned',
   annotating: 'Labeling',

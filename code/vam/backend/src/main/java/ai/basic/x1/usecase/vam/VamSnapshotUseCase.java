@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import static ai.basic.x1.usecase.vam.VamProjectUseCase.result;
@@ -55,6 +56,9 @@ public class VamSnapshotUseCase {
                 "class_version", sequence.get("class_version"),
                 "classes", classes(task.getProjectId(), sequence.get("class_version")),
                 "frames", frames(task), "labels", labels(task.getId()), "history", history(task.getId()));
+        if ("points3d".equals(task.getKind())) {
+            manifest.put("point_files", pointFiles(task.getId()));
+        }
         var bytes = VamOperations.write(manifest).getBytes(StandardCharsets.UTF_8);
         var digest = SecureUtil.sha256().digestHex(bytes);
         var path = "vam/snapshots/" + task.getId() + "/" + rev + "-" + UUID.randomUUID() + ".json";
@@ -106,7 +110,12 @@ public class VamSnapshotUseCase {
 
     private List<Map<String, Object>> classes(long projectId, Object version) {
         var declared = attributes.all(projectId);
-        var classes = jdbc.queryForList("SELECT class_key AS `key`, name, kinds FROM vam_class WHERE class_version = :v ORDER BY position", Map.of("v", version));
+        var classes = new ArrayList<Map<String, Object>>();
+        for (var row : jdbc.queryForList("SELECT class_key, name, kinds, code, counted FROM vam_class WHERE class_version = :v ORDER BY position", Map.of("v", version))) {
+            var item = result("key", row.get("class_key"), "name", row.get("name"), "kinds", row.get("kinds"));
+            VamProjectUseCase.addCode(item, row);
+            classes.add(item);
+        }
         tags.of(projectId).forEach(tag -> classes.add(result("key", tag.get("key"), "name", tag.get("name"), "kinds", VamTagUseCase.KIND)));
         classes.stream().filter(row -> declared.containsKey(row.get("key"))).forEach(row -> row.put("attributes", declared.get(row.get("key"))));
         return classes;
@@ -128,6 +137,16 @@ public class VamSnapshotUseCase {
             frames.add(result("frame", frame.get("frame"), "timestamp_us", frame.get("timestamp_us"), "pose", frame.get("pose"), "sensors", sensors));
         }
         return frames;
+    }
+
+    /**
+     * The point file each frame has now, which is the last one that was taken. A frame keeps it when its last object is deleted.
+     */
+    private List<Map<String, Object>> pointFiles(long taskId) {
+        var files = new TreeMap<Integer, Map<String, Object>>();
+        jdbc.queryForList("SELECT frame, object_key, digest FROM vam_upload WHERE task_id = :t AND frame IS NOT NULL AND used_at IS NOT NULL ORDER BY used_at", Map.of("t", taskId))
+                .forEach(row -> files.put(((Number) row.get("frame")).intValue(), result("frame", row.get("frame"), "path", row.get("object_key"), "sha256", row.get("digest"))));
+        return new ArrayList<>(files.values());
     }
 
     private List<Map<String, Object>> labels(long taskId) {

@@ -142,8 +142,10 @@
               <div v-for="(name,k) in KINDS" :key="k" class="kind-row" :class="{locked:blocked(k), picked:types.includes(String(k))}">
                 <label class="kind"><input type="checkbox" v-model="types" :value="k" :disabled="!!blocked(k)"/><span>{{ name }}</span></label>
                 <small v-if="blocked(k)">{{ blocked(k) }}</small>
-                <small v-else-if="noCloud(k)" role="alert">{{ noCloud(k) }}</small>
+                <small v-else-if="unfit(k)" role="alert">{{ unfit(k) }}</small>
                 <template v-else-if="types.includes(String(k))">
+                  <small v-if="k==='lane'">One task for all frames of the sequence.</small>
+                  <small v-if="viewOnly.includes(String(k))">Opens in the 3D editor to look at. Drawing is not ready yet.</small>
                   <label v-for="r in roles" :key="r">{{ ROLES[r] }}
                     <select v-model="teams[k][r]"><option value="">Assign later</option>
                       <option v-for="u in members.filter(m=>m.active && m.role===r)" :key="u.user_id" :value="u.user_id" :disabled="roles.some(o=>o!==r && teams[k][o]===u.user_id)">{{ u.nickname || u.username }}</option>
@@ -167,10 +169,10 @@
           </section>
           <div v-if="meta" class="create-bar">
             <p v-if="unsaved" class="unsaved" role="status">Save or cancel your changes to the classes first.</p>
-            <p v-else><strong>{{ count }} {{ count===1 ? 'task' : 'tasks' }}</strong> · {{ types.map(k=>KINDS[k]).join(', ') || 'Choose a label type' }} · {{ more.length ? (more.length+1)+' sequences' : 'Frames '+first+'–'+last }}</p>
+            <p v-else><strong>{{ count }} {{ count===1 ? 'task' : 'tasks' }}</strong> · {{ usable.map(k=>KINDS[k]).join(', ') || 'Choose a label type' }} · {{ more.length ? (more.length+1)+' sequences' : 'Frames '+first+'–'+last }}</p>
             <div class="actions">
               <router-link class="btn quiet" :to="link('tasks')">Cancel</router-link>
-              <button class="primary" :disabled="!types.length || unsaved">Create {{ count || '' }} {{ count===1 ? 'task' : 'tasks' }}</button>
+              <button class="primary" :disabled="!usable.length || unsaved || usable.some(unfit)">Create {{ count || '' }} {{ count===1 ? 'task' : 'tasks' }}</button>
             </div>
           </div>
         </form>
@@ -315,7 +317,7 @@ import { Select as ASelect } from 'ant-design-vue';
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { vam, vamFile, vamMessage } from '../../../../shared/vam';
-import { listTasks } from '../../../../shared/work';
+import { listTasks, viewOnly } from '../../../../shared/work';
 import { hasTeam, progressOf, setupSteps } from '../../../../shared/flow';
 import { ROLES, STATES, KINDS, localTime } from './names';
 import { whoAmI } from './who';
@@ -361,8 +363,21 @@ const isBound=(dataset:number)=>known.value.datasets.some(s=>s.dataset_id===data
 const locked=computed(()=>isBound(d.value.image) || isBound(d.value.lidar));
 const meta=ref<any>(), sequence=ref<number>(), first=ref(0), last=ref(0), chunk=ref(1), types=ref<string[]>(['box2d']);
 const hasCloud=computed(()=>!!meta.value && cloudy(meta.value));
-/** Why a label type cannot be chosen, or '' when it can. 3D Segmentation and HD Map have no editor yet. */
-const blocked=(k:string|number)=>!['box2d','mask2d','box3d'].includes(String(k))?'Not available yet':k==='box3d'&&!hasCloud.value?'This sequence has no point cloud':'';
+const LIDAR=['box3d','points3d','lane'];
+/** Tasks made by a try that did not finish, by sequence, type and frames */
+const created=ref<Record<string,number>>({});
+/**
+ * A sequence has one HD Map task. A cancelled one counts, because it can be restored with its labels.
+ * One made by a try that did not finish does not, so the next try goes on with the other sequences.
+ */
+const mapOf=(s:number)=>tasks.value.find(t=>t.kind==='lane' && t.sequence_id===s && (t.state==='cancelled' || !Object.values(created.value).includes(t.task_id)));
+/** Why a label type cannot be chosen, or '' when it can. */
+const blocked=(k:string|number)=>{
+  if(LIDAR.includes(String(k)) && !hasCloud.value) return 'This sequence has no point cloud';
+  const map=k==='lane' && meta.value && mapOf(meta.value.sequence_id);
+  return map?'This sequence already has HD Map task #'+map.task_id+(map.state==='cancelled'?'. Restore it on the Tasks page':''):'';
+};
+const usable=computed(()=>types.value.filter(k=>!blocked(k)));
 /** Other sequences that get the same tasks, each with all of its frames */
 const more=ref<number[]>([]), metas=ref<Record<number,any>>({});
 const whole=computed(()=>chunk.value>last.value-first.value);
@@ -372,18 +387,37 @@ const parts=computed(()=>meta.value?[{meta:meta.value,from:first.value,to:last.v
     return {meta:m,from,to,step:whole.value?to-from+1:chunk.value};
   })]:[]);
 const cloudy=(m:any)=>m.frames.every((f:any)=>f.assets.some((a:any)=>a.asset_key==='cloud'));
-const noCloud=(k:string|number)=>{
-  const poor=k==='box3d'&&types.value.includes('box3d')?parts.value.filter(p=>!cloudy(p.meta)):[];
-  return poor.length?'No point cloud in '+poor.map(p=>'#'+p.meta.sequence_id).join(', '):'';
+/** Why a chosen label type does not fit one of the other sequences */
+const unfit=(k:string|number)=>{
+  if(!LIDAR.includes(String(k)) || !types.value.includes(String(k))) return '';
+  const names=(list:any[])=>list.map(p=>'#'+p.meta.sequence_id).join(', ');
+  const poor=parts.value.filter(p=>!cloudy(p.meta)), mapped=k==='lane'?parts.value.filter(p=>mapOf(p.meta.sequence_id)):[];
+  return poor.length?'No point cloud in '+names(poor):mapped.length?'Already an HD Map task in '+names(mapped):'';
 };
-const count=computed(()=>types.value.length*parts.value.reduce((n,p)=>n+Math.max(0,Math.ceil((p.to-p.from+1)/p.step)||0),0));
-/** Tasks made by a try that did not finish, by sequence, type and frames */
-let created:Record<string,number>={};
+/** First and last frame of each task. A map belongs to the whole sequence, whatever range is chosen for the others. */
+function spans(p:any,type:string):number[][]{
+  if(type==='lane') return [[p.meta.frames[0].frame,p.meta.frames[p.meta.frames.length-1].frame]];
+  const list:number[][]=[];
+  // While a number is being typed it may be anything. create() says what is wrong with it.
+  if(!(p.step>=1) || !(p.to-p.from<p.meta.frames.length)) return list;
+  for(let n=p.from;n<=p.to;n+=p.step) list.push([n,Math.min(p.to,n+p.step-1)]);
+  return list;
+}
+/** The tasks that Create makes, in the order of the list of types. Those already made by a try that did not finish are left out. */
+const jobs=computed(()=>{
+  const list:{meta:any,type:string,n:number,end:number,key:string}[]=[];
+  for(const p of parts.value) for(const type of Object.keys(KINDS).filter(k=>usable.value.includes(k))) for(const [n,end] of spans(p,type)){
+    const key=[p.meta.sequence_id,type,n,end].join('/');
+    if(!created.value[key] || tasks.value.find(t=>t.task_id===created.value[key])?.state==='cancelled') list.push({meta:p.meta,type,n,end,key});
+  }
+  return list;
+});
+const count=computed(()=>jobs.value.length);
 /** A task that may have been created although no answer came */
 let unsure:any=null;
 function settle(){
   const t=unsure && live.value.find(t=>t.sequence_id===unsure.sequence && t.kind===unsure.type && t.first_idx===unsure.n && t.last_idx===unsure.end && !unsure.known.has(t.task_id));
-  if(t){ created[unsure.key]=t.task_id; unsure=null; }
+  if(t){ created.value[unsure.key]=t.task_id; unsure=null; }
   return !!t;
 }
 const fresh=ref({due_on:'',priority:'normal',note:''});
@@ -719,7 +753,7 @@ async function create(){
   const picked=Object.keys(KINDS).filter(k=>types.value.includes(k)&&!blocked(k));
   if(unsaved.value) throw new Error('Save or cancel your changes to the classes first.');
   if(!picked.length) throw new Error('Choose at least one label type.');
-  for(const k of picked) if(noCloud(k)) throw new Error(noCloud(k)+'. Untick 3D or that sequence.');
+  for(const k of picked) if(unfit(k)) throw new Error(unfit(k)+'. Untick '+KINDS[k]+' or that sequence.');
   const people=(k:string)=>roles.map(r=>teams.value[k][r]).filter(Boolean);
   for(const k of picked) if(people(k).length && new Set(people(k)).size!==3) throw new Error(KINDS[k]+' needs three different people, or none to assign it later.');
   if(pending.value && picked.some(k=>people(k).length)) throw new Error('An earlier assignment was not confirmed. Send it again on the Tasks page first.');
@@ -733,22 +767,18 @@ async function create(){
   }
   if(unsure){ await refresh(); settle(); unsure=null; }
   const known=new Set(tasks.value.map(t=>t.task_id));
-  // After a partial failure, the ones that were created are left out of the next try.
-  const jobs:{meta:any,type:string,n:number,end:number,key:string}[]=[];
-  for(const p of parts.value) for(const type of picked) for(let n=p.from;n<=p.to;n+=p.step){
-    const end=Math.min(p.to,n+p.step-1), key=[p.meta.sequence_id,type,n,end].join('/');
-    if(!created[key] || tasks.value.find(t=>t.task_id===created[key])?.state==='cancelled') jobs.push({meta:p.meta,type,n,end,key});
-  }
-  if(!jobs.length) throw new Error('All of these tasks were created already.');
-  if(!confirm('Create '+jobs.length+' task(s) for '+picked.map(k=>KINDS[k]).join(', ')+(more.value.length?' in '+(more.value.length+1)+' sequences?':' from frame '+first.value+' to '+last.value+'?')+(picked.some(k=>people(k).length)?'\n\nAssigned right away: '+picked.filter(k=>people(k).length).map(k=>KINDS[k]).join(', ')+'.':'')+(overlap.value.length?'\n\nWarning: '+few(overlap.value)+' already cover some of these frames.':'')))return;
+  // Kept as it is now, because the list gets shorter with each task that is made.
+  const todo=jobs.value;
+  if(!todo.length) throw new Error('All of these tasks were created already.');
+  if(!confirm('Create '+todo.length+' task(s) for '+picked.map(k=>KINDS[k]).join(', ')+(more.value.length?' in '+(more.value.length+1)+' sequences?':' from frame '+first.value+' to '+last.value+'?')+(picked.some(k=>people(k).length)?'\n\nAssigned right away: '+picked.filter(k=>people(k).length).map(k=>KINDS[k]).join(', ')+'.':'')+(overlap.value.length?'\n\nWarning: '+few(overlap.value)+' already cover some of these frames.':'')))return;
   const several=parts.value.length>1, extra={due_on:fresh.value.due_on || null,priority:fresh.value.priority,note:fresh.value.note || null}, short=new Set<number>();
-  for(const {meta:m,type,n,end,key} of jobs){
+  for(const {meta:m,type,n,end,key} of todo){
     if(disposed) break;
     const what=KINDS[type]+(several?' · '+m.source_key:'')+' · Frames '+n+'–'+end;
     try{
       const t=await vam('POST','/tasks',{sequence_id:m.sequence_id,kind:type,first_idx:n,last_idx:end,...extra});
       made.push({id:t.task_id,rev:t.task_rev,kind:type});
-      created[key]=t.task_id;
+      created.value[key]=t.task_id;
       results.value.push('Created #'+t.task_id+' · '+what);
     }catch(e:any){
       missed.add(type);
@@ -777,7 +807,7 @@ async function create(){
     more.value=more.value.filter(s=>short.has(s));
     notice.value=summary+' Not created for '+picked.filter(k=>missed.has(k)).map(k=>KINDS[k]).join(', ')+': '+reason;
   } else if(made.length){
-    created={};
+    created.value={};
     fresh.value={due_on:'',priority:'normal',note:''};
     more.value=[];
     query.value=person.value=kindFilter.value='';
