@@ -4,39 +4,34 @@
 
 ## Đầu ra từng giai đoạn
 
-Cập nhật ngày 31/12/2026. Ngày v0.5 mới là **đề xuất, chờ Lead chốt**: lùi từ 03/01 sang 06/01/2027. Nhãn điểm 3D và HD Map chưa lưu, chưa có trình vẽ và chưa xuất được, trong khi v0.5 đòi đủ năm loại. Work Plan chỉ ghi số tuần, nên ngày của Phase 3 tính tiếp từ 10/01.
+Cập nhật ngày 31/12/2026. Lead yêu cầu hoàn thiện sản phẩm vào thứ Tư 06/01/2027, gồm mọi chức năng còn thiếu, phần ghép và kiểm thử. Lịch này rất căng, vì nhãn điểm 3D và HD Map chưa lưu, chưa có trình vẽ và chưa xuất được. Tiêu chí nghiệm thu giữ nguyên. Nếu thiếu ca vào 06/01 thì ghi rõ và dùng 07–10/01 để sửa.
 
 | Giai đoạn | Đầu ra phải có | Bằng chứng để đóng |
 |---|---|---|
 | Phase 1, tuần 1–2 | Báo cáo khảo sát dữ liệu, hệ tọa độ, công cụ. Yêu cầu hệ thống. Số đo thử ban đầu | Báo cáo nhóm và cá nhân, mã minh chứng |
 | Phase 2, khung, 28–31/12, đã qua lượt kiểm tra tự động cuối | Tài khoản, dự án, giao việc, hai vòng duyệt, khóa sửa, lịch sử. Gán, xuất và nhập lại hộp 2D, mặt nạ 2D, hộp 3D. Repo riêng cho mã | K01–K18 xong, lượt kiểm tra lại không còn lỗi, máy thứ hai dựng được |
-| Phase 2, bản nội bộ, 03/01 | Máy dùng chung cho 5 người. Lưu và mở lại được nhãn điểm và làn ở mức thử | Năm người mở việc của mình từ máy riêng |
-| Phase 2, v0.5, 06/01 | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập lại | 21/21 ca, 5 người thật làm 30 phút, không còn lỗi nghiêm trọng |
-| Phase 2, v1.0, đích 10/01 | Tự lưu, QC, nội suy, chiếu 3D lên ảnh, sửa theo track, AI gợi ý, COCO và KITTI, sao lưu | 42/42 ca A, ít nhất 7/8 ca B, bằng chứng khôi phục |
+| Phase 2, v0.5, 03/01 | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập lại trên máy dùng chung | Chạy thử trọn luồng cho từng loại. Chỉ công bố khi đủ 21/21 ca |
+| Phase 2, v1.0, đích 06/01 | Tự lưu, QC, chiếu 3D lên ảnh, sửa theo track, AI gợi ý, COCO và KITTI, sao lưu, các chức năng giảm thời gian gán | 42/42 ca A, ít nhất 7/8 ca B, 5 người thật làm 30 phút, bằng chứng khôi phục |
 | Phase 3, tuần 5, 11–17/01 | Đo thời gian và chất lượng cả năm loại, sửa lỗi theo kết quả khảo sát | Ít nhất 3 người gán, so gán tay với có hỗ trợ theo [mục 23](../09_QA/23_Danh_gia.md) |
 | Phase 3, tuần 6, 18–24/01 | Báo cáo kỹ thuật, hướng dẫn sử dụng, demo nhiều người từ xa, lộ trình tiếp theo | Người ngoài nhóm làm theo hướng dẫn chạy được, video demo |
 
-### Lịch chi tiết 31/12 đến 10/01
+### Lịch chi tiết 31/12 đến 06/01
 
 | Ngày | Đầu ra cuối ngày |
 |---|---|
-| 31/12 | Khung đã kiểm tra lại, không còn mục hỏng. Tách repo |
-| 01/01 | Mỗi người dựng được trên máy mình. Chốt hợp đồng dữ liệu của nhãn điểm và làn |
-| 02/01 | Máy chung chạy. Lưu rồi mở lại được một tệp điểm và một làn. **Cổng 1, buổi tối** |
-| 03/01 | Bản nội bộ cho cả nhóm thử với ba loại nhãn đã ổn |
-| 04/01 | Có trình vẽ điểm và làn. Tự lưu và giữ nháp khi mất mạng |
-| 05/01 | Góp ý, duyệt, xuất và nhập lại điểm và làn |
-| 06/01 | Chạy 21 ca, buổi thử 5 người. **Cổng 2, buổi tối: công bố v0.5 hoặc dời** |
-| 07/01 | QC, nội suy, chiếu 3D lên ảnh chạy trên cùng bản build |
-| 08/01 | Mốc tích hợp 5/5 ca. **Cổng 3, 12 giờ trưa: ngừng thêm chức năng, quyết định ngày v1.0** |
-| 09/01 | Chạy các ca A còn lại, tải 100 phiên, thử khôi phục |
-| 10/01 | Ra v1.0 khi đủ điều kiện. Thiếu thì chuyển sang 17/01 và ghi rõ ca thiếu |
+| 31/12 | Mỗi người dựng được trên máy mình. Chốt dạng lưu của nhãn điểm và làn. Đo SAM 2.1 trên CPU |
+| 01/01 | Lưu rồi mở lại được một tệp điểm và một bản đồ. Tự lưu, giữ nháp. Xuất COCO. **Cổng 1, buổi tối** |
+| 02/01 | Có trình vẽ điểm và làn. Gợi ý hộp trên ảnh ở dạng nháp. QC theo kích thước, hướng, mã vật |
+| 03/01 | Năm loại nhãn góp ý, duyệt, xuất và nhập lại. Sửa cho cả track. Khoanh vùng bằng điểm bấm. **Cổng 2, buổi tối** |
+| 04/01 | Tách mặt đường, chiếu bù chuyển động, vật đứng yên, lan mặt nạ, khung 2D ra hộp 3D, sao lưu |
+| 05/01 | Các chức năng còn lại ở bản gọn. **Cổng 3, 12 giờ trưa: ngừng thêm chức năng.** Buổi chiều chạy ca thử và tải 100 phiên |
+| 06/01 | 5 người gán cùng lúc 30 phút, sửa lỗi, chạy lại ca bắt buộc, ra bản lúc 18:00 khi đủ điều kiện |
 
 | Cổng | Điều kiện qua | Nếu không qua |
 |---|---|---|
-| 1 · 02/01 | Điểm và làn lưu, mở lại đúng | Dồn thêm người cho phần chậm, báo ngày mới |
-| 2 · 06/01 | 21/21 ca | Không công bố v0.5 |
-| 3 · 08/01 | 5/5 ca tích hợp, không còn ca A nào chưa có người làm | Dời v1.0 sang 17/01. Việc đo của tuần 5 bắt đầu với các loại đã ổn |
+| 1 · 01/01 | Điểm và bản đồ lưu, mở lại đúng. Có số đo SAM 2.1 | Dồn thêm người cho phần chậm, tìm máy có GPU nếu CPU không đạt |
+| 2 · 03/01 | Năm loại nhãn đi trọn luồng | Dừng các việc phụ, chỉ làm tiếp phần này |
+| 3 · 05/01 | Mọi PR đã được người kiểm tra thao tác thử | PR chưa đạt không vào bản 06/01 |
 
 ### Khớp với Work Plan
 
@@ -97,7 +92,7 @@ Sau khi có khung hoạt động, kiểm tra lần lượt bốn chức năng d�
 | 3. FR-24 · Nội suy | Giảm thao tác lặp. Kiểm tra dấu xóa, thời gian, hướng và khoảng vắng mặt trước khi chạy theo lô | TC-28, TC-29 |
 | 4. FR-18 · Chiếu lên ảnh | Kiểm tra chéo ảnh và điểm, đặc biệt khi camera lệch thời gian với LiDAR | TC-24 |
 
-Sau năm ca này, hoàn thiện các ca A còn thiếu và đủ ca B theo mục 21. Ví dụ FR-29 gắn với TC-34 mức A, nếu lùi sẽ chặn v1.0. FR-33 và FR-35 lần lượt gắn với TC-38 và TC-40 mức B, lùi cả hai thì tối đa chỉ đạt 6/8. Ngày 10/01 là đích dự kiến. Nếu thiếu ca, ghi rõ phần thiếu và dời ngày phát hành. Không xóa yêu cầu khỏi mẫu số.
+Sau năm ca này, hoàn thiện các ca A còn thiếu và đủ ca B theo mục 21. Ví dụ FR-29 gắn với TC-34 mức A, nếu lùi sẽ chặn v1.0. FR-33 và FR-35 lần lượt gắn với TC-38 và TC-40 mức B, lùi cả hai thì tối đa chỉ đạt 6/8. Ngày 06/01 là đích. Nếu thiếu ca, ghi rõ phần thiếu và dời ngày phát hành. Không xóa yêu cầu khỏi mẫu số.
 
 <a id="diem-hdmap"></a>
 
