@@ -1,7 +1,7 @@
 <template>
   <aside class="cloud-panel pc-editor-operation">
     <Teleport to="#vam-actions">
-      <button v-if="!editable && !pending && session.task.permission.can_edit && !session.lease.leaseId && editor.bsState.vamMessage"
+      <button v-if="!editable && !pending && session.task.permission.can_edit && !session.lease.leaseId && session.part?.ready!==false && editor.bsState.vamMessage"
         class="vam-act quiet" :disabled="busy" @click="retake">Request edit access</button>
       <button v-if="editable" class="vam-act" title="Ctrl + S" :disabled="busy || editor.bsState.saving" @click="session.save()">Save</button>
       <button v-if="editable || pending" class="vam-act submit" title="Save and submit (Ctrl + Enter)" :disabled="busy || editor.bsState.saving" @click="submit">{{ pending ? 'Submit again' : 'Submit' }}</button>
@@ -56,7 +56,7 @@
   import * as THREE from 'three';
   import { Box, Image2DRenderView, MainRenderView, SelectAction, SideRenderView } from 'pc-render';
   import { vam, vamMessage } from '../../../shared/vam';
-  import { Reply, listTasks, editorUrl, myTurn, atFrame, tools } from '../../../shared/work';
+  import { Reply, listTasks, editorUrl, myTurn, atFrame, tools, viewOnly } from '../../../shared/work';
   const editor=useInjectEditor(), state=editor.state, session=editor.vam!;
   const busy=ref(false), tick=ref(0);
   const tell=(text:string)=>editor.showMsg('warning',text);
@@ -226,7 +226,7 @@
       pending.value=undefined;
       await session.close();
       session.readOnly('Submitted');
-      const next=(await listTasks()).find(t=>t.role==='annotator' && myTurn(t) && tools[t.kind] && String(t.task_id)!==session.taskId);
+      const next=(await listTasks()).find(t=>t.role==='annotator' && myTurn(t) && tools[t.kind] && !viewOnly.includes(t.kind) && String(t.task_id)!==session.taskId);
       location.assign(next?editorUrl(next):'/#/vam-tasks/mine');
     } catch(e:any){
       if(pending.value && !e.uncertain){pending.value=undefined;await session.close();session.readOnly('Reload to check the state')}

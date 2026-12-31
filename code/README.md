@@ -1,6 +1,6 @@
 # Mã nguồn và công cụ VAM
 
-Repo [VAM-Tool](https://github.com/Pennywise111124/VAM-Tool) chứa ứng dụng và tài liệu. Hiện thư mục code có [bộ kiểm tra](tests/test_docs.py). Ứng dụng nằm trong [code/vam](vam/README.md). Xem [dựng nguồn](../docs/00_Dung_chung/17_Moi_truong.md), [kiến trúc](../docs/02_Backend/05_Kien_truc.md) và [quy ước PR](../docs/00_Dung_chung/18_Quy_uoc.md).
+Repo [VAM-Tool](https://github.com/Pennywise111124/VAM-Tool) chứa ứng dụng và tài liệu. Ứng dụng nằm trong [code/vam](vam/README.md), các bài kiểm tra trong [code/tests](tests/). Xem [dựng nguồn](../docs/00_Dung_chung/17_Moi_truong.md), [kiến trúc](../docs/02_Backend/05_Kien_truc.md) và [quy ước PR](../docs/00_Dung_chung/18_Quy_uoc.md).
 
 ## Cấu trúc mã nguồn
 
@@ -10,7 +10,8 @@ code/
 ├── tests/
 │   ├── test_docs.py          Kiểm tra tài liệu và các ví dụ
 │   ├── test_vam.py           Kiểm tra tên và nhận diện VAM trong mã
-│   └── api/                  Kiểm tra API trên bản đang chạy
+│   ├── api/                  Kiểm tra API trên bản đang chạy
+│   └── giao_dien/            Kiểm tra phần tính toán của giao diện, không cần trình duyệt
 ├── tools/
 │   └── waymo_sang_xtreme1.py Đổi một đoạn Waymo v2 sang gói nạp, đo sai số chiếu hộp lên ảnh
 └── vam/                      Ứng dụng VAM từ Xtreme1 v0.9.3
@@ -30,7 +31,7 @@ code/
     └── README.md             Hướng dẫn ứng dụng và nguồn gốc
 ```
 
-Dùng `vam` cho thư mục và tên kỹ thuật mới, `VAM` cho tên sản phẩm trên giao diện. Xem [quy trình đổi tên](../docs/00_Dung_chung/17_Moi_truong.md). Sơ đồ chỉ liệt kê các đường dẫn thường dùng. Giữ cả các tệp còn lại của tag. Tài liệu do nhóm viết đặt tại `docs/` ở gốc repo. Thư mục `code/vam/docs/` thuộc nguồn Xtreme1.
+Dùng `vam` cho thư mục và tên kỹ thuật mới, `VAM` cho tên sản phẩm trên giao diện. Xem [quy trình đổi tên](../docs/00_Dung_chung/17_Moi_truong.md). Sơ đồ chỉ liệt kê các đường dẫn thường dùng. Tài liệu do nhóm viết đặt tại `docs/` ở gốc repo. Thư mục `code/vam/docs/` chỉ còn các ảnh mà README backend của Xtreme1 dùng.
 
 - **Nguồn Xtreme1** v0.9.3 đã nằm trong `code/vam/`, không nhập lại. Cách so với bản gốc ở [mục 17](../docs/00_Dung_chung/17_Moi_truong.md).
 - **Thành viên** lấy nhánh đã tích hợp từ repo nhóm. Sửa và kiểm thử ngay trong mô-đun tương ứng. Chạy Docker Compose tại `code/vam/`. Chạy các lệnh Python dưới đây tại gốc repo.
@@ -52,7 +53,7 @@ Mã VAM đặt trong thư mục `vam` riêng, tách khỏi mã Xtreme1. Phần c
 | Mở LiDAR theo nhiệm vụ | `vam/frontend/pc-tool/src/vam/` và `pages/vam.ts` |
 | Việc của tôi, duyệt bài | `vam/frontend/main/src/views/vam/` |
 
-Giao diện hiện chỉ đủ để thử API. Xem [cách chạy bài kiểm tra API](tests/api/README.md).
+Xem [cách chạy bài kiểm tra API](tests/api/README.md) và [bài kiểm tra giao diện](tests/giao_dien/README.md).
 
 ## Kiểm tra tài liệu trước khi bàn giao
 

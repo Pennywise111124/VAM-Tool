@@ -17,7 +17,7 @@ Hai image mang tên `vam-backend:dev` và `vam-frontend:dev`. Build trước khi
 
 - [Frontend](frontend/README.md) gồm trang quản lý và ba trình vẽ cho ảnh, đám mây điểm và văn bản.
 - [Backend](backend/README.md) dùng Java 11 và Spring Boot. Xem [kiến trúc](../../docs/02_Backend/05_Kien_truc.md) và [điểm tích hợp](../../docs/02_Backend/06_Tich_hop_Xtreme1.md).
-- Các workflow trong `.github/` là của bản gốc và chưa chạy, vì GitHub chỉ đọc `.github/` ở gốc repo.
+- `.github/workflows/pr.yml` và `.github/ci-verify/` là bài dựng thử và kiểm tra của bản gốc. Chưa tự chạy, vì GitHub chỉ đọc `.github/` ở gốc repo.
 
 ## Tương thích
 

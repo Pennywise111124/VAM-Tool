@@ -18,6 +18,7 @@ Các bài này gọi máy chủ thật, tạo tài khoản và dữ liệu giả
 | `kiem_tra_the_khung.py` | Tag của khung: danh sách và thuộc tính riêng, lưu nhãn, nghiệm thu, xuất và nhập | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_duyet.py` | Duyệt hai vòng, góp ý, nghiệm thu, mở lại, TC-02, TC-04 đến TC-07 | K13, K14 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_ke_hoach.py` | Hạn làm, ưu tiên, ghi chú, tiến độ, hủy và khôi phục nhiệm vụ | Sau K18 | địa chỉ, container MySQL, tệp trạng thái |
+| `kiem_tra_mo_duong.py` | Lớp và mã số lớp, mỗi đoạn một việc bản đồ, nguồn AI, thời gian thao tác, tệp điểm tạm, gói có hai loại việc mới | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_goi.py` | Xuất gói và nhập sang dự án trống | K16 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, tệp zip ra nếu cần giữ |
 | `kiem_tra_waymo.py` | Nạp một đoạn Waymo thật, lưu và đọc lại hộp 3D gốc | K17 | địa chỉ, container MySQL, tệp trạng thái, thư mục do [waymo_sang_xtreme1.py](../../tools/waymo_sang_xtreme1.py) tạo |
 | `kiem_tra_tai.py` | Nhiều phiên cùng lưu trong 30 phút, đo thời gian lưu | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, số phút, số phiên |

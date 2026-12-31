@@ -40,6 +40,9 @@ public class VamPackageUseCase {
 
     private static final int MAX_BYTES = 200 * 1024 * 1024;
     private static final int MAX_FILES = 20_000;
+    /**
+     * Kinds this class and VamLabelUseCase handle. The others have a VamLabelPart, which says when it is ready.
+     */
     private static final Set<String> KINDS = Set.of("box2d", "mask2d", "box3d");
     private static final List<String> REQUIRED = List.of("frames.jsonl", "labels.jsonl", "history.jsonl");
 
@@ -103,11 +106,15 @@ public class VamPackageUseCase {
                     known.put("sensors", sensors);
                 }
             }
-            for (var label : maps(frozen.get("labels"))) {
+            var part = labels.part(task.get("kind"));
+            var frozenLabels = maps(frozen.get("labels"));
+            var records = new ArrayList<Map<String, Object>>();
+            for (var label : frozenLabels) {
                 var data = new LinkedHashMap<>(map(label.get("data")));
                 var line = result("task", task.get("task"), "id", label.get("id"), "rev", label.get("rev"), "kind", label.get("kind"), "class", label.get("class"),
                         "track", label.get("track"), "source", label.get("source"), "data", data);
-                if (label.get("file") != null) {
+                records.add(line);
+                if (part == null && label.get("file") != null) {
                     var file = map(label.get("file"));
                     var bytes = snapshots.read((String) file.get("path"));
                     if (!SecureUtil.sha256().digestHex(bytes).equals(file.get("sha256"))) {
@@ -122,9 +129,12 @@ public class VamPackageUseCase {
                     data.remove("sha256");
                     data.put("mask", name);
                 }
-                labelLines.append(VamOperations.write(line)).append('\n');
-                count++;
             }
+            if (part != null) {
+                part.write(task.get("task"), frozen, records, files);
+            }
+            records.forEach(line -> labelLines.append(VamOperations.write(line)).append('\n'));
+            count += records.size();
             maps(frozen.get("history")).forEach(event -> historyLines.append(VamOperations.write(event)).append('\n'));
         }
         files.put("frames.jsonl", lines(frames.values()));
@@ -134,7 +144,8 @@ public class VamPackageUseCase {
         files.forEach((name, bytes) -> list.add(result("path", name, "size", bytes.length, "sha256", SecureUtil.sha256().digestHex(bytes))));
         var notIncluded = List.of("Original images and point clouds, only references are included", "Review issues and their replies");
         var manifest = result("schema_version", 1, "sequence", first.get("sequence"), "class_version", first.get("class_version"), "classes", classes,
-                "coordinates", result("box2d", "pixels of the original image, top left corner", "polygon2d, polyline2d, points2d, ellipse2d, cuboid2d", "pixels of the original image", "mask2d", "pixels of the original image, nonzero is the object", "box3d", "ego, meters, quaternion w x y z"),
+                "coordinates", result("box2d", "pixels of the original image, top left corner", "polygon2d, polyline2d, points2d, ellipse2d, cuboid2d", "pixels of the original image", "mask2d", "pixels of the original image, nonzero is the object", "box3d", "ego, meters, quaternion w x y z",
+                        "points3d", "order of the points in the original point cloud", "lane, boundary, map_area, map_point", "world, meters"),
                 "tasks", taskList, "snapshots", versions, "files", list, "not_included", notIncluded);
         var zip = new ByteArrayOutputStream();
         try (var out = new ZipOutputStream(zip)) {
@@ -196,9 +207,11 @@ public class VamPackageUseCase {
             }
             var skipped = new HashSet<>();
             var events = new LinkedHashMap<Object, Long>();
+            var batches = new LinkedHashMap<Object, VamLabelUseCase.Batch>();
             for (var source : maps(manifest.get("tasks"))) {
                 var number = source.get("task");
-                if (!KINDS.contains(source.get("kind")) || !(source.get("box_mode") == null || Set.of("manual", "interpolate").contains(source.get("box_mode")))) {
+                var part = labels.part(source.get("kind"));
+                if (!(KINDS.contains(source.get("kind")) || part != null && part.isReady()) || !(source.get("box_mode") == null || Set.of("manual", "interpolate").contains(source.get("box_mode")))) {
                     unsupported.add(result("task", number, "kind", source.get("kind"), "box_mode", source.get("box_mode"), "reason", "VAM cannot import this task type yet"));
                     skipped.add(number);
                     continue;
@@ -209,6 +222,9 @@ public class VamPackageUseCase {
                 var task = createTask(source, target);
                 created.put(number, task);
                 events.put(number, tasks.event(task.getId(), userId, "import", null, "unassigned", "source task " + number + ", package " + digest, 1, null));
+                if (part != null) {
+                    batches.put(number, labels.importBatch(task, files, confirm, userId));
+                }
                 taskReport.add(result("source_task", number, "task_id", confirm ? task.getId() : null, "kind", task.getKind()));
             }
             var seen = new HashSet<String>();
@@ -224,12 +240,28 @@ public class VamPackageUseCase {
                     if (task == null || !seen.add(number + "\n" + line.get("id"))) {
                         throw VamGeometry.invalid(String.valueOf(line.get("id")), "id", null, task == null ? "The task is not in the package" : "The id appears twice");
                     }
+                    if (batches.containsKey(number)) {
+                        labels.importInto(batches.get(number), line);
+                        labelCount++;
+                        continue;
+                    }
                     var mask = "mask2d".equals(line.get("kind")) ? files.get(String.valueOf(map(line.get("data")).get("mask"))) : null;
                     labels.importLabel(task, events.get(number), line, mask, confirm, userId, shapes, warnings);
                     labelCount++;
                     maskCount += mask == null ? 0 : 1;
                 } catch (ApiException e) {
                     errors.add(result("task", number, "id", line.get("id"), "message", e.getMessage(), "detail", e.getData()));
+                }
+            }
+            // References between labels can only be checked when every record of the task was read.
+            for (var batch : batches.entrySet()) {
+                if (errors.stream().noneMatch(error -> batch.getKey().equals(error.get("task")))) {
+                    try {
+                        labels.finishImport(batch.getValue(), events.get(batch.getKey()));
+                    } catch (ApiException e) {
+                        errors.add(result("task", batch.getKey(), "id", e.getData() == null ? null : e.getData().get("label_id"),
+                                "message", e.getMessage(), "detail", e.getData()));
+                    }
                 }
             }
         } catch (ClassCastException | NullPointerException e) {
@@ -257,7 +289,7 @@ public class VamPackageUseCase {
         try (var in = new ZipInputStream(new ByteArrayInputStream(zip), StandardCharsets.UTF_8)) {
             for (var entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
                 var name = entry.getName();
-                if (!name.matches("(manifest\\.json|(frames|labels|history)\\.jsonl|assets/([A-Za-z0-9_-]+/)?[A-Za-z0-9._-]+)")) {
+                if (!name.matches("(manifest\\.json|(frames|labels|history)\\.jsonl|assets/([A-Za-z0-9_-]+/)?[A-Za-z0-9._-]+|assets/points/[0-9]+/[0-9]+\\.label\\.gz)")) {
                     throw broken("The file name " + name + " is not allowed");
                 }
                 var bytes = in.readNBytes((int) (MAX_BYTES - total + 1));
@@ -298,7 +330,7 @@ public class VamPackageUseCase {
     }
 
     private Map<String, Object> sequence(long projectId, Map<String, Object> source, Object classVersion) {
-        var rows = jdbc.queryForList("SELECT * FROM vam_sequence WHERE project_id = :p AND source_key = :k AND dataset_version = :v AND status = 'ready'",
+        var rows = jdbc.queryForList("SELECT * FROM vam_sequence WHERE project_id = :p AND source_key = :k AND dataset_version = :v AND status = 'ready' FOR UPDATE",
                 Map.of("p", projectId, "k", source.get("source_key"), "v", source.get("dataset_version")));
         if (rows.isEmpty()) {
             throw VamErrors.state("Register the segment " + source.get("source_key") + ", version " + source.get("dataset_version") + ", in this project first", Map.of("project_id", projectId));
@@ -329,7 +361,8 @@ public class VamPackageUseCase {
         if (first > last || frames != (long) last - first + 1) {
             throw broken("Task " + source.get("task") + " covers frames that are not in the project");
         }
-        var isBox = !"mask2d".equals(source.get("kind"));
+        tasks.requireOnlyMap(((Number) target.get("id")).longValue(), source.get("kind"));
+        var isBox = VamTaskUseCase.BOX_KINDS.contains(source.get("kind"));
         if (isBox && source.get("box_mode") == null) {
             throw broken("Task " + source.get("task") + " has no box_mode");
         }

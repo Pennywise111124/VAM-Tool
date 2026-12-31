@@ -72,7 +72,7 @@ public class VamTagUseCase {
         int position = 0;
         for (var tag : tags) {
             var active = !Boolean.FALSE.equals(tag.get("active"));
-            var name = put(projectId, tag.get("key"), tag.get("name"), position++, active);
+            var name = put(projectId, tag.get("key"), tag.get("name"), position++, active, false);
             if (!keys.add(tag.get("key")) || active && !names.add(name.toLowerCase())) {
                 throw VamErrors.param("The tag " + name + " appears twice");
             }
@@ -85,11 +85,11 @@ public class VamTagUseCase {
      */
     void merge(long projectId, Object key, Object name) {
         if (!(key instanceof String) || !has(projectId, (String) key)) {
-            put(projectId, key, name, of(projectId).size(), true);
+            put(projectId, key, name, of(projectId).size(), true, true);
         }
     }
 
-    private String put(long projectId, Object key, Object name, int position, boolean active) {
+    private String put(long projectId, Object key, Object name, int position, boolean active, boolean packed) {
         if (!(key instanceof String) || !((String) key).matches("[a-z][a-z0-9_]{0,31}")) {
             throw VamErrors.param("A tag key has 1 to 32 lower case letters, digits or underscores and starts with a letter");
         }
@@ -97,8 +97,10 @@ public class VamTagUseCase {
         if (shown.isEmpty() || shown.length() > 100) {
             throw VamErrors.param("The tag " + key + " needs a name of 1 to 100 characters");
         }
-        // One key leads to one list of attributes, so a tag cannot share it with an object class.
-        if (count("SELECT COUNT(*) FROM vam_class WHERE class_key = :k", Map.of("k", key)) > 0) {
+        // One key leads to one list of attributes, so a new tag cannot share it with an object class. A tag that is older than
+        // the class stays, here and in a package, as long as the class has no 2D labels or boxes.
+        var older = packed || has(projectId, (String) key);
+        if (count("SELECT COUNT(*) FROM vam_class WHERE class_key = :k" + (older ? " AND (FIND_IN_SET('box2d', kinds) OR FIND_IN_SET('mask2d', kinds) OR FIND_IN_SET('box3d', kinds))" : ""), Map.of("k", key)) > 0) {
             throw VamErrors.param("The key " + key + " belongs to an object class");
         }
         jdbc.update("INSERT INTO vam_project_tag (project_id, tag_key, name, position, active) VALUES (:p, :k, :n, :i, :a) ON DUPLICATE KEY UPDATE name = :n, position = :i, active = :a",

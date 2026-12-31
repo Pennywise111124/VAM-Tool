@@ -41,7 +41,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 |---|---|---|
 | project | id, name, class_version | Phạm vi phân quyền của VAM |
 | class_attribute | project_id, class_key, attr_key, name, type, mutable, options, default_value, position, active | Duy nhất theo dự án, lớp và mã. Không xóa dòng, chỉ đặt active về 0. Thêm ở migration V8 |
-| project_tag | project_id, tag_key, name, position, active | Tag của cả khung, từ V11. Duy nhất theo dự án và mã, không trùng mã lớp vật thể. Không xóa dòng, chỉ đặt active bằng 0. Thuộc tính của Tag nằm ở class_attribute, class_key là tag_key |
+| project_tag | project_id, tag_key, name, position, active | Tag của cả khung, từ V11. Duy nhất theo dự án và mã, không trùng mã lớp vật thể. Tag có trước khi V12 thêm lớp cùng mã vẫn sửa và nhập gói được. Không xóa dòng, chỉ đặt active bằng 0. Thuộc tính của Tag nằm ở class_attribute, class_key là tag_key |
 | dataset_binding | id, project_id, dataset_id, source_version | Liên kết dataset Xtreme1 đã được cấp quyền. Mỗi dataset chỉ gắn vào một dự án |
 | frame_asset | sequence_id, idx, sensor_key, binding_id, data_id, file_id, asset_key | Mỗi tài nguyên phân biệt theo đoạn, khung, cảm biến và vai trò tệp. Xác minh data_id thực sự thuộc dataset đã liên kết |
 | member | project_id, user_id, role, active | Duy nhất theo bộ ba đầu. Kiểm tra active mỗi yêu cầu |
@@ -57,11 +57,11 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 | issue | id, task_id, label_id tùy chọn, anchor, round, state, author, created_at | Giữ vị trí kể cả khi xóa nhãn. Chỉ mục theo task, round và state |
 | message | id, issue_id, author, body, created_at | Mỗi phản hồi là một dòng, truy theo issue_id và thời gian |
 | event | id, task_id, actor, action, old_state, new_state, reason, at, task_rev, client_op | Chỉ thêm, chỉ mục task và thứ tự sự kiện. Giữ thay đổi trước và sau, tham chiếu đến phiên bản nhãn và client_op để truy người từng sửa và hoàn tác |
-| event_label | event_id, label_id, frame, rev, source, active_ms, model_version | Chi tiết theo nhãn và khung cho FR-34. Chưa ghi active_ms, nguồn hiện chỉ có `manual`. Với làn, frame có thể trống. Mỗi khoảng công chỉ tính một lần, giữ nguồn ban đầu qua lịch sử |
+| event_label | event_id, label_id, frame, rev, source, active_ms, model_version | Chi tiết theo nhãn và khung cho FR-34. Từ V12 máy chủ nhận nguồn `manual`, `ai`, `ai_edited`, kèm `model_version` cho hai nguồn AI và `active_ms`. Khi một lần lưu chạm nhiều khung của một nhãn, `active_ms` chỉ nằm ở dòng đầu. Trình vẽ chưa gửi `active_ms`. Với làn, frame có thể trống. Mỗi khoảng công chỉ tính một lần, giữ nguồn ban đầu qua lịch sử |
 | snapshot | id, task_id, rev, manifest_uri, digest, accepted_by, at | Duy nhất theo task và rev. Đóng băng chế độ hiển thị, danh sách khung loại và dữ liệu nguồn của bản đó. Tệp phiên bản riêng, không trỏ đến tệp làm việc có thể thay đổi |
 | operation | task_id, actor, client_op, request_digest, result | Duy nhất theo ba trường đầu. Cùng mã khác nội dung trả 409 |
-| class, class_mapping | class_version, class_key, name, kinds, position và ánh xạ sang classId của từng dataset | Danh mục lớp của VAM, từ V4. Lớp của mặt nạ hiện chỉ có Vehicle, xem mục 13 |
-| upload | task_id, mã tệp tạm, băm, thời điểm | Tệp mặt nạ tải lên trước khi gắn vào nhãn, từ V5. Tệp không dùng bị xóa sau 24 giờ |
+| class, class_mapping | class_version, class_key, name, kinds, position, code, counted và ánh xạ sang classId của từng dataset | Danh mục lớp của VAM, từ V4. `code` và `counted` có từ V12, chỉ dành cho lớp của tệp điểm, theo [mục 09](../03_Data/09_Du_lieu.md#ma-lop). `code` duy nhất trong một phiên bản danh mục. Lớp của mặt nạ hiện chỉ có Vehicle, xem mục 13 |
+| upload | task_id, mã tệp tạm, băm, frame, thời điểm | Tệp mặt nạ hoặc tệp điểm tải lên trước khi gắn vào nhãn, từ V5. `frame` có từ V12, chỉ dành cho tệp điểm. Tệp điểm hiện hành của một khung là tệp có `used_at` mới nhất, kể cả khi khung không còn vật nào. Tệp không dùng bị xóa sau 24 giờ |
 | background_job | id, project_id, owner, kind, state, progress, input_rev, report, error, output_uri | Theo dõi nạp, xuất, AI. Không dùng mã này thay cho dataId hoặc mã nhiệm vụ |
 
 ## Ánh xạ từ lưu trữ đến gói xuất
@@ -81,7 +81,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 
 ## Migration trên Xtreme1
 
-[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V11, số kế tiếp là **V12**. Người giữ khu E cấp số lúc gộp, người khác để tên tệp không có số theo [mục 18](../00_Dung_chung/18_Quy_uoc.md). Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
+[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V12, số kế tiếp là **V13**. Người giữ khu E cấp số lúc gộp, người khác để tên tệp không có số theo [mục 18](../00_Dung_chung/18_Quy_uoc.md). Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
 
 Kiểm tra cả cơ sở dữ liệu vừa khởi tạo và bản sao đã có dữ liệu. So số dataset, người dùng, object trước và sau. Thử lặp khởi động, không tạo bảng hay seed lần hai. MySQL có thể đã áp dụng một phần DDL khi lỗi. Dừng ghi, kiểm tra lịch sử Flyway và phục hồi bản sao nhất quán trước khi chạy lại. Không sửa tệp đã phát hành.
 
