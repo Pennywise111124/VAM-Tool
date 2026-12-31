@@ -1,6 +1,8 @@
 import { vam } from './vam';
 
-export const tools: Record<string, string> = { box2d: 'image', mask2d: 'image', box3d: 'pc' };
+export const tools: Record<string, string> = { box2d: 'image', mask2d: 'image', box3d: 'pc', points3d: 'pc', lane: 'pc' };
+/** Kinds that open in the editor but cannot be drawn there yet. Take a kind out once its tools and its saving work. */
+export const viewOnly = ['points3d', 'lane'];
 
 export function myTurn(t: any) {
   return t.role === 'annotator' ? ['rework', 'annotating'].includes(t.state)
@@ -38,7 +40,11 @@ export function toLogin(taskId: any) {
   location.assign('/#/login?redirect=' + encodeURIComponent('/vam-tasks' + (task || '/mine')));
 }
 
+/** Kinds of the labels of a map task. They belong to the whole sequence. */
+export const MAP_KINDS = ['lane', 'boundary', 'map_area', 'map_point'];
+
 export function atFrame(label: any, frame: number) {
+  if (MAP_KINDS.includes(label.kind)) return true;
   const shown = (k: any) => k.frame === frame && !k.outside;
   return label.data.frame === frame || label.data.keyframes?.some(shown) || label.interpolated?.some(shown);
 }

@@ -26,7 +26,7 @@ import static ai.basic.x1.usecase.vam.VamProjectUseCase.result;
 @Service
 public class VamTaskUseCase {
 
-    private static final Set<String> BOX_KINDS = Set.of("box2d", "box3d");
+    static final Set<String> BOX_KINDS = Set.of("box2d", "box3d");
 
     @Autowired
     private NamedParameterJdbcTemplate jdbc;
@@ -41,7 +41,7 @@ public class VamTaskUseCase {
 
     @Transactional(rollbackFor = Throwable.class)
     public Map<String, Object> create(CreateTask request, long userId) {
-        var rows = jdbc.queryForList("SELECT project_id, status FROM vam_sequence WHERE id = :s", Map.of("s", request.getSequenceId()));
+        var rows = jdbc.queryForList("SELECT project_id, status FROM vam_sequence WHERE id = :s" + ("lane".equals(request.getKind()) ? " FOR UPDATE" : ""), Map.of("s", request.getSequenceId()));
         if (rows.isEmpty()) {
             throw VamErrors.forbidden();
         }
@@ -56,6 +56,7 @@ public class VamTaskUseCase {
         if (first > last || frames != (long) last - first + 1) {
             throw VamErrors.param("Every frame from first_idx to last_idx must exist in the segment");
         }
+        requireOnlyMap(request.getSequenceId(), request.getKind());
         String boxMode = null;
         if (BOX_KINDS.contains(request.getKind())) {
             boxMode = request.getBoxMode() == null ? "interpolate" : request.getBoxMode();
@@ -72,6 +73,23 @@ public class VamTaskUseCase {
         var id = key.getKey().longValue();
         event(id, userId, "create", null, "unassigned", null, 1, null);
         return result("task_id", id, "state", "unassigned", "task_rev", 1);
+    }
+
+    /**
+     * A segment has one map, so one map task. A cancelled one counts as well, because it can be restored with its labels.
+     * Call it while the row of the segment is locked, so that two requests at once cannot both pass.
+     * The query locks as well, so it sees tasks that were committed after this transaction began to read.
+     */
+    void requireOnlyMap(long sequenceId, Object kind) {
+        if (!"lane".equals(kind)) {
+            return;
+        }
+        var existing = jdbc.queryForList("SELECT id, state FROM vam_task WHERE sequence_id = :s AND kind = 'lane' ORDER BY id LIMIT 1 FOR UPDATE", Map.of("s", sequenceId));
+        if (!existing.isEmpty()) {
+            var id = existing.get(0).get("id");
+            throw VamErrors.state("The segment already has the HD map task #" + id + ("cancelled".equals(existing.get(0).get("state")) ? ", restore it" : ""),
+                    Map.of("sequence_id", sequenceId, "task_id", id));
+        }
     }
 
     /**

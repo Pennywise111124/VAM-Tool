@@ -23,7 +23,10 @@ export interface Row {
 }
 export const TYPES: Record<string, string> = { select: 'Select', radio: 'Radio', checkbox: 'Checkbox', number: 'Number', text: 'Text' };
 /** The same colors as in the editors. */
-const COLORS: Record<string, string> = { vehicle: '#ffb300', pedestrian: '#e91e63', cyclist: '#00bcd4', sign: '#8bc34a' };
+const COLORS: Record<string, string> = { vehicle: '#ffb300', pedestrian: '#e91e63', cyclist: '#00bcd4', sign: '#8bc34a',
+  road_surface: '#90a4ae', building: '#a1887f', vegetation: '#2e7d32', lane: '#42a5f5', lane_line: '#fff176', road_edge: '#ff7043',
+  crosswalk: '#ba68c8', speed_bump: '#ffa726', stop_sign: '#ef5350',
+};
 export const colorOf = (key: string) => COLORS[key] || '#b39ddb';
 export const isChoice = (r: { type: string }) => r.type === 'select' || r.type === 'radio';
 

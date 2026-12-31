@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ các dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, làn. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
+**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ các dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, bản đồ. Máy chủ đã nhận hai loại việc này, danh mục lớp, tệp điểm tạm và các trường của chúng, nhưng tạo nhãn thì trả 422 “This kind cannot be saved yet”. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
 
 ## Đường dẫn trên trình duyệt và trong Spring
 
@@ -49,12 +49,12 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | GET /me, POST /auth/logout | Dùng phiên Xtreme1 hiện tại. Đăng nhập qua `POST /api/user/login` ngoài tiền tố VAM | 200 hồ sơ, is_lead và vai theo dự án. Đăng xuất trả 204, thu hồi phiên và khóa của phiên đó |
 | GET hoặc POST /projects, POST /projects/{p}/members | Chỉ Lead được tạo, gửi name, class_version. Lead thành quản lý của dự án và có thể giao vai đó cho người khác. Khi thêm thành viên gửi user_id, role | Danh sách được xem hoặc 201 đối tượng mới |
 | POST /accounts | Chỉ Lead. username là email, password có chữ và số, dài 8 đến 64 | 201 user_id và username. Email đã có thì trả 409 |
-| GET /projects/{p}/classes?class_version={v} | Phiên bản danh mục được giao trong nhiệm vụ | 200 trả class_version, classes gồm key, name, kinds và ánh xạ classId theo dataset |
+| GET /projects/{p}/classes?class_version={v} | Phiên bản danh mục được giao trong nhiệm vụ | 200 trả class_version, classes gồm key, name, kinds và ánh xạ classId theo dataset. Lớp của tệp điểm có thêm code và counted |
 | PUT /projects/{p}/classes/{lớp}/attributes | attributes là danh sách đầy đủ, mỗi phần tử gồm key, name, type, mutable, options, default và active nếu cần. `base` nếu có là danh sách lúc bắt đầu sửa. Chỉ quản lý | 200 danh sách của lớp, 409 nếu danh sách đã khác `base` và không ghi gì, cũng có trong `attributes` khi đọc danh mục lớp |
 | PUT /projects/{p}/tags | tags là danh sách đầy đủ theo thứ tự, mỗi phần tử gồm key, name và active nếu cần. `base` như dòng trên. Chỉ quản lý | 200 trả tags. GET /projects/{p}/classes cũng trả tags, tách khỏi classes. Tag vắng mặt bị ẩn, nhãn cũ vẫn giữ. Trùng mã lớp, trùng tên hoặc sai dạng trả 400 PARAM_ERROR. Thuộc tính của Tag gửi qua đường attributes ở trên với mã của Tag |
 | POST /projects/{p}/sequences, GET /jobs/{j} | source_key, dataset_version, format là xtreme1 và frames theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap). Mẫu đầy đủ ở `code/tests/api/kiem_tra_du_an.py` | Quản lý nhận 202 và job_id. Khung có điểm và ảnh mà thiếu hiệu chuẩn camera thì trả 400, nêu số khung và tên camera. Chủ tiến trình xem state, progress, errors |
 | GET /sequences/{s}/meta, GET /sequences/{s}/files/{key} | Mã tài nguyên thuộc phần đã giao | 200 thông tin đoạn hoặc tệp, kiểm tra lại quyền trước tải. Đường dẫn kho tệp đã ký của dataset thuộc dự án VAM bị từ chối 403 |
-| POST /tasks, POST /tasks/{t}/assign | sequence_id, kind, first_idx, last_idx khi tạo, thêm due_on, priority, note nếu có. annotator, reviewer1, reviewer2, task_rev và client_op khi giao | Quản lý nhận 201 nhiệm vụ hoặc 200 trạng thái mới |
+| POST /tasks, POST /tasks/{t}/assign | sequence_id, kind, first_idx, last_idx khi tạo, thêm due_on, priority, note nếu có. annotator, reviewer1, reviewer2, task_rev và client_op khi giao | Quản lý nhận 201 nhiệm vụ hoặc 200 trạng thái mới. Mỗi đoạn chỉ có một việc `lane`, tạo thêm trả 409 INVALID_STATE, kể cả khi việc đó đã hủy |
 | GET /tasks?mine=1, GET /tasks/{t}, GET /tasks/{t}/events | cursor và limit cho danh sách | Chi tiết trả project_id, kind, task_rev, class_version, quyền, chủ khóa, box_mode nếu là hộp và frames gồm frame, timestamp_us, cảm biến, data_id và khóa tệp theo phân công. Danh sách của quản lý (không có mine=1) kèm people là người đang giữ từng vai, events kèm actor_name. Danh sách và chi tiết trả due_on, priority, note và progress gồm edited_frames (số khung đã có sửa), objects, saved_at. Chi tiết kèm project_name và source_key |
 | POST /tasks/{t}/plan | due_on (YYYY-MM-DD), priority (low, normal, high), note tối đa 2000 ký tự. `only` nêu tên các trường cần ghi, trường khác giữ nguyên. Không có `only` thì ghi cả ba, bỏ trống là xóa | Quản lý nhận 200. Không tăng task_rev nên người đang gán vẫn lưu được |
 | POST /tasks/{t}/cancel, /restore | task_rev, client_op, reason bắt buộc | Quản lý nhận 200 state, task_rev, assignee. Hủy được mọi việc chưa nghiệm thu, nhãn giữ nguyên, người gán và người duyệt không còn thấy trong việc của mình. Khôi phục đưa việc về đúng trạng thái và người giữ trước khi hủy |
@@ -80,7 +80,7 @@ Tạo dự án bằng `POST /projects` với `{"name":"VAM thử nghiệm","clas
 Ví dụ rút gọn của data khi đọc danh mục. Danh mục thực tế phải có đủ lớp dùng cho dự án.
 
 ```json
-{"class_version":"classes-v1","classes":[{"key":"vehicle","name":"Vehicle","kinds":["box2d","mask2d","box3d","points3d","polygon2d","polyline2d","points2d","ellipse2d","cuboid2d","tag2d"],"mappings":[{"dataset_id":7,"class_id":31},{"dataset_id":8,"class_id":44}]},{"key":"lane","name":"Lane center","kinds":["lane","polyline2d","points2d"],"mappings":[]},{"key":"lane_line","name":"Lane line","kinds":["boundary","polyline2d","points2d"],"mappings":[]}]}
+{"class_version":"classes-v1","classes":[{"key":"vehicle","name":"Vehicle","kinds":["box2d","mask2d","box3d","points3d","polygon2d","polyline2d","points2d","ellipse2d","cuboid2d","tag2d"],"mappings":[{"dataset_id":7,"class_id":31},{"dataset_id":8,"class_id":44}],"code":1,"counted":true},{"key":"lane","name":"Lane center","kinds":["lane","polyline2d","points2d"],"mappings":[]},{"key":"lane_line","name":"Lane line","kinds":["boundary","polyline2d","points2d"],"mappings":[]}]}
 ```
 
 Lớp bản đồ do VAM quản lý nên không bắt buộc có classId của Xtreme1. Chặn lưu với lớp sai loại hoặc thiếu ánh xạ bắt buộc. Giữ nguyên danh mục của snapshot đã nghiệm thu.
@@ -170,6 +170,8 @@ Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. 
 
 Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấp khóa riêng. Sau PATCH thành công, task_rev là 3 và các nhãn mới có rev 1. Các mã khóa chỉ minh họa. Không dùng lại giữa nhiệm vụ. Tất cả PATCH dưới đây gọi `/tasks/{t}/annotations`.
 
+Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md). `active_ms` là thời gian thao tác, số nguyên từ 0. `model_version` bắt buộc khi `source` là `ai` hoặc `ai_edited`, không được có khi `source` là `manual`. Nhãn `ai` được sửa thì máy chủ đổi nguồn thành `ai_edited` và giữ phiên bản mô hình.
+
 ### Việc 13 · Tải mặt nạ rồi gắn vào nhãn
 
 1. Gửi `PUT /tasks/13/uploads/m17.png`, `Content-Type: image/png`, `X-VAM-Lease-Id: l-13` và thân là byte PNG nhị phân. Backend xác minh phiên, quyền, khóa và kích thước giải mã, phải bằng ảnh nguồn. Ví dụ dùng ảnh Waymo, còn đoạn thử tạo bằng `tao_doan_mau.py` là 640×400. HTTP 201 trả data bên dưới. Tải tệp tạm chưa tăng task_rev. Tệp không gắn vào nhãn nào bị xóa sau 24 giờ, đổi được bằng `vam.upload.keep-hours`.
@@ -192,13 +194,13 @@ Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấ
 
 ### Việc 15 · Tệp điểm của khung và mã cá thể
 
-Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, cùng mã khóa như việc 13. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Máy chủ kiểm tra độ dài sau giải nén với số điểm của khung rồi trả mã tệp tạm. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
+Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, cùng mã khóa như việc 13. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Lúc tải lên, máy chủ kiểm tra khung thuộc việc, giải nén được và độ dài chia hết cho 4, rồi trả `upload_id` và `content_type`. Tệp nén tối đa 20 MB. Lúc gắn tệp vào nhãn mới so độ dài với số điểm của khung và so khung đã ghi lúc tải lên. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
 
 ```json
 {"client_op":"create-15","lease_id":"l-15","task_rev":2,"ops":[{"op":"create","base_rev":0,"id":"p17","kind":"points3d","frame":42,"class":"vehicle","track":"xe-17","source":"manual","data":{"cloud":"c42","instance":17,"point_count":3}}],"point_files":[{"frame":42,"upload_id":"up-15-42"}]}
 ```
 
-`ops` phải liệt kê đúng các vật có đổi điểm, lớp hoặc bị xóa. Khai thiếu hoặc thừa trả 422 INVALID_LABEL kèm mã nhãn, không ghi gì. Sửa điểm của vật đã có dùng `op=update` với `frame`, `base_rev` và `point_count` mới. Đọc tệp đang dùng bằng `GET /tasks/15/points/42`, thêm `label` và `rev` để lấy tệp của một phiên bản cũ. Phần này chưa có trong mã.
+`ops` phải liệt kê đúng các vật có đổi điểm, lớp hoặc bị xóa. Khai thiếu hoặc thừa trả 422 INVALID_LABEL kèm mã nhãn, không ghi gì. Sửa điểm của vật đã có dùng `op=update` với `frame`, `base_rev` và `point_count` mới. Đọc tệp đang dùng bằng `GET /tasks/15/points/42`, thêm `label` và `rev` để lấy tệp của một phiên bản cũ. Phần gắn tệp và đọc tệp chưa có trong mã. `point_files` trong việc khác loại trả 422.
 
 ### Việc 16 · Làn và vạch trong cùng một lô
 

@@ -92,7 +92,9 @@ act(t, issues(t)[0]["issue_id"], "answer", A, lease_id=lease(t)); submit(t); exp
 for who, name in extra: role(who, name, False)
 
 print("-- TC-04, 20 việc đủ năm loại")
-kinds = ["box2d", "mask2d", "box3d", "points3d", "lane"] * 4
+# Một đoạn chỉ có một việc bản đồ, kể cả việc đã hủy. Chạy lại bài này thì dùng việc hộp thay cho việc bản đồ.
+has_map = sql(f"SELECT COUNT(*) FROM vam_task WHERE sequence_id={seq} AND kind='lane';") != "0"
+kinds = ["box2d", "mask2d", "box3d", "points3d"] * 4 + ["box3d" if has_map else "lane", "box2d", "mask2d", "points3d"]
 with ThreadPoolExecutor(4) as ex: ok = sum(ex.map(lambda k: run(new_task(seq, k, M, team)), kinds))
 check("Mỗi việc đi đúng bước và đúng người ở mọi lượt", ok == 20, f"{ok}/20")
 
