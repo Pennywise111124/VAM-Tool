@@ -33,7 +33,7 @@
           </g>
         </svg>
         <template v-if="config.showClassTitle">
-          <span v-for="t in tags" :key="t.id" class="tag" :class="{ on: t.id === active?.track }" :style="{ left: `${t.x * scale}px`, top: `${t.y * scale}px`, background: t.color, color: textOn(t.color) }">{{ t.text }}</span>
+          <span v-for="t in tags" :key="t.id" class="tag" :class="{ on: t.id === active?.track }" :style="{ left: `${t.x * scale}px`, top: `${t.y * scale}px`, background: t.color, color: textOn(t.color), fontSize: `${settings.textSize}px` }">{{ t.text }}</span>
         </template>
       </div>
     </div>
@@ -50,6 +50,7 @@
   import type { Notes } from '../../../../shared/attributes';
   import { objectColor, textOn } from '../../../../shared/colors';
   import { deletion } from '../../../../shared/tracks';
+  import { settings, textOf } from '../../../../shared/settings';
 
   const TOOLS = { brush: 'Brush', eraser: 'Eraser', polygon: 'Polygon', cut: 'Polygon eraser' };
   type ITool = keyof typeof TOOLS;
@@ -80,7 +81,7 @@
   const tip = ref([0, 0]);
   const { config } = editor.state;
   const look = computed(() => ({
-    filter: `brightness(${1 + config.brightness / 100}) contrast(${1 + config.contrast / 100})`,
+    filter: `brightness(${1 + config.brightness / 100}) contrast(${1 + config.contrast / 100}) saturate(${1 + settings.saturation / 100})`,
     imageRendering: (config.imageSmoothing ? 'auto' : 'pixelated') as any,
   }));
   const line = (list: number[][]) => list.map((e) => e.join(',')).join(' ');
@@ -113,15 +114,16 @@
     frame = editor.getCurrentFrame();
     const image = frame?.imageData?.image;
     if (!image) return;
-    width.value = image.naturalWidth || image.width;
-    height.value = image.naturalHeight || image.height;
+    const [w, h] = [image.naturalWidth || image.width, image.naturalHeight || image.height];
+    const same = visible.value && w === width.value && h === height.value;
+    [width.value, height.value] = [w, h];
     classKey.value = classKey.value || editor.state.classTypes[0]?.label || '';
     points.value = [];
     // What could not be saved can still be undone.
     if (!editor.vam!.masks.frames.size) editor.vam!.masks.clearHistory();
     visible.value = true;
     await nextTick();
-    fit();
+    if (!same || !settings.keepZoom) fit();
     picture.value?.getContext('2d')?.drawImage(image, 0, 0);
     refresh();
     active.value = items.value.find(m => m.id === editor.bsState.query.label) || items.value[0];
@@ -132,7 +134,9 @@
     tags.value = items.value.flatMap((e, n) => {
       const first = unseen(e) ? -1 : e.mask.pixels.indexOf(1);
       if (first < 0) return [];
-      return [{ id: e.track, text: `#${n + 1} ${nameOf(e.classKey)}`, color: colorOf(e), x: first % width.value, y: Math.floor(first / width.value) }];
+      const text = textOf({ id: n + 1, name: nameOf(e.classKey), note: { definitions: editor.vam!.definitionsOf(e.classKey), fixed: e.attributes || {}, values: e.attributes || {} } });
+      if (!text) return [];
+      return [{ id: e.track, text, color: colorOf(e), x: first % width.value, y: Math.floor(first / width.value) }];
     });
     steps.value = { undo: editor.vam!.masks.canUndo, redo: editor.vam!.masks.canRedo };
     draw();
@@ -201,7 +205,7 @@
     draw();
   }
   watch([active, () => config.maskOpacity], () => draw());
-  watch(() => config.colorByObject, () => visible.value && refresh());
+  watch(() => [config.colorByObject, settings.text], () => visible.value && refresh());
   function changed(item: IMask) {
     item.changed = true;
     frame.needSave = true;
@@ -539,10 +543,9 @@
       position: absolute;
       padding: 0 5px;
       border-radius: 4px;
-      font-size: 12px;
-      line-height: 18px;
+      line-height: 1.5;
       white-space: nowrap;
-      transform: translateY(-20px);
+      transform: translateY(calc(-100% - 2px));
       pointer-events: none;
       &.on { outline: 2px solid #fff; }
     }

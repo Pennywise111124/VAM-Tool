@@ -1,6 +1,7 @@
 import { watch } from 'vue';
 import type Editor from '../common/Editor';
 import { BackgroundGroup } from 'image-editor/ImageView';
+import { settings } from '../../../../shared/settings';
 
 const PLACE = 'vam-display-2d';
 /** The display settings of Xtreme1 that a labeling task offers, with their usual values */
@@ -34,7 +35,7 @@ export function useDisplay(editor: Editor) {
   }
   const ready = () => !!editor.mainView;
   let waiting = 0;
-  watch(() => [config.brightness, config.contrast], () => {
+  watch(() => [config.brightness, config.contrast, settings.saturation], () => {
     cancelAnimationFrame(waiting);
     waiting = requestAnimationFrame(() => ready() && BackgroundGroup.getInstance().updateBackgroundStyle());
   });
@@ -43,6 +44,11 @@ export function useDisplay(editor: Editor) {
     config.baseLineWidth = config.strokeWidth - 1;
     if (ready()) editor.mainView.draw();
   }, { immediate: true });
+  watch(() => [settings.fillOthers, settings.pointSize, settings.text], () => {
+    if (!ready()) return;
+    (editor.mainView.currentEditTool as any)?.updateTransformer?.();
+    editor.mainView.draw();
+  });
   watch(() => config.colorByObject, () => {
     if (!ready()) return;
     editor.state.frames.forEach((e) => editor.mainView.updateObjectByUserData((editor.dataManager.getFrameObject(e.id) || []) as any));

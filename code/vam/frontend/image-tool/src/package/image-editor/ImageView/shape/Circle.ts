@@ -3,6 +3,7 @@ import Konva from 'konva';
 import { AnnotateClassName, ICircleConfig } from '../type';
 import { CircleStateStyle, defaultCircleConfig } from '../../configs';
 import Shape from './Shape';
+import { settings } from '../../../../../../shared/settings';
 
 // Circle Point
 export default class Circle extends Shape {
@@ -25,7 +26,7 @@ export default class Circle extends Shape {
       }
     }
     context.beginPath();
-    context.arc(0, 0, radius * scale, 0, 2 * Math.PI, true);
+    context.arc(0, 0, radius * (settings.pointSize / 5) * scale, 0, 2 * Math.PI, true);
     context.closePath();
     context.fillStrokeShape(shape);
   }

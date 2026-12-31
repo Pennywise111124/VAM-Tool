@@ -1,6 +1,10 @@
 import ImageView from '../index';
 import Konva from 'konva';
+import { colord } from 'colord';
 import { Shape } from '../shape';
+import { settings } from '../../../../../../shared/settings';
+
+const FILLED = ['rect', 'polygon', 'ellipse'];
 
 export function hackContext(view: ImageView, layer: Konva.Layer) {
   const context = layer.canvas.context;
@@ -65,6 +69,17 @@ export function hackContext(view: ImageView, layer: Konva.Layer) {
       addOpacity = view.editor.state.config.baseFillOpacity || 0;
     }
     this.setAttr('fillStyle', `rgba(${r},${g},${b},${a + addOpacity})`);
+    shape._fillFunc(this);
+  };
+
+  // Only drawn: what a click hits stays the same.
+  const fillShape = context.fillShape;
+  context.fillShape = function (shape: Shape) {
+    fillShape.call(this, shape);
+    const { select, hover } = shape.state || {};
+    if (select || hover || shape.fill() || !settings.fillOthers || !shape.userData?.trackId || !FILLED.includes(shape.className)) return;
+    const { r, g, b } = colord(shape.stroke() as string).toRgb();
+    this.setAttr('fillStyle', `rgba(${r},${g},${b},${settings.fillOthers / 100})`);
     shape._fillFunc(this);
   };
 

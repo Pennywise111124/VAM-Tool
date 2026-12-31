@@ -1,6 +1,7 @@
 import Konva from 'konva';
 import ImageView from '../index';
 import Editor from '../../Editor';
+import { settings } from '../../../../../../shared/settings';
 
 export default class BackgroundGroup {
   private static _instance: BackgroundGroup;
@@ -91,7 +92,9 @@ export default class BackgroundGroup {
     if (!this.view) return;
     const { brightness, contrast } = this.view.editor.state.config;
     this.bgImg.cache();
-    this.bgImg.filters([Konva.Filters.Brighten, Konva.Filters.Contrast]);
+    const { saturation } = settings;
+    this.bgImg.filters([Konva.Filters.Brighten, Konva.Filters.Contrast, ...(saturation ? [Konva.Filters.HSL] : [])]);
+    this.bgImg.saturation(Math.log2(Math.max(0.001, 1 + saturation / 100)));
     this.bgImg.brightness(brightness / 100);
     this.bgImg.contrast(contrast);
   }

@@ -57,6 +57,10 @@
                 <template #icon><SaveOutlined /></template>
                 <div class="title">{{ $$('btn-save') }}</div>
             </a-button>
+            <a-button v-if="bsState.vamMessage" class="basic-btn" size="large" title="Settings (F2)" data-open="settings" :aria-expanded="settingsOpen" @click="settingsOpen = !settingsOpen">
+                <template #icon><svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.gear" /></svg></template>
+                <div class="title">Settings</div>
+            </a-button>
             <!-- shortcut -->
             <a-button class="basic-btn" size="large" :disabled="blocking" @click="showShortcuts">
                 <template #icon
@@ -146,6 +150,8 @@
     import useUI from '../../hook/useUI';
     import * as _ from 'lodash';
     import { BsUIType } from '../../config/ui';
+    import { icons } from '../../../../shared/icons';
+    import { settingsOpen } from '../../../../shared/settings';
 
     let {
         $$,
@@ -178,6 +184,8 @@
 </script>
 
 <style lang="less">
+    .pc-flow .gear { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .pc-flow .basic-btn[aria-expanded='true'] { color: #57ccef; }
     .pc-flow {
         height: 100%;
         display: flex;

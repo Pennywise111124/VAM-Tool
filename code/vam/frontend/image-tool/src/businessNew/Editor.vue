@@ -5,6 +5,7 @@
       <template #tools>
         <VamRail v-if="editor.bsState.vam?.kind" :editor="editor" :mask="maskRef"><template #display><VamDisplay :mask="editor.bsState.vam.kind === 'mask2d'" /></template></VamRail>
         <Tool v-else-if="!vamRoute"/>
+        <VamSettings v-if="editor.bsState.vam?.kind" :kind="editor.bsState.vam.kind" />
       </template>
       <div class="main-container">
         <div class="framesline-wrap" v-if="state.isSeriesFrame && editor.bsState.vam"><VamFrames /></div>
@@ -31,6 +32,7 @@
 
 <script setup lang="ts">
   import VamRail from '../../../shared/VamRail.vue';
+  import VamSettings from '../../../shared/VamSettings.vue';
   import { ref, nextTick, onMounted, watch } from 'vue';
   import { useProvideBSEditor } from './context';
   import { Event as EditorEvent } from 'image-editor';

@@ -4,6 +4,7 @@ import type Editor from '../common/Editor';
 import type VamSession from './VamSession';
 import { Definition, Note, Notes, carried, leave, regroup } from '../../../shared/attributes';
 import { LOCKED, Locks } from '../../../shared/locks';
+import { textOf } from '../../../shared/settings';
 import { FOLLOWING, ONE_FRAME, TrackItem, deletion, keyframeProblem, mergeProblem, outsideProblem, redundant, splitProblem } from '../../../shared/tracks';
 
 interface IItem extends TrackItem {
@@ -165,6 +166,13 @@ export default class VamTools implements Notes {
         if (!box) return undefined;
         const { fixed = {}, values = {}, group } = box.userData;
         return { definitions: this.session.definitions(box), fixed, values, group };
+    }
+    /** The words on a box, as the settings want them */
+    textOf(box: Box) {
+        const { trackName, classId, classType } = this.editor.getObjectUserData(box);
+        const name = this.editor.getClassType(classId || classType || '')?.name || classType;
+        const size = `${box.scale.toArray().map((e) => e.toFixed(1)).join(' × ')} m`;
+        return textOf({ id: trackName, name, note: this.of(box).note(), size });
     }
     setAttribute({ key, mutable }: Definition, value: any) {
         if (!this.ready('delete')) return false;

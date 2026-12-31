@@ -7,6 +7,11 @@
             </Setting>
         </template>
     </VamRail>
+    <VamSettings v-if="editor.bsState.vamMessage && editor.vam?.task" kind="box3d">
+        <template #text>
+            <label class="line"><span>Show on the 3D boxes<small>Key M</small></span><input v-model="settings.names" type="checkbox" role="switch" data-set="names" /></label>
+        </template>
+    </VamSettings>
     <Setting v-else-if="!vamRoute" :config="{ noAnnotate: true }">
         <template #tool>
             <div class="pc-editor-editor">
@@ -45,7 +50,10 @@
 </template>
 
 <script setup lang="ts">
+    import { watch } from 'vue';
     import VamRail from '../../../../shared/VamRail.vue';
+    import VamSettings from '../../../../shared/VamSettings.vue';
+    import { settings } from '../../../../shared/settings';
     const vamRoute=new URLSearchParams(location.search).has('vamTaskId');
     import Setting from './base.vue';
     import useTool from './useTool';
@@ -57,6 +65,17 @@
     let $$ = editor.bindLocale(locale);
 
     let { tools, onTool } = useTool();
+
+    if (vamRoute) {
+        const { config } = editor.state;
+        // The key M changes the same choice.
+        config.showLabel = settings.names;
+        watch(() => config.showLabel, (on) => (settings.names = on));
+        watch(() => [settings.names, settings.text], () => {
+            config.showLabel = settings.names;
+            editor.pc.render();
+        });
+    }
 </script>
 
 <style lang="less">

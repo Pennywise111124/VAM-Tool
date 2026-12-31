@@ -181,7 +181,7 @@
                 // let subId = (userData.id + '').slice(-4);
                 let trackName = userData.trackName || '';
                 let obj = {
-                    name: classType ? `${className}-${trackName}` : `${trackName}`,
+                    name: editor.vam ? editor.vam.tools.textOf(e as Box) : classType ? `${className}-${trackName}` : `${trackName}`,
                     x: pos.x,
                     y: pos.y,
                     scale: 1,

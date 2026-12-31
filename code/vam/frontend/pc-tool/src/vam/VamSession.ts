@@ -9,6 +9,7 @@ import { nearest } from '../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../shared/attributes';
 import { uncovered } from '../../../shared/tracks';
 import { startAutosave } from '../../../shared/autosave';
+import { settings } from '../../../shared/settings';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../shared/vam';
 
 const COLORS: Record<string, string> = {
@@ -141,8 +142,10 @@ export default class VamSession {
         this.opened = true;
         const load = this.editor.loadFrame.bind(this.editor);
         this.editor.loadFrame = async (index, ...rest) => {
-            if (index !== this.editor.state.frameIndex) await this.fill();
+            const moved = index !== this.editor.state.frameIndex;
+            if (moved) await this.fill();
             await load(index, ...rest);
+            if (moved && !settings.keepZoom) this.editor.actionManager.execute('toggleViewPosZ');
         };
         this.autosave();
         if (!this.canSave) return;
