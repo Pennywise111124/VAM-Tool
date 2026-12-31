@@ -2,6 +2,8 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
 
+**Hiện trạng ngày 31/12/2026.** Chưa có trình vẽ và chưa lưu được. Cơ sở dữ liệu đã có loại nhãn và bảng quan hệ làn. Nội dung dưới là yêu cầu cho người làm.
+
 Thêm lớp bản đồ vào `frontend/pc-tool`. Dùng cùng camera và lựa chọn khung với đám mây điểm. Lưu qua nhiệm vụ `lane` của VAM, tách khỏi lệnh lưu danh sách vật của Xtreme1. Đổi góc nhìn hoặc khung không tạo phiên bản làn mới.
 
 ## Dữ liệu cần bảo toàn

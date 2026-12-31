@@ -4,9 +4,11 @@
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 
+**Hiện trạng ngày 31/12/2026.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Chưa có QC, gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím, ghi nguồn và thời gian. Bài thử TC tương ứng chưa chấm chính thức.
+
 ## Căn hộp trong pc-tool
 
-Kiểm tra [AIBox của v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3/frontend/pc-tool/src/packages/pc-editor/utils/AIBox) ngay trong công cụ gốc. Ở tuần đầu ưu tiên kiểm tra gán tay. Tuần hai bật hỗ trợ theo FR-23 và so với nhãn đối chứng.
+Kiểm tra [AIBox của v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3/frontend/pc-tool/src/packages/pc-editor/utils/AIBox) ngay trong công cụ gốc. Chức năng đã bật, còn phải so với nhãn đối chứng theo FR-23.
 
 E15 thử thuật toán riêng ở commit 810f7b2 với vùng kéo mô phỏng. Trên 25 mẫu xe có từ 100 điểm, IoU mặt bằng trung vị là 0,82 và IoU 3D là 0,66. Với 10 xe dưới 100 điểm, hai số giảm còn 0,48 và 0,39. Báo riêng từng nhóm. Đây là dữ liệu chọn ca thử, chưa phải kết quả TC-27 của bản tích hợp.
 

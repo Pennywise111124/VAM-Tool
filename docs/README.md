@@ -2,6 +2,8 @@
 
 **Core đã chốt là Xtreme1 v0.9.3.** Nhóm sửa trực tiếp frontend Vue 3 và backend Java Spring Boot, giữ trình vẽ ảnh và LiDAR. Mục 05–08 chỉ rõ phần nào có sẵn, phần nào cần triển khai. Mã E là dữ liệu đo ở Phase 1. Mốc v0.5 và v1.0 là tiêu chí nghiệm thu của VAM.
 
+**Hiện trạng ngày 31/12/2026.** Khung đã chạy với hộp 2D, mặt nạ 2D và hộp 3D: giao việc, gán, hai vòng duyệt, nghiệm thu, xuất và nhập lại. Điểm 3D, HD Map, QC tự động và AI chưa có. Xem [bảng hiện trạng](01_PM_BA/03_Chuc_nang.md) và [đầu ra từng giai đoạn](01_PM_BA/04_Ke_hoach.md).
+
 ## Bắt đầu từ việc bạn cần làm
 
 | Mục tiêu | Đọc trước | Kết quả cần mang đi |
@@ -13,7 +15,7 @@
 
 **Cách đọc mốc thời gian.** Tuần 1 của Phase 2 là tuần 3 toàn dự án, từ 28/12/2026 đến 03/01/2027. Tuần 2 của Phase 2 là tuần 4 toàn dự án, từ 04/01 đến 10/01/2027. Ba đợt bên dưới là thứ tự biên soạn tài liệu. Ngay từ tuần đầu cần dùng phần gán tay ở mục 13–15, máy chung và quyền ở mục 19–20, cùng 21 ca đầu ở mục 22.
 
-**Nguồn đối chiếu.** Mục 02 quy định quyền và chuyển bước, 03 giữ mã yêu cầu, 08 quy định giao tiếp, 09–10 mô tả dữ liệu và hình học, 21–22 quy định cách chấm. [Mục 04](01_PM_BA/04_Ke_hoach.md) là kế hoạch dựng khung trước khi phân công.
+**Nguồn đối chiếu.** Mục 02 quy định quyền và chuyển bước, 03 giữ mã yêu cầu, 08 quy định giao tiếp, 09–10 mô tả dữ liệu và hình học, 21–22 quy định cách chấm. [Mục 04](01_PM_BA/04_Ke_hoach.md) là kế hoạch và đầu ra từng giai đoạn.
 
 ## Tìm theo phần việc
 

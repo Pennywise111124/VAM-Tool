@@ -14,7 +14,7 @@ Bản chạy đầu dùng mã Xtreme1. Đối chiếu [mã CVAT](https://github.
 | Track, mốc và nội suy | Đối chiếu hành vi theo khung. Duy trì cấu trúc chuẩn ở mục 09. Giữ dấu xóa và quaternion của VAM khi chuyển đổi | TC-12, TC-15 và TC-29, gồm khung 41 đã xóa |
 | Điểm 3D và bản đồ | Tiếp tục dùng pc-tool làm vùng nhìn. Tự bổ sung lớp chọn điểm, biên và đồ thị làn khi công cụ chưa đáp ứng | TC-16 giữ chỉ số, TC-17 giữ đúng quan hệ |
 
-**Trước khi chép mã**, ghi chức năng thiếu, đường dẫn nguồn, tag hoặc commit, giấy phép, phụ thuộc, đầu vào, đầu ra và phép thử. Với phần phụ thuộc chặt vào giao diện hoặc backend CVAT, ưu tiên thực hiện hành vi trong Vue và Spring. Nếu lấy mã độc lập, gói qua lớp chuyển đổi, giữ thông báo bản quyền và thử tắt thành phần để so lại luồng gốc. Không gắn toàn bộ canvas hoặc đưa thêm backend chỉ vì một công cụ thiếu. Chưa có thành phần CVAT nào được xác nhận đã nhập vào kho mã này.
+**Trước khi chép mã**, ghi chức năng thiếu, đường dẫn nguồn, tag hoặc commit, giấy phép, phụ thuộc, đầu vào, đầu ra và phép thử. Với phần phụ thuộc chặt vào giao diện hoặc backend CVAT, ưu tiên thực hiện hành vi trong Vue và Spring. Nếu lấy mã độc lập, gói qua lớp chuyển đổi, giữ thông báo bản quyền và thử tắt thành phần để so lại luồng gốc. Không gắn toàn bộ canvas hoặc đưa thêm backend chỉ vì một công cụ thiếu. Tới 31/12/2026, phần lớn được viết lại trong Vue và Spring theo hành vi của CVAT. Mã phỏng theo tệp CVAT hiện có ở các ô nhập thuộc tính, ghi trong [danh sách giấy phép](../../code/vam/frontend/THIRD_PARTY_LICENSES.md). Lấy thêm mã thì bổ sung vào tệp này.
 
 ## 1. Đi theo một thao tác từ màn hình đến cơ sở dữ liệu
 
@@ -64,10 +64,12 @@ Với nhiệm vụ VAM, đọc và ghi qua [API ở mục 08](08_API.md). Cả h
 
 ## 3. Thứ tự ghép mã
 
+**Hiện trạng ngày 31/12/2026.** Bước 1 đến 3 đã xong. Bước 4 đã xong với hộp 3D, chưa làm với điểm và bản đồ. Bước 5 đã chạy bằng kịch bản tự động, còn cần người thật trên hai máy.
+
 1. **Backend và Data** thêm migration cho dự án, nhiệm vụ, ánh xạ khung, khóa và nhãn. Tạo một nhiệm vụ hộp trên ảnh FRONT. Trả phạm vi khung, lớp đã ánh xạ, quyền và phiên bản.
 2. **Frontend** giữ màn hình đăng nhập đang có, thêm danh sách “Việc của tôi” trong main. Khi mở trình vẽ, nhận trạng thái `manual`, lấy dữ liệu của đúng khung và dựng nhãn theo mã ổn định. Nếu không xác minh được nhiệm vụ, ngừng mở thay vì dùng quyền gốc.
 3. **Backend** thêm use case ghi trong giao dịch. Khóa hàng nhiệm vụ, đối chiếu quyền và thao tác lặp theo [mục 11](11_Dong_thoi.md), ghi nhãn và sự kiện, trả phiên bản mới. Kiểm tra lại sau khởi động lại.
 4. **Frontend 3D và Geometry** nối pc-tool với cùng API. Dùng bộ chuyển đổi riêng cho tâm, kích thước, quaternion và điểm. Lớp HDMap hiển thị theo khung nhưng lưu theo đoạn.
 5. **QA** kiểm tra cả đường gốc và đường mới, người ngoài dự án, hai tab, trả bài, xuất và nhập lại. Lưu mã bản build, mã dữ liệu thử, request_id cùng kết quả trước và sau. Không lưu token trong log.
 
-Các phần phải tự hoàn thiện gồm mặt nạ đúng từng pixel, nhãn điểm theo cá thể, đồ thị làn và quy trình hai vòng. Chỉ đánh dấu hoàn tất khi qua ca tương ứng. Tách nhánh tính năng nếu sửa trình vẽ làm mất khả năng dùng dataset gốc.
+Mặt nạ đúng từng pixel và quy trình hai vòng đã có. Còn phải tự làm nhãn điểm theo cá thể và đồ thị làn. Chỉ đánh dấu hoàn tất khi qua ca tương ứng. Tách nhánh tính năng nếu sửa trình vẽ làm mất khả năng dùng dataset gốc.

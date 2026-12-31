@@ -18,13 +18,15 @@ Chuẩn bị hai máy qua mạng riêng, bốn tài khoản tương ứng quản
 | Phút | Thao tác | Người xem cần thấy |
 |---|---|---|
 | 0–2 | Quản lý mở đoạn đã nạp và lịch sử phân công. Người gán mở việc 12 trên máy khác | Cùng mã đoạn và phạm vi 40–43. Chỉ người đang giữ khóa được sửa |
-| 2–4 | Xem 41 đang trống, vẽ hộp, lưu rồi xóa riêng 41. Nộp bài có sẵn một lỗi về chiều rộng hộp ở 42 theo [mục 08](../02_Backend/08_API.md) | Khung 41 có dấu xóa, 42 vẫn bị che, 43 ngoài cảnh. Vòng 1 nhận bài |
+| 2–4 | Xem 41 được tính từ hai mốc 40 và 42. Sửa hộp ở 41 để thành mốc, lưu, rồi bỏ mốc bằng K. Đánh dấu ra khỏi cảnh ở 43. Nộp bài có sẵn một lỗi về chiều rộng hộp ở 42 theo [mục 08](../02_Backend/08_API.md) | Khung 41 đổi giữa mốc và hộp được tính, 42 vẫn bị che, 43 không còn hộp. Vòng 1 nhận bài |
 | 4–6 | Vòng 1 chuyển tiếp. Vòng 2 tạo góp ý, trả bài. Người gán sửa, trả lời và nộp lại | Nhiệm vụ quay về vòng 1. Vòng 1 chuyển tiếp được với góp ý vòng 2 đã trả lời |
-| 6–8 | Vòng 2 thử nghiệm thu trước khi đóng lỗi, đóng lỗi rồi thử lại. Thử sửa bản đã duyệt | Lần đầu bị chặn, lần sau có đúng một bản nghiệm thu bất biến. Xem lại dấu xóa |
+| 6–8 | Vòng 2 thử nghiệm thu trước khi đóng lỗi, đóng lỗi rồi thử lại. Thử sửa bản đã duyệt | Lần đầu bị chặn, lần sau có đúng một bản nghiệm thu bất biến |
 | 8–10 | Mở bốn bản còn lại. Trên bản sao riêng, trình bày hai kết quả TC-18A và TC-18B | Mặt nạ còn lỗ, hộp nghiêng đúng hướng, điểm đúng cá thể và làn còn đúng nhánh. Khóa cũ trả 423, phiên bản cũ khi còn khóa trả 409 |
-| 10–12 | Quản lý xuất đủ năm loại vào một gói, nhập vào dự án trống rồi mở biên bản | So từng loại theo mã nguồn. Không có hộp ở 41. Chỉ ra ca chưa chạy và lỗi còn lại |
+| 10–12 | Quản lý xuất đủ năm loại vào một gói, nhập vào dự án trống rồi mở biên bản | So từng loại theo mã nguồn. Không có hộp ở khung đã đánh dấu ra khỏi cảnh. Chỉ ra ca chưa chạy và lỗi còn lại |
 
 **Giới hạn của demo.** Bốn tài khoản minh họa phân quyền. TC-04 cần nhật ký 20 việc qua hai vòng. TC-20 cần năm người làm đồng thời 30 phút. TC-45 có phép đo tải riêng. Mở [phiếu nghiệm thu](../09_QA/Mau_nghiem_thu.csv) đã điền cho đúng phiên bản để giải thích từng kết quả. Nếu mạng lỗi, trình bày log hoặc video được phép dùng và ghi rõ bước chưa chạy trực tiếp.
+
+**Hiện trạng ngày 31/12/2026.** Kịch bản trên cần đủ năm loại nhãn. Bản hiện tại chỉ demo được phần hộp 2D, mặt nạ 2D và hộp 3D. Phần điểm và làn bổ sung sau khi TC-16 và TC-17 đạt.
 
 ## Khung báo cáo cuối
 

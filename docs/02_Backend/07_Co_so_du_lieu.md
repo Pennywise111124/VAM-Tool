@@ -51,15 +51,17 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 | assignment | task_id, user_id, role, from_at, to_at | Mỗi vai hiện hành chỉ một người, mỗi người chỉ một vai gán hoặc duyệt trong việc. Khi đổi người đóng dòng cũ |
 | label_ref | id, task_id, kind, external_id, track_id, class_key, source, rev, backend_ref, deleted_at | Duy nhất theo task và external_id. Nhiệm vụ lane nhận kind lane hoặc boundary. Các nhiệm vụ khác yêu cầu label_ref.kind trùng task.kind. Với track, một bản ghi trỏ đến chuỗi khung chính gồm hình học và hai cờ occluded, outside theo [mục 09](../03_Data/09_Du_lieu.md). Trong cùng nhiệm vụ, mỗi vật chỉ có một hình trên mỗi khung và cảm biến. Hai loại nhãn khác nhau có thể cùng tham chiếu mã vật |
 | label_version | label_id, rev, payload, asset_key, digest | Mỗi cặp label_id và rev xác định một phiên bản bất biến gồm hình học và cờ hoặc tham chiếu tệp. label_ref trỏ bản hiện hành. Snapshot trỏ đích danh từng bản |
-| point_frame | task_id, frame, asset_key, digest, cloud_digest, point_count | Tệp điểm đang dùng của mỗi khung, duy nhất theo task và frame. Đổi trong cùng giao dịch với các nhãn bị tác động. label_version.asset_key của nhãn điểm trỏ tới tệp của lần lưu đó, theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem) |
+| point_frame, **chưa tạo** | task_id, frame, asset_key, digest, cloud_digest, point_count | Tệp điểm đang dùng của mỗi khung, duy nhất theo task và frame. Đổi trong cùng giao dịch với các nhãn bị tác động. label_version.asset_key của nhãn điểm trỏ tới tệp của lần lưu đó, theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem) |
 | box_track_meta | label_id, excluded_frames, rev | Một dòng cho mỗi track hộp, mặc định danh sách trống. Lưu cùng giao dịch với nhãn VAM. Trường rev phải khớp label_ref.rev, không có bộ đếm riêng. Không dùng deleted_at của cả track để xóa một khung |
-| lane_edge | from_label, to_label, relation | Khóa ghép cả ba. Hai đầu cùng bản đồ, còn hiệu lực. Lưu một chiều successor và suy ra predecessor |
+| lane_edge | from_label, to_label, relation | Đã có bảng, chưa có mã đọc ghi. Khóa ghép cả ba. Hai đầu cùng bản đồ, còn hiệu lực. Lưu một chiều successor và suy ra predecessor |
 | issue | id, task_id, label_id tùy chọn, anchor, round, state, author, created_at | Giữ vị trí kể cả khi xóa nhãn. Chỉ mục theo task, round và state |
 | message | id, issue_id, author, body, created_at | Mỗi phản hồi là một dòng, truy theo issue_id và thời gian |
 | event | id, task_id, actor, action, old_state, new_state, reason, at, task_rev, client_op | Chỉ thêm, chỉ mục task và thứ tự sự kiện. Giữ thay đổi trước và sau, tham chiếu đến phiên bản nhãn và client_op để truy người từng sửa và hoàn tác |
-| event_label | event_id, label_id, frame, rev, source, active_ms, model_version | Chi tiết theo nhãn và khung cho FR-34. Với làn, frame có thể trống. Mỗi khoảng công chỉ tính một lần, giữ nguồn ban đầu qua lịch sử |
+| event_label | event_id, label_id, frame, rev, source, active_ms, model_version | Chi tiết theo nhãn và khung cho FR-34. Chưa ghi active_ms, nguồn hiện chỉ có `manual`. Với làn, frame có thể trống. Mỗi khoảng công chỉ tính một lần, giữ nguồn ban đầu qua lịch sử |
 | snapshot | id, task_id, rev, manifest_uri, digest, accepted_by, at | Duy nhất theo task và rev. Đóng băng chế độ hiển thị, danh sách khung loại và dữ liệu nguồn của bản đó. Tệp phiên bản riêng, không trỏ đến tệp làm việc có thể thay đổi |
 | operation | task_id, actor, client_op, request_digest, result | Duy nhất theo ba trường đầu. Cùng mã khác nội dung trả 409 |
+| class, class_mapping | class_version, class_key, name, kinds, position và ánh xạ sang classId của từng dataset | Danh mục lớp của VAM, từ V4. Lớp của mặt nạ hiện chỉ có Vehicle, xem mục 13 |
+| upload | task_id, mã tệp tạm, băm, thời điểm | Tệp mặt nạ tải lên trước khi gắn vào nhãn, từ V5. Tệp không dùng bị xóa sau 24 giờ |
 | background_job | id, project_id, owner, kind, state, progress, input_rev, error, output_uri | Theo dõi nạp, xuất, AI. Không dùng mã này thay cho dataId hoặc mã nhiệm vụ |
 
 ## Ánh xạ từ lưu trữ đến gói xuất
@@ -79,7 +81,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 
 ## Migration trên Xtreme1
 
-[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. Trên tag sạch, dùng `V3__create_vam_core.sql` nếu chưa có migration số 3. Khi ghép nhánh, kiểm tra lịch sử và chọn số kế tiếp chưa dùng.
+[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V11, số kế tiếp là **V12**. Nhiều người cùng thêm bảng thì người gộp mã cấp số lúc gộp, không tự đánh số trước. Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
 
 Kiểm tra cả cơ sở dữ liệu vừa khởi tạo và bản sao đã có dữ liệu. So số dataset, người dùng, object trước và sau. Thử lặp khởi động, không tạo bảng hay seed lần hai. MySQL có thể đã áp dụng một phần DDL khi lỗi. Dừng ghi, kiểm tra lịch sử Flyway và phục hồi bản sao nhất quán trước khi chạy lại. Không sửa tệp đã phát hành.
 
