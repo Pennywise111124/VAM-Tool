@@ -9,6 +9,7 @@
     <div class="push">
       <button v-if="vam.canRetake" class="vam-act" :disabled="vam.asking" @click="editor.vam?.retake()">Request edit access</button>
       <button v-if="vam.stale" class="vam-act" @click="reload">Discard changes and reload</button>
+      <button class="basic-btn" title="Settings (F2)" data-open="settings" :aria-expanded="settingsOpen" @click="settingsOpen = !settingsOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.gear" /></svg>Settings</button>
       <button class="basic-btn" @click="showHelp" title="Keyboard shortcuts (?)"><i class="iconfont icon-help"></i>Shortcuts</button>
       <button class="basic-btn" @click="toggle"><i :class="['iconfont', isFullscreen ? 'icon-exitfullscreen' : 'icon-fullscreen']"></i>{{ isFullscreen ? 'Exit full screen' : 'Full screen' }}</button>
       <div id="vam-feedback"></div>
@@ -25,6 +26,8 @@
   import { v4 as uuid } from 'uuid';
   import { vam as request, vamMessage } from '../../../../shared/vam';
   import { atFrame, listTasks, myTurn, tools, editorUrl } from '../../../../shared/work';
+  import { icons } from '../../../../shared/icons';
+  import { settingsOpen } from '../../../../shared/settings';
   import { useInjectBSEditor } from '../context';
   import { refreshTab } from '../utils';
 
@@ -122,6 +125,8 @@
     .vam-navigation > a { flex: none; }
     .vam-feedback { overflow: hidden; padding: 3px 8px; border-radius: 6px; background: #1f3d5c; font-size: 13px; text-overflow: ellipsis; }
     .basic-btn { display: flex; flex-direction: column; align-items: center; padding: 0 8px; border: 0; background: transparent; color: #fff; font-size: 14px; line-height: 18px; cursor: pointer; }
+    .basic-btn svg { width: 17px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .basic-btn[aria-expanded='true'] { color: #57ccef; }
     .basic-btn .iconfont { font-size: 16px; line-height: 20px; }
     .push { justify-content: flex-end; }
     #vam-feedback:empty { display: none; }

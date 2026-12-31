@@ -10,6 +10,7 @@ import { nearest } from '../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../shared/attributes';
 import { uncovered } from '../../../shared/tracks';
 import { startAutosave } from '../../../shared/autosave';
+import { settings } from '../../../shared/settings';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../shared/vam';
 
 const COLORS: Record<string, string> = {
@@ -164,8 +165,11 @@ export default class VamSession {
         this.opened = true;
         const load = this.editor.loadFrame.bind(this.editor);
         this.editor.loadFrame = async (index, ...rest) => {
-            if (index !== this.editor.state.frameIndex) await this.fill();
+            const moved = index !== this.editor.state.frameIndex;
+            if (moved) await this.fill();
             await load(index, ...rest);
+            // Back to the distance of the first view, 100 m above the vehicle, from the side the person looks.
+            if (moved && !settings.keepZoom && index === this.editor.state.frameIndex) (this.editor.viewManager.getMainView() as any).focusNear(new THREE.Vector3(), 100);
         };
         this.autosave();
         if (!this.canSave) return;

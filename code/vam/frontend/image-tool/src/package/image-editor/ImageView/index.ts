@@ -1,4 +1,5 @@
 import { objectColor } from '../../../../../shared/colors';
+import { settings } from '../../../../../shared/settings';
 import Konva from 'konva';
 import View from './View';
 import Editor from '../Editor';
@@ -176,11 +177,13 @@ export default class ImageView extends View {
   }
   setBackground(image?: HTMLImageElement) {
     if (!image || !image.naturalWidth || !image.naturalHeight) return;
+    const same = this.backgroundWidth === image.naturalWidth && this.backgroundHeight === image.naturalHeight;
     this.backgroundWidth = image.naturalWidth;
     this.backgroundHeight = image.naturalHeight;
     this.backgroundAsRatio = this.backgroundWidth / this.backgroundHeight;
     BackgroundGroup.getInstance().updateBgImage(image);
-    this.fitBackgroundAsRatio();
+    // The first image has no zoom to keep, and another size would put it in the wrong place.
+    if (!same || !settings.keepZoom) this.fitBackgroundAsRatio();
   }
   fitBackgroundAsRatio(resetRotation = true) {
     if (resetRotation) this.stage.rotation(0);

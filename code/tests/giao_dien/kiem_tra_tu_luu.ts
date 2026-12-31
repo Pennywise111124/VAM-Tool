@@ -29,7 +29,7 @@ async function pass(seconds: number) {
 }
 
 async function main() {
-  const { settings, merged, USUAL } = await import('../../vam/frontend/shared/settings');
+  const { settings, merged, resetSettings, textOf, USUAL } = await import('../../vam/frontend/shared/settings');
   const { startAutosave, playing } = await import('../../vam/frontend/shared/autosave');
   check('mặc định bật, 1 phút', USUAL.autosave && USUAL.minutes === 1 && settings.minutes === 1);
   check('số phút ngoài khoảng được kéo về', merged({ minutes: 0 }).minutes === 1 && merged({ minutes: 999 }).minutes === 60);
@@ -127,6 +127,26 @@ async function main() {
   check('đổi thành 5 phút thì chưa lưu ở phút thứ 5', saves === 6);
   await pass(1);
   check('lưu sau 5 phút', saves === 7);
+  check('bước nhảy, tốc độ sai thì về trong khoảng', merged({ step: 1 }).step === 2 && merged({ step: 1e9 }).step === 100 && merged({ speed: 'x' }).speed === 'Usual' && merged({ speed: 'Fast' }).speed === 'Fast');
+  check('nội dung chữ giữ đúng thứ tự, bỏ mục lạ', merged({ text: ['size', 'la', 'id'] }).text.join() === 'id,size');
+  check('bỏ hết chữ vẫn được nhớ', merged({ text: [] }).text.length === 0);
+  const note: any = {
+    definitions: [
+      { key: 'door', name: 'Door open', type: 'checkbox', mutable: true, options: [], default: false, active: true },
+      { key: 'type', name: 'Type', type: 'select', mutable: false, options: ['bus', 'car'], default: 'car', active: true },
+      { key: 'old', name: 'Old', type: 'text', mutable: false, options: [], default: '', active: false },
+    ],
+    fixed: { type: 'bus', old: 'cũ' }, values: { door: true },
+  };
+  const parts = { id: 3, name: 'Vehicle', note, size: '10 × 20' };
+  check('chữ mặc định là số và lớp', textOf(parts) === '#3  Vehicle');
+  settings.text = ['id', 'class', 'attributes', 'size'];
+  check('đủ bốn phần', textOf(parts) === '#3  Vehicle  Door open, bus  10 × 20');
+  check('phần trống không để lại khoảng trắng', textOf({ name: 'Vehicle' }) === 'Vehicle');
+  settings.text = [];
+  check('không chọn gì thì không có chữ', textOf(parts) === '');
+  resetSettings();
+  check('Reset về mặc định và không đụng bản gốc', settings.minutes === 1 && settings.text.join() === 'id,class' && settings.text !== USUAL.text);
   Object.assign(settings, { autosave: true, minutes: 1 });
   at.changed = true;
   playing.value = true;

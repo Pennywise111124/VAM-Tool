@@ -212,7 +212,7 @@
             view.imgToDom(pos);
             // let subId = (userData.id + '').slice(-4);
             let obj = {
-                name: classType ? `${className}-${trackName}` : `${trackName}`,
+                name: editor.vam ? editor.vam.tools.textOf(e) : classType ? `${className}-${trackName}` : `${trackName}`,
                 x: pos.x,
                 y: pos.y,
                 scale: 1,

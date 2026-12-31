@@ -43,6 +43,8 @@ Khi bấm nút vẽ, chọn **Track** nếu theo dõi vật qua nhiều khung, *
 
 **Tự lưu.** Phần mềm tự lưu khi sang khung, và lưu mỗi phút một lần nếu còn thay đổi. Đang vẽ dở, đang kéo hoặc đang gõ thuộc tính thì chờ xong mới lưu. Xóa cả track thì phải bấm Save để xác nhận.
 
+**Settings.** Bấm nút Settings ở thanh trên hoặc F2 để tắt hoặc đổi thời gian tự lưu, chọn bước nhảy khung, tốc độ phát, giữ mức zoom, nội dung và cỡ chữ trên vật. Trang 2D và mặt nạ có thêm độ bão hòa màu. Các mục được nhớ trên máy đang dùng. Độ sáng, tương phản và cách tô màu vẫn ở nút View hoặc bánh răng của cột công cụ.
+
 **Khi chuyển khung.** Track vẽ ở một khung luôn có mặt ở mọi khung sau đó. Sửa hộp ở khung nào thì khung đó thành mốc và phần mềm tính các khung ở giữa. Dùng Shift+O ở khung mà xe đã ra khỏi cảnh, K để bỏ mốc và cho phép tính lại. O giữ hộp khi xe bị che. Delete xóa track ở mọi khung, còn Shape chỉ có một khung. Cả hai đều hỏi trước và hoàn tác được bằng Ctrl+Z.
 
 **Thẻ trong Results.** Mỗi vật mở và đóng chi tiết riêng bằng mũi tên. Nút trên thẻ nào thì sửa vật của thẻ đó. Ẩn vật chỉ đổi cách hiển thị, không đổi nhãn.

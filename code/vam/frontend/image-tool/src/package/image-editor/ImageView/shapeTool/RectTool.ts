@@ -6,6 +6,7 @@ import ImageView from '../index';
 import { Anchor, Line, Rect, Shape } from '../shape';
 import * as utils from '../../utils';
 import { handleRotateToCmd } from '../utils';
+import { settings } from '../../../../../../shared/settings';
 
 // rect lines
 enum Lines {
@@ -344,7 +345,7 @@ export default class RectTool extends ShapeTool {
     const anchorStyle = defaultCircleConfig;
     this.transform.setAttrs({
       anchorFill: anchorStyle.fill,
-      anchorSize: ((anchorStyle.radius || 3) + (anchorStyle.strokeWidth || 2)) * 2,
+      anchorSize: ((anchorStyle.radius || 3) + (anchorStyle.strokeWidth || 2)) * 2 * (settings.pointSize / 5),
       anchorStrokeWidth: anchorStyle.strokeWidth,
       anchorStroke: this.object.stroke(),
       borderStroke: this.object.stroke(),

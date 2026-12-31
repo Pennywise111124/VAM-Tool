@@ -88,8 +88,8 @@ export function helpOf(kind: EditorKind): { title: string; rows: Row[] }[] {
     { title: 'Draw', rows: draw },
     { title: 'Selected object', rows: tools('select', 'keyframe', 'occluded', 'outside', 'group', 'merge', 'split', 'attach', 'delete') },
     kind === 'box3d' ? { title: 'Adjust the box', rows: adjust } : { title: 'Edit the shape', rows: tools('hole', 'fillHoles', 'cut', 'cutFirst', 'join', 'slice', 'simplify', 'front', 'back') },
-    { title: 'Frames', rows: [row('Previous or next frame', 'ArrowLeft', 'ArrowRight'), row('10 frames back or forward', 'Shift+ArrowLeft', 'Shift+ArrowRight'), row('First or last frame', 'Home', 'End'), row('Play or pause', 'Shift+Space'), row('Type a frame number', '`')] },
+    { title: 'Frames', rows: [row('Previous or next frame', 'ArrowLeft', 'ArrowRight'), row('Several frames back or forward', 'Shift+ArrowLeft', 'Shift+ArrowRight'), row('First or last frame', 'Home', 'End'), row('Play or pause', 'Shift+Space'), row('Type a frame number', '`')] },
     { title: 'View', rows: view },
-    { title: 'Task', rows: [row('Save', 'Ctrl+S'), row('Save and submit', 'Ctrl+Enter'), ...tools('undo', 'redo'), row('Cancel or close', 'Esc'), row('Open this list', '?')] },
+    { title: 'Task', rows: [row('Save', 'Ctrl+S'), row('Save and submit', 'Ctrl+Enter'), ...tools('undo', 'redo'), row('Settings for saving, frames and text', 'F2'), row('Cancel or close', 'Esc'), row('Open this list', '?')] },
   ];
 }

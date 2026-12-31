@@ -63,14 +63,13 @@
     .item {
       display: flex;
       position: absolute;
-      margin-top: -24px;
-      height: 22px;
-      font-size: 12px;
+      margin-top: calc(-1.7em - 2px);
+      height: 1.7em;
       white-space: nowrap;
       color: white;
       flex-direction: row;
       gap: 1px;
-      line-height: 22px;
+      line-height: 1.7em;
       pointer-events: none;
       transform-origin: 0 110%;
       // opacity: 0.8;

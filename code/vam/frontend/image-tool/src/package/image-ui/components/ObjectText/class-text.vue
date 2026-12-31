@@ -1,5 +1,5 @@
 <template>
-  <div class="object-title">
+  <div class="object-title" :style="{ fontSize: `${settings.textSize}px` }">
     <div
       v-for="item in data"
       :key="item.objectId"
@@ -10,10 +10,7 @@
       }"
     >
       <div class="item-class-title" :style="{ background: item.color, color: textOn(item.color) }">
-        <label v-show="item.trackName"> #{{ item.trackName }}&nbsp; </label>
-        <label>
-          {{ item.className }}
-        </label>
+        {{ item.text }}
       </div>
     </div>
   </div>
@@ -21,6 +18,7 @@
 
 <script setup lang="ts">
   import { textOn } from '../../../../../../shared/colors';
+  import { settings } from '../../../../../../shared/settings';
   import { ITextItem } from './type';
 
   defineProps<{ data: ITextItem[] }>();

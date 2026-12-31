@@ -31,11 +31,11 @@
 /** Moves between the frames of a task, like the player of CVAT. The colour shows which frames have labels, unsaved changes or issues. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { playing } from './autosave';
+import { SPEEDS, settings } from './settings';
 
 export type FrameState = 'labeled' | 'empty' | 'unsaved' | 'loading';
 const TEXT: Record<FrameState, string> = { labeled: 'labeled', empty: 'empty', unsaved: 'not saved yet', loading: 'loading' };
 const FILTERS: Record<string, string> = { empty: 'Empty', labeled: 'Labeled', unsaved: 'Not saved yet', issue: 'With issues' };
-const STEP = 10;
 const props = defineProps<{ frames: { frame: number; state: FrameState; issue?: boolean; name?: string }[]; index: number; busy?: boolean; loading?: boolean }>();
 const emit = defineEmits<{ (e: 'go', index: number): void }>();
 
@@ -66,13 +66,13 @@ const buttons = computed(() => {
   const first = props.busy || props.index < 1, end = props.busy || props.index >= props.frames.length - 1;
   return [
     { id: 'first', name: 'First frame', key: 'Home', icon: 'M6 5v14M19 5l-9 7 9 7Z', off: first, run: () => go(0) },
-    { id: 'back', name: `Back ${STEP} frames`, key: 'Shift+←', icon: 'M12 5l-8 7 8 7ZM21 5l-8 7 8 7Z', off: first, run: () => go(props.index - STEP) },
+    { id: 'back', name: `Back ${settings.step} frames`, key: 'Shift+←', icon: 'M12 5l-8 7 8 7ZM21 5l-8 7 8 7Z', off: first, run: () => go(props.index - settings.step) },
     { id: 'prev', name: 'Previous frame', key: '←', icon: 'M16 5l-9 7 9 7Z', off: first, run: () => go(props.index - 1) },
     playing.value
       ? { id: 'play', name: 'Pause', key: 'Shift+Space', icon: 'M8 5v14M16 5v14', off: false, run: stop }
       : { id: 'play', name: 'Play', key: 'Shift+Space', icon: 'M6 4l14 8-14 8Z', off: end, run: play },
     { id: 'next', name: 'Next frame', key: '→', icon: 'M8 5l9 7-9 7Z', off: end, run: () => go(props.index + 1) },
-    { id: 'forward', name: `Forward ${STEP} frames`, key: 'Shift+→', icon: 'M12 5l8 7-8 7ZM3 5l8 7-8 7Z', off: end, run: () => go(props.index + STEP) },
+    { id: 'forward', name: `Forward ${settings.step} frames`, key: 'Shift+→', icon: 'M12 5l8 7-8 7ZM3 5l8 7-8 7Z', off: end, run: () => go(props.index + settings.step) },
     { id: 'last', name: 'Last frame', key: 'End', icon: 'M18 5v14M5 5l9 7-9 7Z', off: end, run: () => go(props.frames.length - 1) },
   ];
 });
@@ -98,7 +98,7 @@ function step() {
   if (props.index >= props.frames.length - 1) return stop();
   target = props.index + 1;
   emit('go', target);
-  timer = window.setTimeout(step, 500);
+  timer = window.setTimeout(step, SPEEDS[settings.speed]);
 }
 
 function look(e: MouseEvent) {
@@ -138,7 +138,7 @@ function keys(e: KeyboardEvent) {
   }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable=true]')) return;
   const run: Record<string, () => void> = e.shiftKey
-    ? { ArrowLeft: () => go(props.index - STEP), ArrowRight: () => go(props.index + STEP), ' ': () => (playing.value ? stop() : play()) }
+    ? { ArrowLeft: () => go(props.index - settings.step), ArrowRight: () => go(props.index + settings.step), ' ': () => (playing.value ? stop() : play()) }
     : { Home: () => go(0), End: () => go(props.frames.length - 1), '`': () => field.value?.focus() };
   if (!run[e.key]) return;
   e.preventDefault();

@@ -1,5 +1,5 @@
 <template>
-    <div class="main-view-label">
+    <div class="main-view-label" :style="{ fontSize: `${settings.textSize}px` }">
         <div
             class="item"
             v-for="item in props.data"
@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+    import { settings } from '../../../../shared/settings';
     // ***************Props and Emits***************
     // const emit = defineEmits(['close']);
     let props = defineProps(['data']);
@@ -27,13 +28,11 @@
             pointer-events: none;
             user-select: none;
             position: absolute;
-            font-size: 12px;
-            width: 100px;
-            text-align: center;
-            margin-left: -50px;
-            transform-origin: center;
+            white-space: nowrap;
 
             .title {
+                display: inline-block;
+                transform: translateX(-50%);
                 background: rgb(255 0 0 / 64%);
                 color: white;
             }

@@ -4,6 +4,7 @@ export interface ITextItem {
   y: number;
   trackName: string;
   className: string;
+  text: string;
   color: string;
   zindex?: number;
 }
