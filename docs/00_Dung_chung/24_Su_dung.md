@@ -1,6 +1,6 @@
 # 24 · Hướng dẫn sử dụng theo vai trò
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 3
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 **Luồng cần kiểm tra trên Xtreme1 đã tích hợp VAM.** Mở “My tasks” trên trang chính. Từ đó chọn nhiệm vụ để vào trình vẽ ảnh hoặc LiDAR theo phân công. Chuẩn bị tài khoản được Lead cấp và đúng mạng dự án. Tên nút dưới đây lấy từ bản ngày 31/12/2026. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Điểm 3D và làn chưa mở được.
 

@@ -1,6 +1,6 @@
 # 10 · Hình học và hệ tọa độ
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Quy ước trước khi viết mã
 
@@ -38,7 +38,7 @@ Lấy 8 tổ hợp dấu của v=(±dài/2, ±rộng/2, ±cao/2). Với mỗi đ
 
 ## Nội suy và bản đồ
 
-**Tuần 1** chỉ hiển thị hộp đã lưu theo [mục 09](../03_Data/09_Du_lieu.md). **Tuần 2** tính khi bật nội suy và khung không bị loại. Giữa hai mốc hiện thì nội suy như dưới đây. Sau mốc cuối hoặc trước mốc outside thì giữ hình của mốc trước, với hộp 3D là giữ nguyên tâm và hướng trong hệ thế giới. Không đi qua mốc outside, không ghép khác vật hoặc camera. Nếu khung hoặc mốc thiếu tư thế xe, coi xe đứng yên và tính trong hệ xe, đồng thời nhắc người gán kiểm tra.
+Chế độ `manual` chỉ hiển thị hộp đã lưu theo [mục 09](../03_Data/09_Du_lieu.md). Chế độ `interpolate`, mặc định của việc mới, tính thêm các khung không bị loại. Giữa hai mốc hiện thì nội suy như dưới đây. Sau mốc cuối hoặc trước mốc outside thì giữ hình của mốc trước, với hộp 3D là giữ nguyên tâm và hướng trong hệ thế giới. Không đi qua mốc outside, không ghép khác vật hoặc camera. Nếu khung hoặc mốc thiếu tư thế xe, coi xe đứng yên và tính trong hệ xe, đồng thời nhắc người gán kiểm tra.
 
 1. Với t0 < t < t1, lấy a=(t−t0)/(t1−t0). Hộp ảnh nội suy tuyến tính x, y, w, h trong cùng camera theo thời gian. Hộp 3D đổi hai tâm sang thế giới, lấy (1−a)P0+aP1 rồi đổi về xe ở t. Kích thước dùng giá trị riêng của từng mốc nếu có, nếu thiếu dùng kích thước chung, sau đó nội suy từng chiều.
 2. Đổi hướng tại mỗi mốc sang thế giới bằng `q_world_box = q_world_ego × q_ego_box`. Nếu tích vô hướng hai quaternion âm, đổi dấu quaternion thứ hai. Dùng SLERP theo cung ngắn với hệ số a. Khi hai hướng gần trùng, dùng tổ hợp tuyến tính rồi chuẩn hóa để tránh chia cho số gần 0.

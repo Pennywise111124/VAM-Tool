@@ -1,6 +1,6 @@
 # 23 · Đo hiệu năng, năng suất và chất lượng
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 3
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Thiết kế phép đo
 
@@ -33,7 +33,7 @@ Năng suất = số đơn vị đạt × 3.600 / tổng giây công. Hệ số t
 
 Theo [19 · Triển khai và vận hành](../08_DevOps/19_Van_hanh.md), thử lần lượt 5 người thật, 10, 50 và 100 phiên giả lập. Mỗi phiên có việc riêng, chạy thêm tình huống tranh chấp có chủ đích tách khỏi luồng thường. Ghi thời gian làm nóng, thời lượng, số yêu cầu, độ trễ và byte truyền. Chạy ba lượt mỗi mức giả lập với cùng cấu hình. Mỗi phiên lưu 10 giây/lần và chuyển khung 5 giây/lần. Đo thêm mức đỉnh chuyển mỗi giây, ghi riêng. Mỗi lượt 10 phút sau làm nóng. Xếp n thời gian tăng dần, lấy vị trí làm tròn lên của 0,95 × n, đếm từ 1. Với 100 mẫu lấy mẫu thứ 95. Không lấy trung bình các p95 để kết luận.
 
-TC-20 đo khả năng làm việc cùng lúc của 5 người trong 30 phút ở tuần đầu. TC-45 đo riêng 5 người thật trong 10 phút và tải giả lập với tài khoản độc lập. TC-45 yêu cầu p95 lưu dưới 500 ms và 0 lỗi ở luồng thường. Đếm riêng yêu cầu xung đột phải bị chặn. Đọc lại nhãn, so mã nhiệm vụ, số event và phiên bản để phát hiện ghi sai dù phản hồi thành công. Tách độ trễ API khỏi thời gian giao diện hiển thị.
+TC-20 đo khả năng làm việc cùng lúc của 5 người trong 30 phút. TC-45 đo riêng 5 người thật trong 10 phút và tải giả lập với tài khoản độc lập. TC-45 yêu cầu p95 lưu dưới 500 ms và 0 lỗi ở luồng thường. Đếm riêng yêu cầu xung đột phải bị chặn. Đọc lại nhãn, so mã nhiệm vụ, số event và phiên bản để phát hiện ghi sai dù phản hồi thành công. Tách độ trễ API khỏi thời gian giao diện hiển thị.
 
 **Ví dụ kiểm tra cách tính.** Trong 100 lần lưu giả định, 95 lần mất 420 ms và 5 lần mất 800 ms. p95 là 420 ms. Nếu một lần ghi sai nhãn thì lượt này vẫn trượt. Với TC-33, chỉ cần một trong 50 lần bấm mất đúng 1.000 ms thì trượt dù p95 dưới ngưỡng.
 

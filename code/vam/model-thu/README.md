@@ -10,7 +10,7 @@ Dùng khi máy không có GPU NVIDIA. Không dùng để gán nhãn thật.
 Từ `code/vam`, thêm tệp thứ hai vào lệnh Compose đang dùng. Không bật profile `model` cùng lúc.
 
 ```powershell
-docker compose -p vamdev -f docker-compose.develop.yml -f docker-compose.model-thu.yml up -d --build model-thu
+docker compose -p vamdev -f docker-compose.yml -f docker-compose.model-thu.yml up -d --build model-thu
 ```
 
 Mô hình nằm trong image, không đưa vào Git. Địa chỉ dịch vụ trong bảng `model` giữ nguyên.

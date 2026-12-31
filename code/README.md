@@ -35,7 +35,7 @@ Dùng `vam` cho thư mục và tên kỹ thuật mới, `VAM` cho tên sản ph�
 - **Nguồn Xtreme1** v0.9.3 đã nằm trong `code/vam/`, không nhập lại. Cách so với bản gốc ở [mục 17](../docs/00_Dung_chung/17_Moi_truong.md).
 - **Thành viên** lấy nhánh đã tích hợp từ repo nhóm. Sửa và kiểm thử ngay trong mô-đun tương ứng. Chạy Docker Compose tại `code/vam/`. Chạy các lệnh Python dưới đây tại gốc repo.
 - **Phần tham khảo CVAT** được đánh giá theo [mục 06](../docs/02_Backend/06_Tich_hop_Xtreme1.md). Khi dùng lại mã đã duyệt, đặt trong mô-đun sử dụng, ghi nguồn và giữ thông báo giấy phép. Không cần bản sao toàn bộ CVAT trong repo.
-- **Cấu hình riêng** đặt tại `code/vam/docker-compose.develop.yml`. Git bỏ qua tệp này. Khi cần chia sẻ thay đổi cấu hình, cập nhật hướng dẫn hoặc mẫu sạch, không kèm thông tin đăng nhập.
+- **Cấu hình riêng** của máy đặt tại `code/vam/docker-compose.override.yml`. Docker Compose tự đọc và Git bỏ qua tệp này. Khi cần chia sẻ thay đổi cấu hình, cập nhật hướng dẫn hoặc mẫu sạch, không kèm thông tin đăng nhập.
 
 ## Phần nhóm viết thêm nằm ở đâu
 

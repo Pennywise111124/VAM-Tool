@@ -1,6 +1,6 @@
 # 09 · Dữ liệu Waymo và gói nhãn VAM
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Nạp một đoạn
 
@@ -23,7 +23,15 @@ Nếu đầu vào fusion dùng chung dataId cho nhiều cảm biến, phân bi�
 
 ## Cấu trúc gói VAM phiên bản 1
 
-`manifest.json` chứa schema_version, sequence_id, phiên bản nguồn, danh mục lớp, hệ tọa độ, snapshot_ids và danh sách tệp có dung lượng và SHA-256. `frames.jsonl` lưu chỉ mục, timestamp_us, pose và tham chiếu cảm biến. `labels.jsonl` mỗi dòng một bản ghi như bên dưới. `assets/` giữ mask và tệp điểm theo khung. `history.jsonl` ghi người, phiên bản, nguồn và sự kiện nghiệm thu. Gói tham chiếu dữ liệu gốc qua mã, không tự đính kèm ảnh hoặc điểm Waymo.
+`manifest.json` chứa `schema_version`, `sequence` (sequence_id, source_key, dataset_version), `class_version`, `classes`, `coordinates`, `tasks`, `snapshots` và `files` là danh sách tệp có dung lượng và SHA-256. `frames.jsonl` lưu chỉ mục, timestamp_us, pose và tham chiếu cảm biến. `labels.jsonl` mỗi dòng một bản ghi như bên dưới. `assets/` giữ mask và tệp điểm theo khung. `history.jsonl` ghi người, phiên bản, nguồn và sự kiện nghiệm thu. Gói tham chiếu dữ liệu gốc qua mã, không tự đính kèm ảnh hoặc điểm Waymo.
+
+Trước khi nhập, dự án đích phải đăng ký đúng đoạn nguồn, cùng `source_key`, `dataset_version` và thời điểm khung, và chưa có việc nào ở đoạn đó.
+
+<a id="khung-nap"></a>
+
+### Dữ liệu khung khi đăng ký đoạn
+
+Mỗi khung gửi `idx`, `timestamp_us`, `pose` và `assets`. Hiện `pose` có `{"world_from_vehicle": ma trận 4×4}`, nội suy hộp 3D trong hệ thế giới dùng trường này. Công cụ [waymo_sang_xtreme1.py](../../code/tools/waymo_sang_xtreme1.py) đã ghi tư thế xe và thời điểm chụp từng camera vào `doan.json`, nhưng trang web chưa gửi lên. Khi làm FR-18, thêm vào `pose`: `shots` theo tên camera như trong `doan.json` và `map_pose_offset` gồm ba số theo mét. Thiếu trường nào thì phần đó báo chưa đủ dữ liệu, không dùng số 0 thay.
 
 ### Đối chiếu một đoạn mẫu giữa các tệp
 
@@ -104,9 +112,23 @@ Mỗi khung của nhiệm vụ `points3d` có một tệp `assets/points/{task}/
 
 - **Nội dung tệp** sau khi giải nén là một số nguyên không dấu 32 bit, little-endian, cho mỗi điểm. 16 bit thấp là mã số lớp, 16 bit cao là `instance`. Số 0 là điểm chưa gán. Cách xếp bit giống SemanticKITTI, bảng mã lớp là của VAM.
 - **Thứ tự điểm** đúng thứ tự trong tệp LiDAR gốc, kể cả khi giao diện giảm bớt điểm. Độ dài phải bằng 4 byte nhân số điểm. Ghi SHA-256 của tệp LiDAR vào bản ghi khung. Nếu tệp LiDAR đổi, chặn áp nhãn cũ.
-- **Mã số lớp** nằm trong danh mục, từ 1 đến 65.535, không đổi và không dùng lại. Manifest chép kèm bảng mã.
+- **Mã số lớp** nằm trong danh mục, từ 1 đến 65.535, không đổi và không dùng lại. Manifest chép kèm bảng mã. Bảng số ở [ngay dưới](#ma-lop).
 - **`instance`** từ 1 đến 65.535, duy nhất trong nhiệm vụ và giữ nguyên cho cùng `track` trên mọi khung. Giá trị 0 dành cho lớp không đếm từng cái như mặt đường. Khi đó mỗi lớp có một dòng nhãn cho mỗi khung và không có `track`.
 - **`point_count`** là số điểm của vật trong khung, dùng để đối chiếu. Mỗi cặp lớp và `instance` trong tệp phải có đúng một dòng nhãn, và ngược lại.
+
+<a id="ma-lop"></a>
+
+| Mã | Lớp | `key` | Đếm từng vật |
+|---:|---|---|---|
+| 1 | Xe | `vehicle` | Có |
+| 2 | Người đi bộ | `pedestrian` | Có |
+| 3 | Xe đạp có người đi | `cyclist` | Có |
+| 4 | Biển báo | `sign` | Có |
+| 5 | Mặt đường | `road_surface` | Không, `instance=0` |
+| 6 | Nhà | `building` | Không, `instance=0` |
+| 7 | Cây | `vegetation` | Không, `instance=0` |
+
+Bảng này được đưa vào migration V12. Muốn đổi thì đổi trước khi V12 gộp, sau đó chỉ thêm mã mới.
 
 Ví dụ khung 42, xe 17 gồm các điểm 2, 7, 18. Nếu mã lớp xe là 1 thì ba vị trí đó có giá trị 17 × 65.536 + 1 = 1.114.113, các vị trí khác bằng 0.
 
@@ -159,7 +181,7 @@ Hộp 3D giữ nguyên vị trí trong hệ thế giới. Khung hoặc mốc thi
 
 ### Ví dụ xe 17
 
-| Khung | Tuần 1, chỉ gán tay | Tuần 2, bật nội suy | Sau khi xóa riêng 41 |
+| Khung | Chế độ `manual` | Chế độ `interpolate` | Sau khi xóa riêng 41 |
 |---|---|---|---|
 | 40 | Hộp đã lưu | Giữ nguyên | Giữ nguyên |
 | 41 | Chưa gán | Có hộp nếu đủ điều kiện. Với thời gian cách đều, x trên ảnh là 98 px | Không có hộp, kể cả sau nhập lại |
@@ -168,9 +190,9 @@ Hộp 3D giữ nguyên vị trí trong hệ thế giới. Khung hoặc mốc thi
 
 ### Xóa một khung khác gì bỏ mốc?
 
-- **Delete tại khung f** chỉ áp dụng với một hộp đang hiện. Nếu là mốc đã lưu, bỏ toàn bộ phần tử f khỏi `keyframes`, kể cả hai cờ. Nếu là hộp nội suy, không cần xóa mốc nguồn. Ghi f vào `data.excluded_frames` trong cùng giao dịch. Ví dụ sau khi xóa 41, giữ các mốc 40, 42, 43 và lưu `"excluded_frames":[41]`. Không đổi mã xe hoặc đặt outside. Không tác động camera hay nhiệm vụ khác.
+- **Xóa riêng khung f** dùng khi đọc dữ liệu cũ hoặc gọi API với `scope=frame`. Phím Delete trên trình vẽ xóa cả track, còn khung không thấy vật thì đánh dấu ra khỏi cảnh. Lệnh chỉ áp dụng với một hộp đang hiện. Nếu là mốc đã lưu, bỏ toàn bộ phần tử f khỏi `keyframes`, kể cả hai cờ. Nếu là hộp nội suy, không cần xóa mốc nguồn. Ghi f vào `data.excluded_frames` trong cùng giao dịch. Ví dụ sau khi xóa 41, giữ các mốc 40, 42, 43 và lưu `"excluded_frames":[41]`. Không đổi mã xe hoặc đặt outside. Không tác động camera hay nhiệm vụ khác.
 - **Giữ các khung bên cạnh.** Nếu xóa mốc làm thay đổi đường nội suy, hiển thị trước vùng bị ảnh hưởng. Khi đang nội suy, tìm khung đang hiện gần nhất mỗi phía trong khoảng bị ảnh hưởng, bỏ qua các khung đã loại và dừng ở mốc outside. Chốt các hộp đang được tính thành mốc giữ nguyên hình học và cờ trước khi bỏ mốc, ghi nguồn và gộp trong cùng lần hoàn tác. Không tạo mốc cho khung trống, đã loại hoặc đã ra khỏi cảnh. So lại các khung còn lại trước khi ghi. Nếu bất kỳ khung khác nào đổi hình, trạng thái hoặc cờ ngoài dự kiến, hủy toàn bộ thao tác và báo đoạn bị ảnh hưởng. Nếu chỉ còn một mốc có hộp, yêu cầu xác nhận xóa cả track hoặc hủy, không âm thầm xóa cả chuỗi.
-- **Bỏ mốc bằng K** cho phép tính lại hộp từ các mốc còn lại khi bật nội suy. Không tạo dấu xóa. Áp dụng K tại mốc có hộp và có mốc liền trước ở trong cảnh. Không bỏ được mốc đầu và mốc ngay sau khoảng ra khỏi cảnh. Muốn thay đổi khoảng ra khỏi cảnh, dùng thao tác riêng có xem trước. **X** đánh dấu ra khỏi cảnh từ f đến mốc hiện tiếp theo. **Shift+Delete** cần xác nhận xóa toàn track.
+- **Bỏ mốc bằng K** cho phép tính lại hộp từ các mốc còn lại khi bật nội suy. Không tạo dấu xóa. Áp dụng K tại mốc có hộp và có mốc liền trước ở trong cảnh. Không bỏ được mốc đầu và mốc ngay sau khoảng ra khỏi cảnh. Muốn thay đổi khoảng ra khỏi cảnh, dùng thao tác riêng có xem trước. **Shift+O** đánh dấu ra khỏi cảnh từ f đến mốc hiện tiếp theo. **Delete** cần xác nhận xóa toàn track.
 - **Khôi phục** phải do người dùng chủ động hoàn tác hoặc vẽ lại với xác nhận. Hoàn tác khôi phục đúng tập mốc, cờ và danh sách loại trước khi xóa. Vẽ lại chỉ gỡ f khỏi danh sách loại và tạo mốc tại f. Ghi phiên bản mới cho mỗi thao tác đã lưu.
 
 ## Đối chiếu khi nhập lại
@@ -180,4 +202,4 @@ Hộp 3D giữ nguyên vị trí trong hệ thế giới. Khung hoặc mốc thi
 - So với bản chuẩn hóa đã ghi trong báo cáo nhập. Xuất lại một lần và nhập vào dự án trống khác phải giữ nguyên trạng thái, không phát sinh cảnh báo cờ lần hai.
 - So `box_mode`, `excluded_frames`, danh sách khung chính và từng cặp cờ của cùng track trước khi so hình học. Trong mẫu trên phải còn đúng [40, 42, 43] cho cả hai loại hộp và không có hộp hiển thị ở 43.
 - So mặt nạ đã giải mã, từng chỉ số điểm cùng lớp và cá thể, tập cạnh làn có hướng và các ngưỡng hình học ở [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md). Báo mã đầu tiên sai, tổng thiếu, thừa và đổi. Sai bất kỳ trường bắt buộc thì hủy lần nhập.
-- Xuất COCO hoặc KITTI là lựa chọn bổ sung. Ghi rõ mất trường nào như track, quan hệ làn và hệ tọa độ, giữ gói VAM để phục hồi. Nếu định dạng đích thiếu dấu xóa, bỏ hộp ở khung đó khi xuất và ghi trường mất trong manifest. Không coi lần nhập lại định dạng rút gọn là khôi phục đầy đủ.
+- Xuất và nhập COCO, KITTI theo TC-23. PR đầu của mỗi định dạng ghi vào đây loại hình nhận được, hệ tọa độ và tên tệp. Ghi rõ mất trường nào như track, quan hệ làn và hệ tọa độ, giữ gói VAM để phục hồi. Nếu định dạng đích thiếu dấu xóa, bỏ hộp ở khung đó khi xuất và ghi trường mất trong manifest. Không coi lần nhập lại định dạng rút gọn là khôi phục đầy đủ.

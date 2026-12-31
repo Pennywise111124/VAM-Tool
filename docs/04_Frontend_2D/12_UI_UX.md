@@ -1,6 +1,6 @@
 # 12 · Thiết kế màn hình và tương tác
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 **Hiện trạng ngày 31/12/2026.** Các trang đăng nhập, dự án, việc của tôi, ảnh, mặt nạ, hộp 3D và duyệt đã có trên bản web. Vùng vẽ điểm và bản đồ chưa có. [Mockup sáu màn hình](mockup/VAM_mockup.html) là bản thiết kế ban đầu, khi khác thì theo bản web. Trong Xtreme1, mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D, điểm và bản đồ từ pc-tool. Giữ thanh trạng thái quyền, task, khung, phiên bản và lưu nhất quán giữa các trang. Không mang token vào URL khi điều hướng.
 
@@ -9,7 +9,7 @@
 | Màn hình | Thao tác chính | Trạng thái phụ cần thiết |
 |---|---|---|
 | Đăng nhập và chọn dự án | Xác nhận tài khoản, chọn dự án có quyền | Phiên hết hạn quay lại đăng nhập, khôi phục đúng trang nếu còn quyền |
-| Việc của tôi | Lọc theo vai, bước, mã đoạn. Đưa bài bị trả lên đầu | Chưa có việc hiển thị người liên hệ. Mở bài lỗi tới đúng vật trong tối đa hai lần bấm |
+| Việc của tôi (My tasks) | Lọc theo vai, bước, mã đoạn. Đưa bài bị trả lên đầu | Chưa có việc hiển thị người liên hệ. Mở bài lỗi tới đúng vật trong tối đa hai lần bấm |
 | Ảnh 2D | Chọn camera, hộp, vùng, cọ, tẩy. Đổi lớp và track ở bên phải | Không có ảnh thì báo khung và cảm biến. Vẫn xem được phần dữ liệu khác |
 | Không gian 3D | Góc nhìn chính cùng mặt trên, bên và trước. Chọn điểm hoặc hộp | Hiện số điểm được chọn trên tổng số. Báo rõ khi hiển thị bản giảm điểm |
 | Bản đồ | Đổi góc nhìn từ trên, chọn tim làn, chỉnh đỉnh, nối làn | Trước xóa hiển thị số liên kết bị ảnh hưởng. Cảnh báo thiếu biên |

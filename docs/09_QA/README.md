@@ -8,10 +8,10 @@ Sao chép [phiếu nghiệm thu 50 ca](Mau_nghiem_thu.csv) theo từng bản ph�
 
 ## Tài liệu chính
 
-- [21 · Kế hoạch kiểm thử](21_Test_plan.md) · Đợt 1
-- [22 · Bộ ca kiểm thử và biên bản](22_Test_cases.md) · Đợt 2
-- [23 · Đo hiệu năng, năng suất và chất lượng](23_Danh_gia.md) · Đợt 3
-- [25 · Khảo sát và cải tiến](25_Khao_sat.md) · Đợt 3
+- [21 · Kế hoạch kiểm thử](21_Test_plan.md)
+- [22 · Bộ ca kiểm thử và biên bản](22_Test_cases.md)
+- [23 · Đo hiệu năng, năng suất và chất lượng](23_Danh_gia.md)
+- [25 · Khảo sát và cải tiến](25_Khao_sat.md)
 
 ## Cần thống nhất với phần khác
 
@@ -28,8 +28,6 @@ Sao chép [phiếu nghiệm thu 50 ca](Mau_nghiem_thu.csv) theo từng bản ph�
 Biên bản 50 ca thuộc 49 nhóm mã, lỗi tái hiện được, kết quả 5 loại nhãn và khảo sát người dùng.
 
 PM xác nhận điều kiện ra bản. DevOps đối chiếu kết quả đo cùng cấu hình và nhật ký.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.
 
 ## Kiểm tra tài liệu trước khi bàn giao
 

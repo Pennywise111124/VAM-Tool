@@ -1,6 +1,6 @@
 # 25 · Khảo sát và cải tiến
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 3
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Quan sát người dùng
 

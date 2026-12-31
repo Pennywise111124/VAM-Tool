@@ -1,33 +1,90 @@
 # 18 · Quy ước lập trình và tích hợp mã
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-Mã và tài liệu nằm ở [VAM-Tool](https://github.com/Pennywise111124/VAM-Tool). Dùng `origin` cho repo này và `upstream` cho Xtreme1. Thành viên tạo nhánh việc từ `main` và mở PR vào `main`, không đẩy trực tiếp. Chỉ Lead merge. Bước kiểm tra tự động trên PR (B7 trong kế hoạch cũ) sẽ chạy tại repo chung khi được thiết lập. Tách kiểm tra tài liệu ở gốc khỏi build frontend và backend dưới `code/vam/`. Chạy kiểm tra mã và tài liệu theo [hướng dẫn](../../code/README.md). Chỉ ghi nhận build hoặc kiểm thử nghiệp vụ khi có kết quả riêng.
+Năm người cùng sửa một mã nguồn, nên mỗi người có một khu riêng. Lead giao khu và việc cho từng người theo ngày.
 
-## Trước khi viết mã
+## Làm một chức năng
 
-Mỗi thay đổi có một yêu cầu, ca thử, người thực hiện và người kiểm tra chéo. Ví dụ FR-21 đi với TC-18A, TC-18B và TC-19. Thống nhất ví dụ đầu vào và kết quả trước khi chia frontend và backend. Đặt tên nhánh theo mã yêu cầu và việc, ví dụ `FR-21-K08-task-lock`. Dùng mã thành viên trong thông điệp commit theo README gốc.
+1. `git fetch origin`, rồi tạo nhánh từ `origin/main`. Đặt tên theo mã yêu cầu, ví dụ `FR-22-tu-luu`. Chức năng chưa có mã FR thì dùng mã ý tưởng ở [mục 03](../01_PM_BA/03_Chuc_nang.md), ví dụ `G2-hop-bon-diem`.
+2. Đọc tài liệu của khu mình ở bảng dưới. Viết chức năng ở tệp mới, tệp dùng chung chỉ thêm chỗ gọi.
+3. Mở PR nháp vào `main` ngay khi có commit đầu. Mỗi PR một chức năng.
+4. Tự thử trên máy mình, viết bài thử, chạy các bài liên quan theo [hướng dẫn](../../code/README.md).
+5. Một người khác thử lại, Lead kiểm tra cuối cùng rồi gộp. Không ai đẩy thẳng vào `main`.
 
-## Quy ước chung
+Trước khi xin gộp, lấy `main` mới nhất về nhánh của mình và thử lại.
 
-- Giữ cơ chế build của main, image-tool và pc-tool trong Xtreme1. Phân biệt trường camelCase của Xtreme1 với snake_case trong VAM ở lớp chuyển đổi. Không đổi cấu hình JSON toàn bộ Spring Boot chỉ để phù hợp một API mới. Giữ text-tool build được dù chưa thuộc phạm vi VAM.
+<a id="khu"></a>
 
-- TypeScript khai báo kiểu cho phản hồi và sự kiện vùng vẽ. Java kiểm tra DTO ở controller và quy tắc nghiệp vụ trong use case. Python dùng cho chuyển đổi dữ liệu và kiểm thử độc lập. JSON của VAM dùng snake_case như [08 · Hợp đồng API](../02_Backend/08_API.md). Mã vật lưu chuỗi, không ép mã có số 0 đầu thành số.
-- Ghi đơn vị trong tên trường khi có thể nhầm như timestamp_us, yaw_rad (góc dẫn xuất để hiển thị, hộp 3D lưu rotation theo thứ tự w, x, y, z). Chỉ đổi đơn vị ở ranh giới nhập, hiển thị, xuất. Một bảng chuyển đổi loại nhãn dùng chung.
-- Khi đổi schema, thêm mẫu trước và sau, đánh phiên bản mới, kiểm tra đọc gói cũ và mô tả cách quay lại. Không đổi nghĩa một trường đã có.
-- Lỗi trả mã ổn định cho phần mềm và thông báo tiếng Việt cho người dùng. Log request_id, mã việc, phiên bản, thời gian và loại lỗi. Loại bỏ token, ảnh, nhãn thật và dữ liệu cá nhân.
-- Không trộn thay đổi định dạng hàng loạt với sửa logic. Đặt dữ liệu thật ngoài repo. Các đoạn mã bên thứ ba phải có nguồn và phiên bản theo [20 · Quản lý truy cập, dữ liệu và giấy phép](../08_DevOps/20_Bao_mat.md).
+## Ai sửa tệp nào
 
-## Mẫu mô tả thay đổi
+Đường dẫn tính từ `code/vam/`, trừ khi ghi đủ từ `code/`. `usecase/vam/` là viết tắt của `backend/src/main/java/ai/basic/x1/usecase/vam/`.
 
-| Mục | Ví dụ cho FR-21 |
+| Khu | Chức năng | Tệp mới của khu | Tệp có sẵn khu này giữ | Đọc trước |
+|---|---|---|---|---|
+| **A** · Điểm 3D | Lưu, vẽ, duyệt, xuất nhãn điểm. Tách mặt đường. Theo dõi vật trong đám mây điểm | `usecase/vam/VamPointFile.java`, `VamPointUseCase.java`, `frontend/pc-tool/src/vam/points/`, `code/tests/api/kiem_tra_diem.py` | Không có | [09](../03_Data/09_Du_lieu.md#tep-diem), [14](../05_Frontend_3D/14_Editor_3D.md), [08](../02_Backend/08_API.md) việc 15 |
+| **B** · HD Map và hình học | Nạp, vẽ, duyệt, xuất bản đồ. Chiếu 3D lên ảnh. KITTI | `usecase/vam/VamMapUseCase.java`, `frontend/pc-tool/src/vam/map/`, `code/tools/waymo_ban_do.py`, `code/tests/api/kiem_tra_ban_do.py` | Phần chiếu lên ảnh trong pc-tool, `code/tools/waymo_sang_xtreme1.py` | [15](../06_Geometry_HDMap/15_HDMap.md), [10](../06_Geometry_HDMap/10_Hinh_hoc.md), [08](../02_Backend/08_API.md) việc 16 |
+| **C** · Tăng tốc gán tay | Tự lưu, giữ nháp. Sửa cả track. Phím tắt. Công cụ vẽ 2D | `frontend/shared/autosave.ts` | `frontend/image-tool/src/businessNew/vam/`, `frontend/pc-tool/src/vam/*.ts` và `*.vue`, `frontend/shared/` | [11](../02_Backend/11_Dong_thoi.md), [13](../04_Frontend_2D/13_Editor_2D.md), [12](../04_Frontend_2D/12_UI_UX.md) |
+| **D** · Dữ liệu và AI | Máy chung, sao lưu. COCO. SAM, nháp AI | `model-sam/`, tệp AI và tệp đổi định dạng mới trong `usecase/vam/` | `model-thu/`, `deploy/`, `docker-compose*.yml` | [16](../07_AI_QC/16_Tu_dong_hoa.md), [19](../08_DevOps/19_Van_hanh.md), [09](../03_Data/09_Du_lieu.md) |
+| **E** · Khung chung, QC | Ghép mã, QC, nguồn nhãn, thống kê, trang quản lý | Tệp QC và thống kê mới trong `usecase/vam/` | Các tệp có sẵn trong `usecase/vam/`, `adapter/`, migration, `frontend/main/src/views/vam/`, `pom.xml`, `package.json` | [05](../02_Backend/05_Kien_truc.md), [07](../02_Backend/07_Co_so_du_lieu.md), [08](../02_Backend/08_API.md) |
+
+## Tệp dùng chung
+
+Cần sửa tệp của khu khác thì nhắn người giữ tệp trước. Người giữ tệp sửa giúp, hoặc đồng ý cho thêm vài dòng gọi trong một PR nhỏ.
+
+| Chỗ dễ đụng nhau | Quy tắc |
 |---|---|
-| Tình huống | Một tab gửi hai thay đổi khác nhau từ phiên bản 5, lần đầu đã lưu bản 6 |
-| Thay đổi | Từ chối lần lưu có base_rev 5 với cùng khóa còn hiệu lực |
-| Kiểm tra | TC-18A kiểm tra khóa, TC-18B kiểm tra phiên bản, thử gửi lại client_op và mất mạng sau khi ghi |
-| Ảnh hưởng | UI hiển thị xung đột, API trả 409, nhật ký chỉ ghi một lần |
-| Khôi phục | Quay về bản đã thử. Nếu cơ chế cũ ghi đè, tạm khóa đường ghi liên quan |
+| `VamLabelUseCase.java`, `VamRequests.java` | Chỉ khu E sửa. Nhãn điểm và bản đồ được chuyển sang `VamPointUseCase` và `VamMapUseCase` |
+| `VamPackageUseCase.java`, gói xuất và nhập | Khu E giữ. Khu A, B, D viết phần đọc và ghi của mình ở tệp riêng, tệp này chỉ gọi |
+| Tệp migration | Chỉ khu E thêm vào `main`, bắt đầu từ **V12**. Khu khác gửi câu lệnh SQL trong PR và để tên tệp không có số. Đã gộp thì không sửa lại |
+| Lớp và mã số lớp | Thêm qua migration của khu E. Mã số lớp ghi ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem), không ai tự đặt trong mã |
+| `source` của nhãn | Chỉ dùng `manual`, `interpolated`, `ai`, `ai_edited` theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) |
+| Phím tắt trong `frontend/shared/commands.ts` | Mỗi loại việc có bảng phím riêng trong `KEYS`. Khu A thêm bảng `points3d`, khu B thêm bảng `lane`. Phím chung trong `COMMON` giữ nguyên nghĩa ở mọi trang |
+| `VamSession.ts`, `VamTools.ts`, `CloudPanel.vue` của pc-tool | Khu C giữ. Khu A và B viết trong `points/` và `map/`, ở đây chỉ thêm chỗ gọi |
+| `VamRail.vue`, cột công cụ bên trái | Khu C giữ. Khu khác thêm đúng một mục cho công cụ của mình |
+| Mẫu API và cấu trúc gói | Đổi thì sửa [mục 08](../02_Backend/08_API.md) hoặc [mục 09](../03_Data/09_Du_lieu.md) trong cùng PR và nhắn các khu dùng tới |
+| Thư viện mới | Nhắn khu E và kiểm tra giấy phép theo [mục 20](../08_DevOps/20_Bao_mat.md) trước khi thêm |
 
-## Kiểm tra chéo
+Không đổi định dạng hàng loạt, không đổi tên hoặc dời tệp đang có người làm.
 
-Người khác chạy lại ví dụ trên môi trường sạch. Kiểm tra cả nhánh thành công và thất bại, quyền đọc, quyền sửa, lịch sử, tương thích schema và liên kết tài liệu. Với thay đổi vùng vẽ, đính kèm ảnh mẫu tự tạo trước và sau. Với xử lý hình học, ghi sai số lớn nhất. Chỉ hợp nhất khi ca liên quan đạt và có người duyệt. Ghi lỗi nghiêm trọng vào bộ hồi quy.
+<a id="mo-duong"></a>
+
+## PR mở đường, gộp trước tiên trong ngày 31/12
+
+Khu E gộp PR này trước, vì mã hiện tại còn chặn nhãn điểm, bản đồ và AI ở những chỗ dưới đây. Trong lúc chờ, các khu khác viết tệp mới của mình theo đúng tên trường ở cột phải.
+
+| Chỗ đang chặn | Cách mở |
+|---|---|
+| Danh mục có sáu lớp, chỉ `vehicle` gán được điểm. Cột `kind` của `vam_label_ref` chưa có kiểu bản đồ mới | Migration V12 thêm lớp, mã số lớp ở [mục 09](../03_Data/09_Du_lieu.md#ma-lop) và hai kiểu `map_area`, `map_point` ở [mục 15](../06_Geometry_HDMap/15_HDMap.md#kieu-moi). Chỉ thêm vào `classes-v1`. Sửa bài `kiem_tra_du_an.py` đang đòi đúng sáu lớp |
+| `VamRequests.java` thiếu trường | Thêm `point_files` cho lần lưu, `to_id` cho nối làn, `model_version` và `active_ms` cho FR-34. `point_files` phải nằm trong nội dung so trùng `client_op` |
+| `VamLabelUseCase.create` báo “This kind cannot be saved yet” | Chuyển `points3d` sang `VamPointUseCase`, các kiểu của việc `lane` sang `VamMapUseCase`. Khóa, phiên bản, chống gửi lặp vẫn ở một chỗ |
+| `VamTask.takes` chỉ nhận kiểu trùng tên việc, lớp nào cũng đòi ánh xạ dataset | Việc `lane` nhận `lane`, `boundary`, `map_area`, `map_point`. Lớp bản đồ không cần ánh xạ |
+| Máy chủ chỉ nhận `source=manual` khi tạo nhãn | Nhận thêm `ai`, `ai_edited` kèm `model_version` |
+| Tải tệp tạm chỉ nhận PNG | Nhận thêm `application/gzip` cho việc `points3d` |
+| `Project.vue`, `names.ts`, `frontend/shared/work.ts`, `VamSession.ts` của pc-tool chỉ mở ba loại việc | Thêm `points3d` và `lane`, cùng mở bằng pc-tool |
+| Chưa chặn việc `lane` thứ hai trên một đoạn | Kiểm tra ở hàm dùng chung cho tạo việc và nhập gói. Việc đã hủy vẫn được tính, muốn dùng lại thì khôi phục |
+| `VamPackageUseCase.java` bỏ qua hai loại việc mới, từ chối đường dẫn `assets/points/{task}/{frame}.label.gz` | Mở đường dẫn, gọi phần đọc và ghi của khu A, B. Chỉ việc hộp mới cần `box_mode` |
+| Trang nạp đoạn chỉ gửi camera FRONT, không gửi `pose` | Khu B chốt trường theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap), khu E sửa `catalogue.ts` sau khi trường đã chốt |
+
+## Quy ước mã
+
+- Mã VAM đặt trong thư mục `vam`. Chỉ sửa mã Xtreme1 khi không còn cách khác. Giữ text-tool build được.
+- JSON của VAM dùng snake_case như [mục 08](../02_Backend/08_API.md). Không đổi cấu hình JSON của cả Spring Boot. Java kiểm tra dữ liệu gửi lên ở controller, quy tắc nghiệp vụ ở use case. TypeScript khai báo kiểu cho phản hồi.
+- Mã vật là chuỗi, không ép thành số. Tên trường ghi đơn vị khi dễ nhầm, như `timestamp_us`. Hộp 3D lưu `rotation` theo thứ tự w, x, y, z.
+- Chữ trên giao diện và thông báo lỗi viết bằng tiếng Anh. Tài liệu viết bằng tiếng Việt.
+- Lỗi có mã cố định theo [mục 08](../02_Backend/08_API.md). Log không chứa token, ảnh, nhãn thật hay dữ liệu cá nhân.
+- Mã chép từ nơi khác phải ghi nguồn, phiên bản và giấy phép.
+
+Repo này công khai. Không đưa lên mật khẩu, khóa API, địa chỉ máy chung, tài khoản thử, dữ liệu gốc của dataset hay ảnh chụp có dữ liệu đó.
+
+## Nội dung PR
+
+| Mục | Ví dụ cho FR-22 |
+|---|---|
+| Làm gì | Tự lưu trang 2D sau khi dừng thao tác |
+| Cách thử | Sửa một hộp, không bấm Save, tải lại trang |
+| Bài đã chạy | TC-26 trên trang 2D, bài `kiem_tra_luu_nhan.py` |
+| Ảnh hưởng tới khu khác | Khu A, B gọi thêm một hàm khi có thay đổi |
+| Còn thiếu | Trang mặt nạ và 3D |
+
+Người xem lại chạy đúng các bước trong **Cách thử**, thử thêm trường hợp sai quyền và mất mạng nếu có lưu dữ liệu. Thay đổi vùng vẽ thì kèm ảnh từ dữ liệu giả lập. Phép tính hình học thì ghi sai số lớn nhất.

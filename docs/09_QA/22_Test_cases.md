@@ -1,6 +1,6 @@
 # 22 · Bộ ca kiểm thử và biên bản
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Cách lập biên bản
 
@@ -12,7 +12,7 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 |---|---|---|---|---|---|---|---|
 | — | — | — | Theo ca dưới | Chưa đo | Chưa chạy | — | — |
 
-## Tuần đầu
+## Mốc v0.5
 
 <a id="tc-01"></a>
 
@@ -132,9 +132,9 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 2. **Thực hiện** — Xuất gói VAM từ bản nghiệm thu và nhập vào dự án thử trống có cùng nguồn. So từng nhãn. Với bản sao khác, đặt cả hai cờ true ở mốc 43 rồi nhập. Gửi cùng cặp qua PATCH trên một việc đang gán còn khóa.
 3. **Đối chiếu** — So theo khóa nguồn, từng quan hệ và báo cáo chênh lệch. Không sửa bản nghiệm thu nguồn.
 
-**Đạt khi** — 100% nhãn hợp lệ, track và quan hệ làn giữ nguyên. Cờ cùng đúng được nhập thành outside=true, occluded=false kèm cảnh báo ghi giá trị cũ, mã vật và khung. PATCH trực tiếp bị từ chối với 422, không tăng phiên bản. Cả hai track giữ đúng các mốc 40, 42, 43, đủ hai cờ ở mỗi mốc. Ở tuần 1, khung 41 báo “Chưa gán”, không vẽ hộp và không tự tạo mốc khi mở lại.
+**Đạt khi** — 100% nhãn hợp lệ, track và quan hệ làn giữ nguyên. Cờ cùng đúng được nhập thành outside=true, occluded=false kèm cảnh báo ghi giá trị cũ, mã vật và khung. PATCH trực tiếp bị từ chối với 422, không tăng phiên bản. Cả hai track giữ đúng các mốc 40, 42, 43, đủ hai cờ ở mỗi mốc. Ở chế độ gán tay, khung 41 báo “Chưa gán”, không vẽ hộp và không tự tạo mốc khi mở lại.
 
-**Thử thêm trên bản sao của cả hai track.** Tạo thủ công một mốc tại 41, lưu, rồi Delete riêng 41. Xuất và nhập lại sang dự án trống. Kiểm tra `excluded_frames=[41]`, hai mốc 40 và 42 giữ nguyên hình học, 42 vẫn bị che, 43 vẫn outside. Thử hoàn tác trên bản làm việc còn lịch sử và xác nhận khôi phục đúng hình học, cờ và mảng loại rỗng. Gói có cùng khung trong cả hai danh sách phải bị từ chối.
+**Thử thêm trên bản sao của cả hai track.** Tạo thủ công một mốc tại 41, lưu, rồi xóa riêng 41 bằng API với `scope=frame`. Xuất và nhập lại sang dự án trống. Kiểm tra `excluded_frames=[41]`, hai mốc 40 và 42 giữ nguyên hình học, 42 vẫn bị che, 43 vẫn outside. Thử hoàn tác trên bản làm việc còn lịch sử và xác nhận khôi phục đúng hình học, cờ và mảng loại rỗng. Gói có cùng khung trong cả hai danh sách phải bị từ chối.
 
 <a id="tc-13"></a>
 

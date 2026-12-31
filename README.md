@@ -2,7 +2,7 @@
 
 Công cụ web để gán nhãn dữ liệu xe tự lái cho cả nhóm cùng làm: ảnh, đám mây điểm LiDAR và bản đồ HD. Quản lý tạo dự án và giao việc, người gán vẽ nhãn, hai người duyệt lần lượt, rồi xuất gói nhãn.
 
-VAM phát triển từ [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3), sửa trực tiếp frontend Vue 3 và backend Spring Boot. Đây là bản đang phát triển. [Kế hoạch](docs/01_PM_BA/04_Ke_hoach.md) ghi phần nào đã có, phần nào chưa.
+VAM phát triển từ [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3), sửa trực tiếp frontend Vue 3 và backend Spring Boot. Đây là bản đang phát triển. [Mục 03](docs/01_PM_BA/03_Chuc_nang.md) ghi phần nào đã có, phần nào chưa.
 
 ## Chạy thử
 
@@ -20,7 +20,7 @@ docker compose -p vamdev build backend frontend
 docker compose -p vamdev up -d
 ```
 
-Mở `http://127.0.0.1:8190`. Cách tạo tài khoản Lead đầu tiên và cấu hình cho máy phát triển ở [mục 17](docs/00_Dung_chung/17_Moi_truong.md).
+Mở `http://127.0.0.1:8190`. Cách tạo tài khoản đầu tiên, tạo việc mẫu và xử lý lỗi ở [mục 17](docs/00_Dung_chung/17_Moi_truong.md).
 
 ## Trong repo có gì
 
@@ -30,7 +30,7 @@ Mở `http://127.0.0.1:8190`. Cách tạo tài khoản Lead đầu tiên và c�
 
 ## Đóng góp
 
-Tạo nhánh từ `main`, mở PR vào `main`. Xem [quy ước](docs/00_Dung_chung/18_Quy_uoc.md). Không đưa lên mật khẩu, khóa API, dữ liệu gốc của dataset như Waymo, nuScenes, hay tệp nặng.
+Tạo nhánh từ `main`, mở PR vào `main`. [Quy ước](docs/00_Dung_chung/18_Quy_uoc.md) ghi mỗi khu sửa tệp nào và các tệp phải báo trước khi sửa. Không đưa lên mật khẩu, khóa API, dữ liệu gốc của dataset như Waymo, nuScenes, hay tệp nặng.
 
 ## Giấy phép
 

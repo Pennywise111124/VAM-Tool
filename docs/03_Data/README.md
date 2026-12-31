@@ -8,7 +8,7 @@ Chọn một đoạn hợp lệ, lập danh mục khung và kiểm tra nguồn d
 
 ## Tài liệu chính
 
-- [09 · Dữ liệu Waymo và gói nhãn VAM](09_Du_lieu.md) · Đợt 1
+- [09 · Dữ liệu Waymo và gói nhãn VAM](09_Du_lieu.md)
 
 ## Cần thống nhất với phần khác
 
@@ -24,5 +24,3 @@ Chọn một đoạn hợp lệ, lập danh mục khung và kiểm tra nguồn d
 Báo cáo nạp, mẫu năm loại, gói xuất nhập có mã ổn định và bảng chênh lệch.
 
 Geometry xác minh hệ trục. Backend thống nhất mã định danh. QA chạy TC-10 đến TC-17 và TC-23.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

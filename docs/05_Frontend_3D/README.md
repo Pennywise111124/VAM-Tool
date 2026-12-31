@@ -8,7 +8,7 @@ Kiểm tra thứ tự điểm và hệ trục trước khi gắn các góc nhìn
 
 ## Tài liệu chính
 
-- [14 · Hộp 3D và phân đoạn điểm](14_Editor_3D.md) · Đợt 2
+- [14 · Hộp 3D và phân đoạn điểm](14_Editor_3D.md)
 
 ## Cần thống nhất với phần khác
 
@@ -25,5 +25,3 @@ Kiểm tra thứ tự điểm và hệ trục trước khi gắn các góc nhìn
 Hộp đồng bộ, lựa chọn điểm đúng chỉ số gốc, mẫu kiểm tra sau lưu và kết quả FPS.
 
 Data xác minh mã điểm và phiên bản. QA chạy TC-15, TC-16, TC-43 và TC-44.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

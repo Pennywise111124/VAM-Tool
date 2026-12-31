@@ -1,10 +1,10 @@
 # 15 · Biên tập bản đồ HDMap
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 **Hiện trạng ngày 31/12/2026.** Chưa có trình vẽ và chưa lưu được. Cơ sở dữ liệu đã có loại nhãn và bảng quan hệ làn. Nội dung dưới là yêu cầu cho người làm.
 
-Thêm lớp bản đồ vào `frontend/pc-tool`. Dùng cùng camera và lựa chọn khung với đám mây điểm. Lưu qua nhiệm vụ `lane` của VAM, tách khỏi lệnh lưu danh sách vật của Xtreme1. Đổi góc nhìn hoặc khung không tạo phiên bản làn mới.
+Thêm lớp bản đồ vào `frontend/pc-tool/src/vam/map/`. Dùng cùng camera và lựa chọn khung với đám mây điểm. Lưu qua nhiệm vụ `lane` của VAM, tách khỏi lệnh lưu danh sách vật của Xtreme1. Đổi góc nhìn hoặc khung không tạo phiên bản làn mới.
 
 ## Dữ liệu cần bảo toàn
 
@@ -16,7 +16,17 @@ Mỗi đoạn chỉ có một nhiệm vụ `lane`. Nếu tạo thêm, máy chủ
 
 ## Phạm vi và nạp từ Waymo v1
 
-v0.5 gồm tim làn, vạch và mép đường. Vạch qua đường, gờ giảm tốc và biển dừng làm ở đợt sau theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Khi đó cần thêm hai kiểu hình trong hệ thế giới: vùng khép kín và điểm.
+Sáu loại: tim làn, vạch, mép đường, vạch qua đường, gờ giảm tốc, biển dừng, theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Ba loại đầu đã có cách lưu bên dưới. Ba loại sau cần thêm hai kiểu hình trong hệ thế giới: vùng khép kín cho vạch qua đường và gờ giảm tốc, điểm cho biển dừng.
+
+<a id="kieu-moi"></a>
+
+| Loại | `kind` | `class` | `data` |
+|---|---|---|---|
+| Vạch qua đường | `map_area` | `crosswalk` | `{"space":"world","polygon":[[x,y,z],...]}`, ít nhất ba đỉnh, không lặp lại đỉnh đầu |
+| Gờ giảm tốc | `map_area` | `speed_bump` | Như trên |
+| Biển dừng | `map_point` | `stop_sign` | `{"space":"world","position":[x,y,z],"lanes":["mã làn"]}` |
+
+Bảng này được đưa vào migration V12. Muốn đổi thì đổi trước khi V12 gộp.
 
 Bản Waymo v2 không có bản đồ, nên đọc từ tệp v1 cùng mã đoạn. Bản đồ chỉ nằm ở khung đầu.
 
@@ -28,10 +38,12 @@ Bản Waymo v2 không có bản đồ, nên đọc từ tệp v1 cùng mã đo�
 | `left_boundaries`, `right_boundaries` | `boundaries` kèm `side` và `range` |
 | `road_line` | `kind=boundary`, lớp `lane_line` |
 | `road_edge` | `kind=boundary`, lớp `road_edge` |
+| `crosswalk`, `speed_bump` | `kind=map_area` |
+| `stop_sign` | `kind=map_point`, giữ danh sách làn trong `lanes` |
 
 `boundary_type` nhận `broken_white`, `solid_white`, `double_solid_white`, `broken_yellow`, `double_broken_yellow`, `solid_yellow`, `double_solid_yellow`, `passing_double_yellow` cho vạch, `road_edge` và `road_edge_median` cho mép đường, `unknown` cho cả hai. Mười loại đầu lần lượt ứng với tám loại vạch và hai loại mép đường của Waymo.
 
-Báo cáo nạp phải đếm riêng các đối tượng chưa hỗ trợ, gồm vạch qua đường, gờ giảm tốc, biển dừng và lối vào nhà. Không bỏ qua âm thầm.
+Báo cáo nạp đếm riêng từng loại, và nêu số đối tượng chưa nạp như lối vào nhà. Không bỏ qua âm thầm.
 
 **Độ lệch của bản đồ.** Giữ nguyên tọa độ bản đồ. Lưu `map_pose_offset` của từng khung, rồi cộng vào điểm LiDAR đã đổi sang hệ thế giới khi hiển thị hoặc đo cùng bản đồ. Chỉ cộng một lần. Ở ba đoạn đang dùng, khung cuối lệch tới 0,74 m theo chiều cao, nên bỏ bước này thì làn sẽ nổi hoặc chìm so với mặt đường.
 

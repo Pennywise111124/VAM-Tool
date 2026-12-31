@@ -1,6 +1,6 @@
 # 26 · Báo cáo kỹ thuật và kịch bản demo
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 3
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Hồ sơ cần có trước buổi kiểm tra
 

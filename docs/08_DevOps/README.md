@@ -8,8 +8,8 @@ Dựng máy dùng chung với dữ liệu thử, xác minh quyền và khôi ph�
 
 ## Tài liệu chính
 
-- [19 · Triển khai và vận hành](19_Van_hanh.md) · Đợt 2
-- [20 · Quản lý truy cập, dữ liệu và giấy phép](20_Bao_mat.md) · Đợt 2
+- [19 · Triển khai và vận hành](19_Van_hanh.md)
+- [20 · Quản lý truy cập, dữ liệu và giấy phép](20_Bao_mat.md)
 
 ## Cần thống nhất với phần khác
 
@@ -25,5 +25,3 @@ Dựng máy dùng chung với dữ liệu thử, xác minh quyền và khôi ph�
 Cấu hình không chứa bí mật, sổ phiên bản và giấy phép, bằng chứng phục hồi, log tải.
 
 Backend xác nhận dịch vụ và trạng thái. QA chạy TC-43 đến TC-49.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

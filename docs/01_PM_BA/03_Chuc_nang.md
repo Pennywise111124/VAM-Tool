@@ -1,6 +1,6 @@
 # 03 · Đặc tả chức năng và truy vết yêu cầu
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 Mở từ một mã yêu cầu để tìm người thao tác, đầu vào, kết quả và bài kiểm tra. Bảng dưới dùng mã gốc để nhóm đang làm việc không phải đổi tên. FR-16 chia thành năm loại. FR-17 là yêu cầu tổng hợp, đánh giá qua từng chức năng con.
 
@@ -17,7 +17,7 @@ Mở từ một mã yêu cầu để tìm người thao tác, đầu vào, kết
 
 ## Tra cứu yêu cầu
 
-Cột tuần của FR dùng tuần nội bộ Phase 2. Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi tình trạng thực hiện theo mẫu tại [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md).
+Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là v0.5, 2 là v1.0. Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi tình trạng thực hiện theo mẫu tại [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md).
 
 | Mã | Hành vi hoặc thuộc tính | Tiêu chí | Tuần | Kiểm tra |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Cột tuần của FR dùng tuần nội bộ Phase 2. Cột căn cứ của NFR
 | FR-11 | Thử chọn mẫu cho vòng 2 trong dự án riêng | Mặc định 100%. Chỉ thử 50% sau khi xác nhận cách xử lý phần không được chọn | 2 | [TC-22](../09_QA/22_Test_cases.md#tc-22) |
 | FR-12 | Nạp segment: ảnh, point cloud, calibration, ego-pose, bản đồ | Báo rõ phần nào thiếu. Đủ số frame so với file gốc | 1 | [TC-10](../09_QA/22_Test_cases.md#tc-10) |
 | FR-13 | Truy được mã vật, thời điểm và hệ tọa độ theo loại nhãn | Track có ID ổn định. Tra thời gian qua khung và cảm biến. Làn theo đoạn dùng hệ thế giới và mã làn | 1 | [TC-11](../09_QA/22_Test_cases.md#tc-11) |
-| FR-14 | Tuần 1 chỉ hiện hộp tại mốc đã gán. Giữ nguyên dữ liệu khi xuất và nhập lại | JSON của VAM: 100% nhãn, track, khung chính, chế độ hiển thị, khung đã xóa riêng, cờ occluded và outside hợp lệ giữ nguyên. Cặp cùng đúng được chuẩn hóa khi nhập theo mục 09 (tuần 1). COCO, KITTI: báo rõ trường nào bị bỏ (tuần 2) | 1, 2 | [TC-12](../09_QA/22_Test_cases.md#tc-12), [TC-23](../09_QA/22_Test_cases.md#tc-23), [TC-29](../09_QA/22_Test_cases.md#tc-29) |
+| FR-14 | Ở chế độ gán tay chỉ hiện hộp tại mốc đã gán. Giữ nguyên dữ liệu khi xuất và nhập lại | JSON của VAM: 100% nhãn, track, khung chính, chế độ hiển thị, khung đã xóa riêng, cờ occluded và outside hợp lệ giữ nguyên. Cặp cùng đúng được chuẩn hóa khi nhập theo mục 09 (tuần 1). COCO, KITTI: báo rõ trường nào bị bỏ (tuần 2) | 1, 2 | [TC-12](../09_QA/22_Test_cases.md#tc-12), [TC-23](../09_QA/22_Test_cases.md#tc-23), [TC-29](../09_QA/22_Test_cases.md#tc-29) |
 | FR-15 | Dữ liệu và nhãn lưu tập trung | Hai máy khác nhau thấy cùng một bản | 1 | [TC-11](../09_QA/22_Test_cases.md#tc-11) |
 | FR-16a | Box 2D trên ảnh, có track | Phóng to, đổi cỡ cửa sổ rồi mở lại: tọa độ lệch dưới 0,5 pixel | 1 | [TC-13](../09_QA/22_Test_cases.md#tc-13) |
 | FR-16b | Segmentation 2D: đa giác, cọ, tẩy | Lưu rồi mở lại: từng pixel giống hệt | 1 | [TC-14](../09_QA/22_Test_cases.md#tc-14) |
@@ -57,7 +57,7 @@ Cột tuần của FR dùng tuần nội bộ Phase 2. Cột căn cứ của NFR
 | FR-35 | Chế độ tập trung: chọn một vật thì ẩn điểm xung quanh, tự đưa camera thấy rõ nhất lên trước, chọn ở ảnh hay ở point cloud đều sáng cả hai bên | Một lần bấm để vào và ra. Ghim được camera. Thoát ra thì góc nhìn cũ trở lại | 2 | [TC-40](../09_QA/22_Test_cases.md#tc-40) |
 | FR-36 | Chép vật sang frame kế, đặt sẵn vị trí theo vận tốc của vật | Giữ ID, lớp, kích thước. Không tạo hai box cho cùng một xe | 2 | [TC-41](../09_QA/22_Test_cases.md#tc-41) |
 | FR-37 | Lọc mặt đường, tô màu theo độ cao hoặc cường độ, tự hạ đáy box xuống mặt đường | Ít nhất 18/20 xe có đáy hộp cách nền không quá 5 cm theo TC-42. Sửa tay được khi xe ở dốc | 2 | [TC-42](../09_QA/22_Test_cases.md#tc-42) |
-| FR-38 | Đánh dấu vật bị che và vật đã ra khỏi cảnh | Bị che vẫn giữ hộp. Dừng từ mốc outside đến mốc hiện lại. Tuần 1 lưu và đọc cờ, tuần 2 hoàn thiện thao tác và nội suy | 1, 2 | [TC-12](../09_QA/22_Test_cases.md#tc-12), [TC-29](../09_QA/22_Test_cases.md#tc-29) |
+| FR-38 | Đánh dấu vật bị che và vật đã ra khỏi cảnh | Bị che vẫn giữ hộp. Dừng từ mốc outside đến mốc hiện lại. Lưu và đọc cờ ở v0.5, hoàn thiện thao tác và nội suy | 1, 2 | [TC-12](../09_QA/22_Test_cases.md#tc-12), [TC-29](../09_QA/22_Test_cases.md#tc-29) |
 | FR-19 | QC tự động: kích thước 3D, hướng, ID | Bắt được 100% lỗi thô cài sẵn, báo nhầm không quá 1% số box | 2 | [TC-25](../09_QA/22_Test_cases.md#tc-25) |
 | FR-20 | Nhiều người truy cập từ xa, làm cùng lúc | 5 người làm 5 task khác nhau trong 30 phút không lỗi | 1 | [TC-19](../09_QA/22_Test_cases.md#tc-19), [TC-20](../09_QA/22_Test_cases.md#tc-20) |
 | FR-21 | Chỉ phiên đang giữ khóa hợp lệ được ghi đúng phiên bản | Khóa cũ trả 423. Khóa hợp lệ nhưng phiên bản cũ trả 409. Mỗi ca đạt 20/20 lượt, giữ nguyên dữ liệu khi bị từ chối | 1 | [TC-18A](../09_QA/22_Test_cases.md#tc-18a), [TC-18B](../09_QA/22_Test_cases.md#tc-18b), [TC-19](../09_QA/22_Test_cases.md#tc-19) |
@@ -89,79 +89,82 @@ Cột tuần của FR dùng tuần nội bộ Phase 2. Cột căn cứ của NFR
 | Hộp 3D, FR-16c, FR-23, FR-24, FR-38 | Kéo vùng tự căn, ba góc nhìn, track, mốc, nội suy trong hệ thế giới, bị che, ra khỏi cảnh, gộp, tách | Đo lại FR-23, FR-24 trên bản VAM |
 | Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Loại nhãn đã khai báo trong cơ sở dữ liệu | Lưu, trình vẽ, duyệt, xuất |
 | Chiếu và camera, FR-18, FR-31, FR-35 | Hiện hộp 3D trên ảnh theo mô hình lỗ kim | Bù chuyển động, hộp 2D nháp, chế độ tập trung |
-| Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
+| Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung từ mốc đầu tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
 | AI, FR-26 đến FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
 | QC và số đo, FR-19, FR-34 | Ngưỡng QC đã đo ở Phase 1 | Quy tắc trong máy chủ, thời gian thao tác, nguồn nhãn |
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Lưu theo thời gian, nháp khi mất mạng, đổi phím |
 | Vận hành, NFR | Giới hạn mạng. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | Máy chung, sao lưu, tải 100 phiên |
 
-FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. Cần chốt cách chạy TC-41 trước v1.0. Không bỏ ca này khỏi mẫu số.
+FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead sẽ chốt cách chạy.
 
-## Quản lý ý tưởng
+## Danh sách ý tưởng
 
-Danh mục gồm 36 ý tưởng ban đầu và 13 ý tưởng bổ sung ngày 31/12/2026, nhóm G.
+Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: làm tất cả. Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
 
-Chức năng gắn FR theo mốc phải thông qua ca thử tương ứng. Ý tưởng chưa gắn FR cần người phụ trách, ví dụ dữ liệu và điều kiện nghiệm thu trước khi đưa vào kế hoạch.
-
-| Mã | Ý tưởng | Ưu tiên ban đầu |
+| Mã | Ý tưởng | Tình trạng |
 |---|---|---|
-| A1 | Kéo hoặc bấm một lần, box tự khớp vật | Nên làm, FR-23 |
-| A2 | Siết box sát điểm sau khi đặt tay | Nên làm, FR-23 |
-| A3 | Hạ box xuống mặt đường | Nên làm, FR-37 |
-| A4 | Tự xoay đầu xe theo hướng chạy | **Mới** |
-| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | Có một phần: sau mốc cuối hộp đứng yên trong hệ thế giới. Còn thiếu các khung trước mốc đầu và nút đánh dấu. Đề xuất làm cho v1.0 |
-| A6 | Gộp point cloud của nhiều frame | Để sau, cần đo độ mượt |
-| A7 | Khóa kích thước cho cả track | Nên làm, FR-25 |
-| A8 | Xem và sửa một vật trên nhiều frame cùng lúc | Nên làm, FR-25 |
-| A9 | Nội suy giữa các frame chính | Nên làm, FR-24: tính trong hệ thế giới |
-| A10 | Chép vật sang frame kế | Nên làm, FR-36: đặt sẵn theo vận tốc |
-| A11 | Tự theo dõi vật qua nhiều frame | Để sau |
-| A12 | Tự bỏ frame chính thừa | Để sau |
-| A13 | Gộp, tách track | Base |
-| B1 | Chiếu box 3D lên ảnh | Nên làm, FR-18: cập nhật khi đang kéo |
-| B2 | Từ khung 2D tạo box 3D | Nên làm, FR-27 |
-| B3 | Từ box 3D tạo box 2D nháp trên mọi camera | Nên làm, FR-31 |
-| B4 | Tự chuyển sang camera thấy rõ vật nhất | Nên làm, FR-35 |
-| C1 | Bấm vài điểm, AI khoanh vùng | Nên làm, FR-28 |
-| C2 | AI tìm vật, người nhận hoặc bỏ | Nên làm, FR-26 |
-| C3 | Lan mask sang frame kế | Nên làm, FR-29 |
-| C4 | Vẽ một mẫu, AI tìm các vật giống | Để sau |
-| D1 | Khoanh vùng hoặc quét cọ để chọn điểm | Base |
-| D2 | Lấy mọi điểm trong box 3D | Base, rồi FR-30 |
-| D3 | Tách mặt đường tự động | Nên làm, FR-37 |
-| D4 | Ẩn hoặc khóa điểm đã gán | Đề xuất làm cùng FR-16d |
-| D5 | Lọc điểm theo độ cao, cường độ | Nên làm, FR-37 |
-| E1 | Vẽ làn trên nền point cloud | Base |
-| E2 | Bắt dính đỉnh, tách và nối đường | Nên làm, FR-32 |
-| E3 | Kiểm tra làn chưa nối | Nên làm, FR-32 |
-| F1 | Chế độ tập trung: ẩn điểm quanh vật đang sửa | Nên làm, FR-35 |
-| F2 | Phím tắt người dùng tự đổi | Nên làm, FR-33 |
-| F3 | QC tự động, mở thẳng tới lỗi | Nên làm, FR-19 |
-| F4 | Tô màu nhãn theo trạng thái duyệt | **Mới** |
-| F5 | Đánh dấu vật bị che, vật đã ra khỏi cảnh | Base theo FR-38, kiểm tra lại khi bật nội suy |
-| F6 | Thước đo khoảng cách | Để sau |
-| F7 | Chọn cảnh khó để gán trước | Để sau |
-| G1 | Chọn nhiều vật, đổi lớp, thuộc tính, xóa một lần | Đề xuất v1.0 |
-| G2 | Vẽ hộp 2D bằng bốn điểm mép | Đề xuất v1.0, nếu kịp |
-| G3 | Kích thước mặc định theo lớp khi vật có ít điểm | Đề xuất v1.0 |
-| G4 | Bấm một cụm điểm để gán, sau khi tách mặt đường | Đề xuất v1.0 |
-| G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | Đề xuất Phase 3 |
-| G6 | Gợi ý vạch đường từ cường độ LiDAR | Đề xuất Phase 3, làm nháp |
-| G7 | Vẽ đường song song với đường có sẵn | Đề xuất Phase 3 |
-| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Đề xuất Phase 3 |
-| G9 | Lọc nhãn theo nguồn tạo | Đề xuất cùng FR-34 |
-| G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Đề xuất Phase 3 |
-| G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Đề xuất cùng FR-27 |
-| G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Đề xuất Phase 3 |
-| G13 | Tìm vật bằng câu chữ | Để sau, cần GPU và duyệt giấy phép |
-
-## Ưu tiên tích hợp tuần 2
-
-Bắt đầu với FR-22, FR-19, FR-24 và FR-18. [Mục 04](04_Ke_hoach.md) nêu thứ tự ghép và cách đo. Cột tuần 2 trong bảng chỉ mốc dự kiến. FR-17 tổng hợp kết quả các yêu cầu con. Không dùng kết quả của bốn FR ưu tiên để kết luận FR-17 hoặc v1.0 đã đạt.
+| A1 | Kéo hoặc bấm một lần, box tự khớp vật | Đã có, FR-23 |
+| A2 | Siết box sát điểm sau khi đặt tay | Đã có, FR-23 |
+| A3 | Hạ box xuống mặt đường | Chưa có, FR-37 |
+| A4 | Tự xoay đầu xe theo hướng chạy | Chưa có |
+| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | Đã có một phần: sau mốc cuối hộp đứng yên trong hệ thế giới. Còn thiếu các khung trước mốc đầu và nút đánh dấu |
+| A6 | Gộp point cloud của nhiều frame | Chưa có, đo thêm độ mượt |
+| A7 | Khóa kích thước cho cả track | Chưa có, FR-25 |
+| A8 | Xem và sửa một vật trên nhiều frame cùng lúc | Chưa có, FR-25 |
+| A9 | Nội suy giữa các frame chính | Đã có, FR-24 |
+| A10 | Chép vật sang frame kế, đặt sẵn theo vận tốc | Chưa có, FR-36 |
+| A11 | Tự theo dõi vật qua nhiều frame | Chưa có, làm cả trên ảnh và trong đám mây điểm |
+| A12 | Tự bỏ frame chính thừa | Chưa có |
+| A13 | Gộp, tách track | Đã có |
+| B1 | Chiếu box 3D lên ảnh | FR-18. Đã có bản chưa bù chuyển động |
+| B2 | Từ khung 2D tạo box 3D | Chưa có, FR-27 |
+| B3 | Từ box 3D tạo box 2D nháp trên mọi camera | Chưa có, FR-31 |
+| B4 | Tự chuyển sang camera thấy rõ vật nhất | Chưa có, FR-35 |
+| C1 | Bấm vài điểm, AI khoanh vùng | Chưa có, FR-28, SAM 2.1 |
+| C2 | AI tìm vật, người nhận hoặc bỏ | Chưa có, FR-26 |
+| C3 | Lan mask sang frame kế | Chưa có, FR-29 |
+| C4 | Vẽ một mẫu, AI tìm các vật giống | Chưa có, SAM 3 |
+| D1 | Khoanh vùng hoặc quét cọ để chọn điểm | Chưa có, FR-16d |
+| D2 | Lấy mọi điểm trong box 3D | Chưa có, FR-16d và FR-30 |
+| D3 | Tách mặt đường tự động | Chưa có, FR-37 |
+| D4 | Ẩn hoặc khóa điểm đã gán | Chưa có, FR-16d |
+| D5 | Lọc điểm theo độ cao, cường độ | FR-37. Đã có tô màu, chưa có lọc |
+| E1 | Vẽ làn trên nền point cloud | Chưa có, FR-16e |
+| E2 | Bắt dính đỉnh, tách và nối đường | Chưa có, FR-32 |
+| E3 | Kiểm tra làn chưa nối | Chưa có, FR-32 |
+| F1 | Chế độ tập trung: ẩn điểm quanh vật đang sửa | Chưa có, FR-35 |
+| F2 | Phím tắt người dùng tự đổi | Chưa có, FR-33 |
+| F3 | QC tự động, mở thẳng tới lỗi | Chưa có, FR-19 |
+| F4 | Tô màu nhãn theo trạng thái duyệt | Chưa có |
+| F5 | Đánh dấu vật bị che, vật đã ra khỏi cảnh | Đã có, FR-38 |
+| F6 | Thước đo khoảng cách | Chưa có |
+| F7 | Chọn cảnh khó để gán trước | Chưa có |
+| G1 | Chọn nhiều vật, đổi lớp, thuộc tính, xóa một lần | Chưa có |
+| G2 | Vẽ hộp 2D bằng bốn điểm mép | Chưa có |
+| G3 | Kích thước mặc định theo lớp khi vật có ít điểm | Chưa có |
+| G4 | Bấm một cụm điểm để gán, sau khi tách mặt đường | Chưa có |
+| G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | Chưa có |
+| G6 | Gợi ý vạch đường từ cường độ LiDAR | Chưa có, làm nháp |
+| G7 | Vẽ đường song song với đường có sẵn | Chưa có |
+| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Chưa có |
+| G9 | Lọc nhãn theo nguồn tạo | Chưa có, cùng FR-34 |
+| G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Chưa có |
+| G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Chưa có |
+| G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Chưa có |
+| G13 | Tìm vật bằng câu chữ | Chưa có, SAM 3, cần duyệt giấy phép |
+| H1 | Tìm hộp 3D trong đám mây điểm bằng mô hình đi kèm Xtreme1 | Chưa có |
+| H2 | Nội suy đa giác và mặt nạ | Chưa có |
+| H3 | Khung xương điểm nối | Chưa có |
+| H4 | Xoay ảnh khi xem, bắt điểm vào giữa cạnh | Chưa có |
+| H5 | Tag ở trang mặt nạ và 3D | Chưa có |
+| H6 | Nối track của hai việc kề nhau | Chưa có |
+| H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | Chưa có |
+| H8 | Hướng dẫn gán ngay trong trang vẽ | Chưa có |
+| H9 | Nút nhập gói trên trang dự án | Chưa có, TC-12 |
+| H10 | Buộc đổi mật khẩu lần đầu | Chưa có, TC-01 |
 
 ## Quy tắc chấm và phạm vi thử nghiệm
 
 - FR-17 là mục tổng hợp. Trong 52 dòng yêu cầu có 51 dòng đối chiếu trực tiếp với ca thử. Báo riêng tiến độ 15 yêu cầu con của FR-17, không tính lại thành một ca thứ 51.
 - FR-28 yêu cầu từng lần bấm dưới 1 giây. TC-33 báo cả thời gian lớn nhất và p95. Chỉ một lần từ 1 giây trở lên cũng khiến ca này không đạt.
 - FR-11 về duyệt theo tỷ lệ chỉ được thử trong dự án tách biệt. Mặc định mọi việc đều phải qua hai vòng. Trước khi cho phép bỏ vòng cần thống nhất ai có quyền nghiệm thu và ghi lịch sử.
-- Dòng “Base” trong danh mục ý tưởng thể hiện ưu tiên khảo sát. Mốc v0.5 dựa vào [kế hoạch kiểm thử](../09_QA/21_Test_plan.md). Chức năng chưa gắn tiêu chí riêng cần bổ sung ca trước khi báo hoàn tất.

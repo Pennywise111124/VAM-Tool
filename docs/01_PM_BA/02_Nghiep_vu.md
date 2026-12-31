@@ -1,6 +1,6 @@
 # 02 · Quy tắc nghiệp vụ và phân quyền
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Ai được làm gì?
 
