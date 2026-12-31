@@ -7,6 +7,7 @@ import {
   IFrame,
   MsgType,
   SourceType,
+  StatusType,
   ToolType,
 } from 'image-editor';
 import { Cuboid, Ellipse, Line, Points, Polygon, Rect, Tag } from 'image-editor';
@@ -20,6 +21,7 @@ import VamTools from './VamTools';
 import { IMAGE_KINDS, ImageKind, Keyframe, kindOf, measure, nearest, toAttrs, toKeyframe } from '../../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../../shared/attributes';
 import { uncovered } from '../../../../shared/tracks';
+import { startAutosave } from '../../../../shared/autosave';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../../shared/vam';
 
 const TAG_COLORS = ['#57ccef', '#b39ddb', '#ffcc80', '#a5d6a7', '#ef9a9a'];
@@ -158,6 +160,7 @@ export default class VamSession {
       await load(index, ...rest);
     };
     if (this.lease.leaseId) this.editable();
+    this.autosave();
   }
 
   private createFrames(): IFrame[] {
@@ -549,19 +552,33 @@ export default class VamSession {
    * A save that needs an answer from the person waits for the Save button.
    */
   private async fill() {
-    if (!this.state.editing || this.waiting || !this.editor.needSave()) return;
-    if (!this.isBox) {
-      if (!this.maskInProgress && !this.masks.hasErased) await this.save(true);
-      return;
-    }
-    if (this.boxMode !== 'interpolate') return;
+    if (!this.state.editing || this.waiting || !this.editor.needSave() || this.maskInProgress) return;
+    if (this.isBox && this.boxMode !== 'interpolate') return;
+    if (!this.held()) await this.save(true);
+  }
+  /** Why only the person can save this, or an empty text */
+  private held(): string {
+    if (this.waiting) return 'The last save was not confirmed. Click Save to send it again';
+    const ask = 'Not saved automatically. Click Save to confirm what was deleted';
+    if (!this.isBox) return this.masks.hasErased ? ask : '';
     try {
-      const { ops, deletedTracks, restored } = this.diff();
-      if (!ops.length || deletedTracks || restored.length) return;
-    } catch {
-      return;
+      const { deletedTracks, restored } = this.diff();
+      return deletedTracks || restored.length ? ask : '';
+    } catch (e: any) {
+      return `Not saved automatically. ${vamMessage(e)}`;
     }
-    await this.save(true);
+  }
+  private autosave() {
+    const { editor, state } = this;
+    startAutosave({
+      changed: () => state.editing && editor.needSave(),
+      busy: () =>
+        editor.bsState.doing.saving || this.answering || this.maskInProgress || editor.state.status !== StatusType.Default ||
+        !!editor.mainView.currentDrawTool?.doing(),
+      held: () => this.held(),
+      save: () => this.save(true),
+      tell: (message) => editor.showMsg(MsgType.warning, message),
+    });
   }
 
   async save(quiet = false): Promise<boolean> {
