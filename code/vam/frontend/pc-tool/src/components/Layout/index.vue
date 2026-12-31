@@ -92,6 +92,20 @@
     onMounted(() => {
         initResize();
     });
+    const handleSide = ref<HTMLElement | null>(null);
+    const handleImg = ref<HTMLElement | null>(null);
+    // let imgViewRight = toolWidth + info.imgViewWidth;
+    // let operationRight = 0;
+    let sideViewHeight = computed(() => (state.config.showSideView ? info.sideViewHeight : 0));
+    let hasImages = computed(
+        () => !state.config.showSingleImgView && editor.state.imgViews.length > 0,
+    );
+    let imgViewWidth = computed(() => {
+        let value = 0;
+        if (state.config.showImgView) value += info.imgViewWidth;
+        return value;
+    });
+    let mainViewRight = computed(() => (hasImages.value ? imgViewWidth.value : 0));
 
     watch(
         () => [
@@ -107,20 +121,6 @@
             });
         },
     );
-    const handleSide = ref<HTMLElement | null>(null);
-    const handleImg = ref<HTMLElement | null>(null);
-    // let imgViewRight = toolWidth + info.imgViewWidth;
-    // let operationRight = 0;
-    let sideViewHeight = computed(() => (state.config.showSideView ? info.sideViewHeight : 0));
-    let hasImages = computed(
-        () => !state.config.showSingleImgView && editor.state.imgViews.length > 0,
-    );
-    let imgViewWidth = computed(() => {
-        let value = 0;
-        if (state.config.showImgView) value += info.imgViewWidth;
-        return value;
-    });
-    let mainViewRight = computed(() => (hasImages.value ? imgViewWidth.value : 0));
 
     const render = _.throttle(() => {
         editor.pc.renderViews.forEach((view: RenderView) => {

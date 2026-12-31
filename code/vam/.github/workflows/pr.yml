@@ -1,8 +1,8 @@
 name: PR
 
 # The repository's only pull-request check: build both images from the source in this PR,
-# bring the stack up with them, and run the end-to-end smoke test that release.yml runs
-# against published images.
+# bring the stack up with them, and run the end-to-end smoke test
+# in .github/ci-verify.
 #
 # Security shape, kept deliberately boring — do not change these four lines without asking:
 #   - pull_request, never pull_request_target: fork code never runs with write access.
