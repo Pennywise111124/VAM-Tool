@@ -114,6 +114,8 @@
     box2d: 'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 8h8v8H8z',
     mask2d: 'M4 8L14 3l7 8-5 9-12-2zM5 13l9-9M7 18l10-10M12 19l8-8',
     box3d: 'M12 2L3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',
+    points3d: 'M5 7h.01M9 4h.01M14 5h.01M19 8h.01M7 12h.01M12 10h.01M17 13h.01M5 17h.01M10 16h.01M14 19h.01M19 18h.01',
+    lane: 'M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3',
   };
   const groups = [
     { name: 'All', match: (_t: any) => true },

@@ -1,10 +1,11 @@
-import { readLabels, startAtIssue } from '../../../shared/work';
+import { MAP_KINDS, readLabels, startAtIssue } from '../../../shared/work';
 import * as THREE from 'three';
 import { Box } from 'pc-render';
 import { IClassType, IDataResource, IFrame, IObject, SourceType, StatusType, utils } from 'pc-editor';
 import type Editor from '../common/Editor';
 import modes from '../config/mode';
 import VamTools from './VamTools';
+import { VamPart, partOf } from './part';
 import { nearest } from '../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../shared/attributes';
 import { uncovered } from '../../../shared/tracks';
@@ -16,7 +17,17 @@ const COLORS: Record<string, string> = {
     pedestrian: '#e91e63',
     cyclist: '#00bcd4',
     sign: '#8bc34a',
+    road_surface: '#90a4ae',
+    building: '#a1887f',
+    vegetation: '#2e7d32',
+    lane: '#42a5f5',
+    lane_line: '#fff176',
+    road_edge: '#ff7043',
+    crosswalk: '#ba68c8',
+    speed_bump: '#ffa726',
+    stop_sign: '#ef5350',
 };
+/** What an HD map task (kind lane) is made of */
 /** Smaller differences come from drawing and are not a change, in metres and radians */
 const SAME = 1e-6;
 
@@ -48,6 +59,13 @@ interface ILabel {
     group?: number;
 }
 
+interface IRequest {
+    client_op: string;
+    task_rev: number;
+    ops: any[];
+    point_files?: { frame: number; upload_id: string }[];
+}
+
 /**
  * Everything the LiDAR tool does differently when it is opened with vamTaskId.
  * Files, labels and saving go through /api/vam/v1 and never through the original annotation routes.
@@ -58,6 +76,8 @@ export default class VamSession {
     lease: VamLease;
     tools: VamTools;
     task: any;
+    /** Labels that are not boxes: points in 3D segmentation, lines and areas in an HD map */
+    part?: VamPart;
     taskRev = 0;
     labels: ILabel[] = [];
     /** 'interpolate' when the server fills in boxes */
@@ -70,7 +90,7 @@ export default class VamSession {
     /** Boxes of one frame keep the name they have in the editor, the server only knows the label. */
     private trackOfLabel: Map<string, string> = new Map();
     /** A request without an answer. It is sent again as it was, before anything new. */
-    private waiting?: { client_op: string; task_rev: number; ops: any[] };
+    private waiting?: IRequest;
 
     constructor(editor: Editor, taskId: string) {
         this.editor = editor;
@@ -98,7 +118,8 @@ export default class VamSession {
         this.task = await vam('GET', `/tasks/${this.taskId}`);
         const { task } = this;
         await startAtIssue(task,editor.bsState.query);
-        if (task.kind !== 'box3d') throw new Error('This task cannot be opened in the LiDAR editor');
+        this.part = partOf(this, editor);
+        if (task.kind !== 'box3d' && !this.part) throw new Error('This task cannot be opened in the LiDAR editor');
         const frames: IFrame[] = task.frames.map((frame: any) => {
             const cloud = frame.assets.find((e: any) => e.asset_key === 'cloud');
             if (!cloud) throw new Error(`Frame ${frame.frame} has no point cloud`);
@@ -121,7 +142,9 @@ export default class VamSession {
             } as IFrame;
         });
         await this.loadClasses(frames[0].datasetId as string);
-        if (task.permission.can_edit) {
+        if (this.part && !this.part.ready) {
+            this.readOnly('Labels of this type cannot be drawn yet');
+        } else if (task.permission.can_edit) {
             try {
                 await this.lease.acquire();
             } catch (e: any) {
@@ -160,9 +183,11 @@ export default class VamSession {
         const types: IClassType[] = [];
         classes.forEach((e: any) => {
             const mapping = e.mappings.find((m: any) => String(m.dataset_id) === datasetId);
-            if (!e.kinds.includes(kind) || !mapping) return;
+            // The dataset has no class for parts of a map, so those go by their own key.
+            const isMap = kind === 'lane';
+            if (!(isMap ? MAP_KINDS : [kind]).some((k) => e.kinds.includes(k)) || !(mapping || isMap)) return;
             const color = COLORS[e.key] || '#b39ddb';
-            types.push({ id: String(mapping.class_id), label: e.key, name: e.name, color, attrs: [], attributes: e.attributes || [] } as any);
+            types.push({ id: isMap ? e.key : String(mapping.class_id), label: e.key, name: e.name, color, attrs: [], attributes: e.attributes || [] } as any);
         });
         if (types.length === 0) throw new Error('The classes of this task are not matched to the dataset');
         this.editor.setClassTypes(types);
@@ -173,7 +198,9 @@ export default class VamSession {
         const answer = await readLabels(this);
         this.boxMode = answer.box_mode || '';
         this.taskRev = answer.task_rev;
+        if (this.part) await this.part.load(answer.labels);
         window.dispatchEvent(new CustomEvent('vam-labels-loaded'));
+        if (this.part) return;
         this.labels = answer.labels.map((e: any) => ({
             id: e.id,
             rev: e.rev,
@@ -333,6 +360,7 @@ export default class VamSession {
     }
     /** One operation for each frame that differs from the server's labels */
     private diff() {
+        if (this.part) return this.part.diff();
         const { editor } = this;
         const drawn = new Map<string, { classKey: string; single: boolean; boxes: Map<number, Box>; computed: Set<number>; sample: Box }>();
         editor.state.frames.forEach((frame) => {
@@ -489,7 +517,7 @@ export default class VamSession {
             }
             if (ops.length > 0) {
                 const client_op = THREE.MathUtils.generateUUID();
-                await this.push({ client_op, task_rev: this.taskRev, ops });
+                await this.push({ client_op, task_rev: this.taskRev, ops, ...(await this.part?.files?.(ops)) });
             }
             const left = this.diff().length > 0;
             editor.state.frames.forEach((e) => (e.needSave = left));
@@ -512,7 +540,7 @@ export default class VamSession {
         }
     }
 
-    private async send(request: { client_op: string; task_rev: number; ops: any[] }, seen?: number) {
+    private async send(request: IRequest, seen?: number) {
         let answer: any;
         try {
             answer = await vam('PATCH', `/tasks/${this.taskId}/annotations`, { ...request, lease_id: this.lease.leaseId });
@@ -531,7 +559,7 @@ export default class VamSession {
         this.waiting = undefined;
     }
     /** Sends a save and puts what the server filled in on the screen, before anybody compares the two. */
-    private async push(request: { client_op: string; task_rev: number; ops: any[] }, seen?: number) {
+    private async push(request: IRequest, seen?: number) {
         const before = this.labels;
         await this.send(request, seen);
         if (this.boxMode === 'interpolate') this.refreshComputed(before);

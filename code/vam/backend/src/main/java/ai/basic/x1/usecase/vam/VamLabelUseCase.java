@@ -1,11 +1,13 @@
 package ai.basic.x1.usecase.vam;
 
 import ai.basic.x1.adapter.dto.vam.VamRequests.LabelOp;
+import ai.basic.x1.adapter.dto.vam.VamRequests.PointFile;
 import ai.basic.x1.adapter.dto.vam.VamRequests.SaveLabels;
 import ai.basic.x1.adapter.dto.vam.VamRequests.SetBoxMode;
 import ai.basic.x1.adapter.port.minio.MinioProp;
 import ai.basic.x1.adapter.port.minio.MinioService;
 import ai.basic.x1.usecase.exception.UsecaseCode;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -31,6 +34,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
 
 import static ai.basic.x1.usecase.vam.VamGeometry.invalid;
 import static ai.basic.x1.usecase.vam.VamProjectUseCase.result;
@@ -48,7 +52,16 @@ public class VamLabelUseCase {
      * Fields of a key frame that hold until the next key frame and are not geometry
      */
     static final List<String> CARRIED = List.of("attributes", "z");
-    private static final int MAX_MASK_BYTES = 20 * 1024 * 1024;
+    /**
+     * manual is drawn by a person, ai is a suggestion taken as it was, ai_edited one that a person changed
+     */
+    private static final List<String> AI_SOURCES = List.of("ai", "ai_edited");
+    private static final Pattern POINT_FILE = Pattern.compile("(\\d{1,9})\\.label\\.gz");
+    /**
+     * Four bytes for each point, more than any point cloud in use
+     */
+    private static final int MAX_POINT_BYTES = 4 * 5_000_000;
+    public static final int MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
     private static final long MAX_MASK_PIXELS = 100_000_000L;
 
     @Autowired
@@ -69,17 +82,26 @@ public class VamLabelUseCase {
     private VamAttributeUseCase attributes;
     @Autowired
     private VamTagUseCase tags;
+    @Autowired
+    private VamPointUseCase points;
+    @Autowired
+    private VamMapUseCase map;
 
     /**
      * A label while a request is being applied
      */
-    private static class Label {
+    static class Label {
         Long id;
         String externalId;
         String kind;
         String track;
         String classKey;
         String source;
+        /**
+         * What the history says about this change: the model behind it, and how long a person worked on it
+         */
+        String modelVersion;
+        long activeMs;
         long rev;
         /**
          * A shape of one frame was given an object id
@@ -97,6 +119,93 @@ public class VamLabelUseCase {
          * Computed boxes that became key frames so that a deletion moves nothing else
          */
         final TreeSet<Integer> preserved = new TreeSet<>();
+    }
+
+    /**
+     * One request, or one task of an import, as a {@link VamLabelPart} sees it
+     */
+    class Batch {
+        final VamTask task;
+        /**
+         * Labels that will be written, by public id. A label that was not named is added with touch.
+         */
+        final Map<String, Label> labels;
+        /**
+         * Uploaded files the request names, empty when it has none
+         */
+        final List<PointFile> pointFiles;
+        /**
+         * Owner of the uploads the request may use
+         */
+        final String sessionRef;
+        final long userId;
+        /**
+         * Files of the package by path, null outside an import
+         */
+        final Map<String, byte[]> files;
+        /**
+         * False when a package is only checked, so nothing goes to storage
+         */
+        final boolean storeFiles;
+
+        private Batch(VamTask task, Map<String, Label> labels, List<PointFile> pointFiles, String sessionRef, long userId, Map<String, byte[]> files, boolean storeFiles) {
+            this.task = task;
+            this.labels = labels;
+            this.pointFiles = pointFiles == null ? List.of() : pointFiles;
+            this.sessionRef = sessionRef;
+            this.userId = userId;
+            this.files = files;
+            this.storeFiles = storeFiles;
+        }
+
+        /**
+         * All labels of the task as they are after the request so far, without the deleted ones. Look only, change one with touch.
+         */
+        List<Label> all() {
+            var after = new LinkedHashMap<String, Label>();
+            load(task.getId(), null).forEach(label -> after.put(label.externalId, label));
+            after.putAll(labels);
+            after.values().removeIf(label -> label.deleted);
+            return new ArrayList<>(after.values());
+        }
+
+        /**
+         * A label to change. It gets one new revision, however often it is touched.
+         *
+         * @return null when it does not exist or is deleted
+         */
+        Label touch(String externalId) {
+            var label = labels.get(externalId);
+            if (label == null) {
+                label = load(task.getId(), externalId).stream().filter(item -> !item.deleted).findFirst().orElse(null);
+                if (label != null) {
+                    labels.put(externalId, label);
+                }
+            }
+            return label == null || label.deleted ? null : label;
+        }
+
+        /**
+         * Takes attributes and group from the data of a request or a record, with the same rules as other labels
+         */
+        void describe(Label label, Map<String, Object> data) {
+            VamLabelUseCase.this.describe(task, label, data);
+        }
+
+        void changeClass(Label label, String key) {
+            VamLabelUseCase.this.changeClass(task, label, key);
+        }
+
+        Integer frameInTask(String id, Object value) {
+            return VamLabelUseCase.frameInTask(task, id, value);
+        }
+    }
+
+    /**
+     * @return null for the kinds this class handles itself
+     */
+    VamLabelPart part(Object taskKind) {
+        return "points3d".equals(taskKind) ? points : "lane".equals(taskKind) ? map : null;
     }
 
     /**
@@ -131,7 +240,7 @@ public class VamLabelUseCase {
                 if (shown.reason != null) {
                     item.put("reason", shown.reason);
                 }
-            } else if (Objects.equals(label.data.get("frame"), frame)) {
+            } else if (VamTask.MAP_KINDS.contains(label.kind) || Objects.equals(label.data.get("frame"), frame)) {
                 item.put("data", label.data);
             } else {
                 continue;
@@ -205,14 +314,22 @@ public class VamLabelUseCase {
     public Map<String, Object> save(long taskId, SaveLabels request, String token, long userId) {
         var task = access.requireTask(taskId, userId, true);
         // The lease may be a new one when a lost answer is asked for again, so it is not part of the content.
-        var content = Map.of("task_rev", request.getTaskRev(), "ops", request.getOps());
+        var content = result("task_rev", request.getTaskRev(), "ops", request.getOps());
+        if (request.getPointFiles() != null) {
+            content.put("point_files", request.getPointFiles());
+        }
         var earlier = operations.find(taskId, userId, request.getClientOp(), "labels", content);
         if (earlier != null) {
             return earlier;
         }
         leases.requireWritable(task, request.getLeaseId(), token, userId, request.getTaskRev());
 
+        var part = part(task.getKind());
+        if (request.getPointFiles() != null && !"points3d".equals(task.getKind())) {
+            throw invalid(null, "point_files", null, "Only a 3D segmentation task takes point files");
+        }
         var labels = new LinkedHashMap<String, Label>();
+        var batch = new Batch(task, labels, request.getPointFiles(), sessionRef(token), userId, null, true);
         for (var op : request.getOps()) {
             if (!ID.matcher(op.getId()).matches()) {
                 throw invalid(op.getId(), "id", null, "Use 1 to 64 letters, digits, dots, dashes or underscores");
@@ -228,7 +345,7 @@ public class VamLabelUseCase {
                 if (label != null || op.getBaseRev() != 0) {
                     throw invalid(op.getId(), "id", null, "A new label needs a new id and base_rev 0");
                 }
-                labels.put(op.getId(), create(task, op, sessionRef(token), userId));
+                labels.put(op.getId(), create(batch, op));
                 continue;
             }
             if (label == null) {
@@ -237,7 +354,19 @@ public class VamLabelUseCase {
             if (label.rev != op.getBaseRev() || label.deleted) {
                 throw VamErrors.conflict(UsecaseCode.STALE_REV, Map.of("task_id", taskId, "current_rev", task.getRev(), "label_id", op.getId()));
             }
-            change(task, label, op);
+            if (part == null) {
+                change(task, label, op);
+            } else {
+                requireReady(part, op.getId());
+                part.change(batch, label, op);
+            }
+            label.activeMs += op.getActiveMs() == null ? 0 : op.getActiveMs();
+            if ("ai".equals(label.source) && !label.deleted) {
+                label.source = "ai_edited";
+            }
+        }
+        if (part != null) {
+            part.finish(batch);
         }
         labels.values().forEach(VamLabelUseCase::requireOneFrame);
         requireSingleShapes(taskId, labels);
@@ -257,18 +386,32 @@ public class VamLabelUseCase {
             }
             changed.add(item);
         }
+        if (part != null) {
+            part.stored(batch);
+        }
         var answer = result("task_id", taskId, "task_rev", rev, "client_op", request.getClientOp(), "changed", changed);
         operations.save(taskId, userId, request.getClientOp(), "labels", content, answer);
         return answer;
     }
 
-    private Label create(VamTask task, LabelOp op, String sessionRef, long userId) {
+    private static void requireReady(VamLabelPart part, String id) {
+        if (!part.isReady()) {
+            throw invalid(id, "kind", null, "This kind cannot be saved yet");
+        }
+    }
+
+    private Label create(Batch batch, LabelOp op) {
+        var task = batch.task;
         var id = op.getId();
         if (!task.takes(op.getKind())) {
             throw invalid(id, "kind", null, "A " + task.getKind() + " task does not take this kind of label");
         }
-        if (!"manual".equals(op.getSource())) {
-            throw invalid(id, "source", null, "A label drawn by a person has source manual");
+        var fromModel = AI_SOURCES.contains(String.valueOf(op.getSource()));
+        if (!fromModel && !"manual".equals(op.getSource())) {
+            throw invalid(id, "source", null, "The source must be manual, ai or ai_edited");
+        }
+        if (fromModel ? StrUtil.isBlank(op.getModelVersion()) : op.getModelVersion() != null) {
+            throw invalid(id, "model_version", null, fromModel ? "A label from a model needs model_version" : "Only a label from a model has model_version");
         }
         if (op.getTrack() != null && !op.getTrack().matches("\\S.{0,63}")) {
             throw invalid(id, "track", null, "The object id must have 1 to 64 characters");
@@ -278,14 +421,18 @@ public class VamLabelUseCase {
         label.kind = op.getKind();
         label.track = op.getTrack();
         label.source = op.getSource();
+        label.modelVersion = op.getModelVersion();
+        label.activeMs = op.getActiveMs() == null ? 0 : op.getActiveMs();
         label.classKey = classKey(task, label, op.getClassKey());
         var data = op.getData() == null ? Map.<String, Object>of() : op.getData();
-        if (isTrack(label.kind)) {
+        var part = part(task.getKind());
+        if (part != null) {
+            requireReady(part, id);
+            part.create(batch, label, op);
+        } else if (isTrack(label.kind)) {
             label.data = createTrack(task, label, data);
-        } else if ("mask2d".equals(label.kind)) {
-            createMask(task, label, op, data, sessionRef, userId);
         } else {
-            throw invalid(id, "kind", null, "This kind cannot be saved yet");
+            createMask(task, label, op, data, batch.sessionRef, batch.userId);
         }
         return label;
     }
@@ -458,7 +605,7 @@ public class VamLabelUseCase {
         ((Map<?, ?>) value).forEach((key, item) -> {
             var definition = definitions(task, label).stream().filter(entry -> entry.get("key").equals(key)).findFirst()
                     .orElseThrow(() -> invalid(label.externalId, "attributes." + key, frame, "The class has no such attribute"));
-            // A mask lies on one frame, so there both sorts belong to the label.
+            // A mask or the points of an object lie on one frame, and a map does not move, so there both sorts belong to the label.
             if (isTrack(label.kind) && !definition.get("mutable").equals(mutable)) {
                 throw invalid(label.externalId, "attributes." + key, frame, mutable ? "This attribute belongs to the whole label" : "This attribute belongs to a key frame");
             }
@@ -489,7 +636,9 @@ public class VamLabelUseCase {
         label.classKey = classKey;
         label.attributes = null;
         refit(task, label, label.data, false);
-        keyframes(label).forEach(keyframe -> refit(task, label, keyframe, true));
+        if (isTrack(label.kind)) {
+            keyframes(label).forEach(keyframe -> refit(task, label, keyframe, true));
+        }
     }
 
     private void refit(VamTask task, Label label, Map<String, Object> data, boolean mutable) {
@@ -653,6 +802,49 @@ public class VamLabelUseCase {
      * @param storeFile   false when the package is only checked
      */
     void importLabel(VamTask task, long eventId, Map<String, Object> record, byte[] mask, boolean storeFile, long userId, Set<String> shapes, List<Map<String, Object>> warnings) {
+        var label = header(task, record);
+        var id = label.externalId;
+        @SuppressWarnings("unchecked") var data = new LinkedHashMap<>((Map<String, Object>) record.get("data"));
+        if (isTrack(label.kind)) {
+            importTrack(task, label, data, warnings);
+            requireOneFrame(label);
+        } else {
+            importMask(task, label, record.get("frame"), data, mask, storeFile, userId);
+        }
+        if (label.track != null && !shapes.add(task.getId() + "\n" + label.track + "\n" + label.kind + "\n" + label.data.get("camera") + "\n" + (isTrack(label.kind) ? "" : label.data.get("frame")))) {
+            throw invalid(id, "track", null, "The object already has a label here");
+        }
+        store(task.getId(), eventId, label);
+    }
+
+    /**
+     * Collects the records of a task whose labels are read by a {@link VamLabelPart}
+     */
+    Batch importBatch(VamTask task, Map<String, byte[]> files, boolean storeFiles, long userId) {
+        return new Batch(task, new LinkedHashMap<>(), null, "import", userId, files, storeFiles);
+    }
+
+    void importInto(Batch batch, Map<String, Object> record) {
+        var label = header(batch.task, record);
+        part(batch.task.getKind()).read(batch, label, record);
+        batch.labels.put(label.externalId, label);
+    }
+
+    /**
+     * Call it after the last record, when all labels that others refer to are known.
+     */
+    void finishImport(Batch batch, long eventId) {
+        var part = part(batch.task.getKind());
+        part.finish(batch);
+        requireSingleShapes(batch.task.getId(), batch.labels);
+        batch.labels.values().forEach(label -> store(batch.task.getId(), eventId, label));
+        part.stored(batch);
+    }
+
+    /**
+     * The fields that all kinds have in labels.jsonl
+     */
+    private Label header(VamTask task, Map<String, Object> record) {
         var id = String.valueOf(record.get("id"));
         if (!ID.matcher(id).matches()) {
             throw invalid(id, "id", null, "Use 1 to 64 letters, digits, dots, dashes or underscores");
@@ -673,7 +865,6 @@ public class VamLabelUseCase {
         if (!(record.get("data") instanceof Map)) {
             throw invalid(id, "data", null, "The label has no data");
         }
-        @SuppressWarnings("unchecked") var data = new LinkedHashMap<>((Map<String, Object>) record.get("data"));
         var label = new Label();
         label.externalId = id;
         label.kind = (String) record.get("kind");
@@ -681,16 +872,7 @@ public class VamLabelUseCase {
         label.source = (String) record.get("source");
         label.classKey = classKey(task, label, (String) record.get("class"));
         label.rev = (Integer) record.get("rev") - 1;
-        if (isTrack(label.kind)) {
-            importTrack(task, label, data, warnings);
-            requireOneFrame(label);
-        } else {
-            importMask(task, label, record.get("frame"), data, mask, storeFile, userId);
-        }
-        if (label.track != null && !shapes.add(task.getId() + "\n" + label.track + "\n" + label.kind + "\n" + label.data.get("camera") + "\n" + (isTrack(label.kind) ? "" : label.data.get("frame")))) {
-            throw invalid(id, "track", null, "The object already has a label here");
-        }
-        store(task.getId(), eventId, label);
+        return label;
     }
 
     private void importTrack(VamTask task, Label label, Map<String, Object> data, List<Map<String, Object>> warnings) {
@@ -773,8 +955,8 @@ public class VamLabelUseCase {
             }
             label.id = key.getKey().longValue();
         } else {
-            jdbc.update("UPDATE vam_label_ref SET rev = :r, class_key = :c, track_id = :tr, deleted_at = " + (label.deleted ? "UTC_TIMESTAMP(6)" : "NULL") + " WHERE id = :i",
-                    new MapSqlParameterSource().addValue("r", label.rev).addValue("c", label.classKey).addValue("tr", label.track).addValue("i", label.id));
+            jdbc.update("UPDATE vam_label_ref SET rev = :r, class_key = :c, track_id = :tr, source = :s, deleted_at = " + (label.deleted ? "UTC_TIMESTAMP(6)" : "NULL") + " WHERE id = :i",
+                    new MapSqlParameterSource().addValue("r", label.rev).addValue("c", label.classKey).addValue("tr", label.track).addValue("s", label.source).addValue("i", label.id));
         }
         // The version keeps the class, the object id and the deletion as well, so a rev always tells the whole label.
         var payload = VamOperations.write(result("class", label.classKey, "track", label.track, "deleted", label.deleted, "data", label.data));
@@ -785,10 +967,18 @@ public class VamLabelUseCase {
             jdbc.update("INSERT INTO vam_box_track_meta (label_id, excluded_frames, rev) VALUES (:i, :x, :r) ON DUPLICATE KEY UPDATE excluded_frames = :x, rev = :r",
                     Map.of("i", label.id, "x", VamOperations.write(label.data.get("excluded_frames")), "r", label.rev));
         }
+        if (label.modelVersion == null && AI_SOURCES.contains(label.source)) {
+            label.modelVersion = jdbc.queryForList("SELECT model_version FROM vam_event_label WHERE label_id = :i AND model_version IS NOT NULL ORDER BY id DESC LIMIT 1", Map.of("i", label.id), String.class)
+                    .stream().findFirst().orElse(null);
+        }
         var frames = label.frames.isEmpty() ? Collections.<Integer>singletonList(null) : new ArrayList<>(label.frames);
+        // The time is that of the whole change, so only its first frame carries it and a sum counts it once.
+        var activeMs = label.activeMs;
         for (var frame : frames) {
-            jdbc.update("INSERT INTO vam_event_label (event_id, label_id, frame, rev, source) VALUES (:e, :i, :f, :r, :s)",
-                    new MapSqlParameterSource().addValue("e", eventId).addValue("i", label.id).addValue("f", frame).addValue("r", label.rev).addValue("s", label.source));
+            jdbc.update("INSERT INTO vam_event_label (event_id, label_id, frame, rev, source, active_ms, model_version) VALUES (:e, :i, :f, :r, :s, :a, :m)",
+                    new MapSqlParameterSource().addValue("e", eventId).addValue("i", label.id).addValue("f", frame).addValue("r", label.rev).addValue("s", label.source)
+                            .addValue("a", activeMs).addValue("m", label.modelVersion));
+            activeMs = 0;
         }
     }
 
@@ -819,25 +1009,63 @@ public class VamLabelUseCase {
     }
 
     /**
-     * Stores a mask in a new object. It belongs to nobody's label until a PATCH names it, and it does not change the task revision.
+     * Stores a mask, or the points of a frame, in a new object. It belongs to nobody's label until a PATCH names it, and it does not change the task revision.
      */
     public Map<String, Object> upload(long taskId, String name, String contentType, byte[] bytes, String leaseId, String token, long userId) throws Exception {
         var task = access.requireTask(taskId, userId, false);
         leases.requireWritable(task, leaseId, token, userId, task.getRev());
+        var id = UUID.randomUUID().toString();
+        if ("points3d".equals(task.getKind())) {
+            var frame = checkPoints(task, name, contentType, bytes);
+            keep(task, id, ".label.gz", contentType, bytes, null, frame, sessionRef(token), userId);
+            return result("upload_id", id, "content_type", contentType);
+        }
         if (!"mask2d".equals(task.getKind())) {
             throw invalid(name, "kind", null, "This task takes no uploaded files");
         }
-        if (!"image/png".equals(contentType) || bytes.length == 0 || bytes.length > MAX_MASK_BYTES) {
+        if (!"image/png".equals(contentType) || bytes.length == 0 || bytes.length > MAX_UPLOAD_BYTES) {
             throw invalid(name, "file", null, "Send a PNG of at most 20 MB");
         }
         var size = checkMask(name, bytes);
-        var id = UUID.randomUUID().toString();
-        var objectKey = "vam/tasks/" + taskId + "/" + id + ".png";
-        minioService.uploadFileWithoutUrl(minioProp.getBucketName(), objectKey, new ByteArrayInputStream(bytes), contentType, bytes.length);
-        jdbc.update("INSERT INTO vam_upload (id, task_id, owner, session_ref, object_key, content_type, size, digest, width, height, created_at) VALUES (:i, :t, :u, :s, :o, :c, :n, :d, :w, :h, UTC_TIMESTAMP(6))",
-                new MapSqlParameterSource().addValue("i", id).addValue("t", taskId).addValue("u", userId).addValue("s", sessionRef(token)).addValue("o", objectKey)
-                        .addValue("c", contentType).addValue("n", bytes.length).addValue("d", SecureUtil.sha256().digestHex(bytes)).addValue("w", size[0]).addValue("h", size[1]));
+        keep(task, id, ".png", contentType, bytes, size, null, sessionRef(token), userId);
         return result("upload_id", id, "width", size[0], "height", size[1], "content_type", contentType);
+    }
+
+    private void keep(VamTask task, String id, String ending, String contentType, byte[] bytes, int[] size, Integer frame, String sessionRef, long userId) throws Exception {
+        var objectKey = "vam/tasks/" + task.getId() + "/" + id + ending;
+        minioService.uploadFileWithoutUrl(minioProp.getBucketName(), objectKey, new ByteArrayInputStream(bytes), contentType, bytes.length);
+        jdbc.update("INSERT INTO vam_upload (id, task_id, owner, session_ref, object_key, content_type, size, digest, width, height, frame, created_at) VALUES (:i, :t, :u, :s, :o, :c, :n, :d, :w, :h, :f, UTC_TIMESTAMP(6))",
+                new MapSqlParameterSource().addValue("f", frame).addValue("i", id).addValue("t", task.getId()).addValue("u", userId).addValue("s", sessionRef).addValue("o", objectKey)
+                        .addValue("c", contentType).addValue("n", bytes.length).addValue("d", SecureUtil.sha256().digestHex(bytes))
+                        .addValue("w", size == null ? null : size[0]).addValue("h", size == null ? null : size[1]));
+    }
+
+    /**
+     * The name is the frame, like 42.label.gz. The number of points is compared with the point cloud when a label takes the file.
+     */
+    private static int checkPoints(VamTask task, String name, String contentType, byte[] bytes) {
+        var match = POINT_FILE.matcher(name);
+        if (!match.matches()) {
+            throw invalid(name, "file", null, "Name the file after its frame, like 42.label.gz");
+        }
+        var frame = frameInTask(task, name, Integer.valueOf(match.group(1)));
+        if (!"application/gzip".equals(contentType) || bytes.length == 0 || bytes.length > MAX_UPLOAD_BYTES) {
+            throw invalid(name, "file", frame, "Send a gzip file of at most 20 MB");
+        }
+        long length = 0;
+        try (InputStream in = new GZIPInputStream(new ByteArrayInputStream(bytes))) {
+            // Only counted, not kept. It stops at the limit, because a small file can unpack to far more.
+            var buffer = new byte[8192];
+            for (int n; length <= MAX_POINT_BYTES && (n = in.read(buffer)) > 0; ) {
+                length += n;
+            }
+        } catch (IOException e) {
+            throw invalid(name, "file", frame, "The file is not a readable gzip");
+        }
+        if (length == 0 || length > MAX_POINT_BYTES || length % 4 != 0) {
+            throw invalid(name, "file", frame, "The unpacked file needs four bytes for each point of the frame");
+        }
+        return frame;
     }
 
     private static int[] checkMask(String name, byte[] bytes) throws IOException {
@@ -877,7 +1105,7 @@ public class VamLabelUseCase {
      */
     public Map<String, Object> mask(long taskId, String labelId, Long rev, long userId) {
         access.requireTask(taskId, userId, false);
-        var rows = jdbc.queryForList("SELECT v.asset_key FROM vam_label_ref l JOIN vam_label_version v ON v.label_id = l.id AND v.rev = COALESCE(:r, l.rev) WHERE l.task_id = :t AND l.external_id = :e",
+        var rows = jdbc.queryForList("SELECT v.asset_key FROM vam_label_ref l JOIN vam_label_version v ON v.label_id = l.id AND v.rev = COALESCE(:r, l.rev) WHERE l.task_id = :t AND l.external_id = :e AND l.kind = 'mask2d'",
                 new MapSqlParameterSource().addValue("r", rev).addValue("t", taskId).addValue("e", labelId), String.class);
         if (rows.isEmpty() || rows.get(0) == null) {
             throw VamErrors.forbidden();
@@ -899,6 +1127,10 @@ public class VamLabelUseCase {
         var kinds = jdbc.queryForList("SELECT kinds FROM vam_class WHERE class_version = :v AND class_key = :k", new MapSqlParameterSource("v", task.getClassVersion()).addValue("k", key), String.class);
         if (kinds.isEmpty() || !List.of(kinds.get(0).split(",")).contains(label.kind)) {
             throw invalid(id, "class", null, "The class is not registered for this kind");
+        }
+        // The dataset has no class for parts of a map.
+        if (VamTask.MAP_KINDS.contains(label.kind)) {
+            return key;
         }
         var mapped = jdbc.queryForObject("SELECT COUNT(*) FROM vam_class_mapping m JOIN vam_frame_asset a ON a.binding_id = m.binding_id WHERE a.sequence_id = :s AND m.class_key = :k",
                 Map.of("s", task.getSequenceId(), "k", key), Long.class);

@@ -118,13 +118,25 @@ public class VamProjectUseCase {
                 "JOIN dataset_class c ON c.id = m.class_id WHERE b.project_id = :p ORDER BY b.dataset_id, m.class_id", Map.of("p", projectId));
         var declared = attributes.all(projectId);
         var classes = new ArrayList<Map<String, Object>>();
-        for (var row : jdbc.queryForList("SELECT class_key, name, kinds FROM vam_class WHERE class_version = :v ORDER BY position", Map.of("v", version))) {
+        for (var row : jdbc.queryForList("SELECT class_key, name, kinds, code, counted FROM vam_class WHERE class_version = :v ORDER BY position", Map.of("v", version))) {
             var own = new ArrayList<Map<String, Object>>();
             mappings.stream().filter(m -> m.get("class_key").equals(row.get("class_key")))
                     .forEach(m -> own.add(result("dataset_id", m.get("dataset_id"), "class_id", m.get("class_id"), "tool_type", m.get("tool_type"))));
-            classes.add(result("key", row.get("class_key"), "name", row.get("name"), "kinds", List.of(((String) row.get("kinds")).split(",")), "attributes", declared.getOrDefault(row.get("class_key"), List.of()), "mappings", own));
+            var item = result("key", row.get("class_key"), "name", row.get("name"), "kinds", List.of(((String) row.get("kinds")).split(",")), "attributes", declared.getOrDefault(row.get("class_key"), List.of()), "mappings", own);
+            addCode(item, row);
+            classes.add(item);
         }
         return result("class_version", version, "classes", classes, "tags", tags.withAttributes(projectId));
+    }
+
+    /**
+     * The number that stands for a class in point files, only for classes that points can have
+     */
+    static void addCode(Map<String, Object> item, Map<String, Object> row) {
+        if (row.get("code") != null) {
+            item.put("code", row.get("code"));
+            item.put("counted", row.get("counted"));
+        }
     }
 
     /**

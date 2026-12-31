@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.InputStream;
 import java.util.Map;
 
 /**
@@ -59,10 +60,12 @@ public class VamLabelController {
 
     @PutMapping("/tasks/{taskId}/uploads/{key}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> upload(@PathVariable Long taskId, @PathVariable String key, @RequestBody byte[] bytes,
+    public Map<String, Object> upload(@PathVariable Long taskId, @PathVariable String key, InputStream body,
                                       @RequestHeader(value = HttpHeaders.CONTENT_TYPE, required = false) String contentType,
                                       @RequestHeader(value = "X-VAM-Lease-Id", required = false) String leaseId,
                                       @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization, @LoggedUser LoggedUserDTO user) throws Exception {
+        // One byte over the limit is enough to refuse the file, whatever its length says.
+        var bytes = body.readNBytes(VamLabelUseCase.MAX_UPLOAD_BYTES + 1);
         return labels.upload(taskId, key, contentType, bytes, leaseId, VamResponses.token(authorization), user.getId());
     }
 

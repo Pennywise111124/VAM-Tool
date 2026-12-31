@@ -15,6 +15,10 @@ public class VamTask {
      * Shapes on one camera, kept per object with key frames, that a 2D task (kind box2d) takes
      */
     static final Set<String> IMAGE_SHAPES = Set.of("box2d", "polygon2d", "polyline2d", "points2d", "ellipse2d", "cuboid2d", "tag2d");
+    /**
+     * What an HD map task (kind lane) takes. These labels belong to the whole segment and lie in the world frame.
+     */
+    static final Set<String> MAP_KINDS = Set.of("lane", "boundary", "map_area", "map_point");
 
     private long id;
     private long projectId;
@@ -65,10 +69,13 @@ public class VamTask {
     }
 
     /**
-     * The 2D task takes every shape drawn on an image, the others one kind each.
+     * The 2D task takes every shape drawn on an image and the map task every part of a map, the others one kind each.
      */
     public boolean takes(Object labelKind) {
-        return "box2d".equals(kind) ? labelKind != null && IMAGE_SHAPES.contains(labelKind) : kind.equals(labelKind);
+        if (labelKind == null) {
+            return false;
+        }
+        return "box2d".equals(kind) ? IMAGE_SHAPES.contains(labelKind) : "lane".equals(kind) ? MAP_KINDS.contains(labelKind) : kind.equals(labelKind);
     }
 
     /**
