@@ -16,7 +16,7 @@ VAM giúp một nhóm gán nhãn dữ liệu xe tự hành, kiểm tra chéo và
 
 ## Phạm vi theo mốc nội bộ
 
-- **v0.5, 03/01.** Một đoạn Waymo Perception v1 có bản đồ, bốn vai, hai vòng duyệt cho mọi nhiệm vụ, 5 người thật làm 5 việc trong 30 phút, buổi này chạy tối 03/01 và chạy lại ngày 06/01. Mục tiêu nhóm cao hơn luồng tối thiểu của đề. Chưa có dữ liệu được phép sử dụng thì thử mẫu tự tạo và ghi riêng phần thiếu.
+- **v0.5, 03/01.** Một đoạn Waymo Perception v1 có bản đồ, bốn vai, hai vòng duyệt cho mọi nhiệm vụ, 5 người thật làm 5 việc trong 30 phút, buổi này chạy ngày 03/01 và chạy lại ngày 06/01. Mục tiêu nhóm cao hơn luồng tối thiểu của đề. Chưa có dữ liệu được phép sử dụng thì thử mẫu tự tạo và ghi riêng phần thiếu.
 - **v1.0, mục tiêu 06/01.** Lịch ở [mục 04](04_Ke_hoach.md). Lùi phát hành nếu chưa đủ điều kiện mục 21. Tích hợp tính năng ưu tiên và kiểm tra mục tiêu tải 100 phiên trong NFR-09. Đây là mục tiêu ghi trong tài liệu nhóm. Dữ liệu thử dùng chung tài khoản chưa đủ chứng minh phân quyền của 100 người.
 - **Cuối Phase 3.** Đo cả năm tác vụ, lưu kịch bản tái lập, bàn giao hướng dẫn, bản demo, lỗi tồn và hướng phát triển. Tạm loại huấn luyện mô hình riêng, ứng dụng di động và nhập trực tiếp nhiều bộ dữ liệu.
 

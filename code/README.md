@@ -30,7 +30,7 @@ code/
     └── README.md             Hướng dẫn ứng dụng và nguồn gốc
 ```
 
-Dùng `vam` cho thư mục và tên kỹ thuật mới, `VAM` cho tên sản phẩm trên giao diện. Sơ đồ chỉ liệt kê các đường dẫn thường dùng. Giữ cả các tệp còn lại của tag. Tài liệu do nhóm viết đặt tại `docs/` ở gốc repo. Thư mục `code/vam/docs/` thuộc nguồn Xtreme1.
+Dùng `vam` cho thư mục và tên kỹ thuật mới, `VAM` cho tên sản phẩm trên giao diện. Xem [quy trình đổi tên](../docs/00_Dung_chung/17_Moi_truong.md). Sơ đồ chỉ liệt kê các đường dẫn thường dùng. Giữ cả các tệp còn lại của tag. Tài liệu do nhóm viết đặt tại `docs/` ở gốc repo. Thư mục `code/vam/docs/` thuộc nguồn Xtreme1.
 
 - **Nguồn Xtreme1** v0.9.3 đã nằm trong `code/vam/`, không nhập lại. Cách so với bản gốc ở [mục 17](../docs/00_Dung_chung/17_Moi_truong.md).
 - **Thành viên** lấy nhánh đã tích hợp từ repo nhóm. Sửa và kiểm thử ngay trong mô-đun tương ứng. Chạy Docker Compose tại `code/vam/`. Chạy các lệnh Python dưới đây tại gốc repo.

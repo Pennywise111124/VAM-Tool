@@ -23,9 +23,9 @@ Trước khi xin gộp, lấy `main` mới nhất về nhánh của mình và th
 | Khu | Chức năng | Tệp mới của khu | Tệp có sẵn khu này giữ | Đọc trước |
 |---|---|---|---|---|
 | **A** · Điểm 3D | Lưu, vẽ, duyệt, xuất nhãn điểm. Tách mặt đường. Theo dõi vật trong đám mây điểm | `usecase/vam/VamPointFile.java`, `VamPointUseCase.java`, `frontend/pc-tool/src/vam/points/`, `code/tests/api/kiem_tra_diem.py` | Không có | [09](../03_Data/09_Du_lieu.md#tep-diem), [14](../05_Frontend_3D/14_Editor_3D.md), [08](../02_Backend/08_API.md) việc 15 |
-| **B** · HD Map và hình học | Nạp, vẽ, duyệt, xuất bản đồ. Chiếu 3D lên ảnh | `usecase/vam/VamMapUseCase.java`, `frontend/pc-tool/src/vam/map/`, `code/tools/waymo_ban_do.py`, `code/tests/api/kiem_tra_ban_do.py` | Phần chiếu lên ảnh trong pc-tool, `code/tools/waymo_sang_xtreme1.py` | [15](../06_Geometry_HDMap/15_HDMap.md), [10](../06_Geometry_HDMap/10_Hinh_hoc.md), [08](../02_Backend/08_API.md) việc 16 |
+| **B** · HD Map và hình học | Nạp, vẽ, duyệt, xuất bản đồ. Chiếu 3D lên ảnh. KITTI | `usecase/vam/VamMapUseCase.java`, `frontend/pc-tool/src/vam/map/`, `code/tools/waymo_ban_do.py`, `code/tests/api/kiem_tra_ban_do.py` | Phần chiếu lên ảnh trong pc-tool, `code/tools/waymo_sang_xtreme1.py` | [15](../06_Geometry_HDMap/15_HDMap.md), [10](../06_Geometry_HDMap/10_Hinh_hoc.md), [08](../02_Backend/08_API.md) việc 16 |
 | **C** · Tăng tốc gán tay | Tự lưu, giữ nháp. Sửa cả track. Phím tắt. Công cụ vẽ 2D | `frontend/shared/autosave.ts` | `frontend/image-tool/src/businessNew/vam/`, `frontend/pc-tool/src/vam/*.ts` và `*.vue`, `frontend/shared/` | [11](../02_Backend/11_Dong_thoi.md), [13](../04_Frontend_2D/13_Editor_2D.md), [12](../04_Frontend_2D/12_UI_UX.md) |
-| **D** · Dữ liệu và AI | Máy chung, sao lưu. COCO, KITTI. SAM, nháp AI | `model-sam/`, tệp AI và tệp đổi định dạng mới trong `usecase/vam/` | `model-thu/`, `deploy/`, `docker-compose*.yml` | [16](../07_AI_QC/16_Tu_dong_hoa.md), [19](../08_DevOps/19_Van_hanh.md), [09](../03_Data/09_Du_lieu.md) |
+| **D** · Dữ liệu và AI | Máy chung, sao lưu. COCO. SAM, nháp AI | `model-sam/`, tệp AI và tệp đổi định dạng mới trong `usecase/vam/` | `model-thu/`, `deploy/`, `docker-compose*.yml` | [16](../07_AI_QC/16_Tu_dong_hoa.md), [19](../08_DevOps/19_Van_hanh.md), [09](../03_Data/09_Du_lieu.md) |
 | **E** · Khung chung, QC | Ghép mã, QC, nguồn nhãn, thống kê, trang quản lý | Tệp QC và thống kê mới trong `usecase/vam/` | Các tệp có sẵn trong `usecase/vam/`, `adapter/`, migration, `frontend/main/src/views/vam/`, `pom.xml`, `package.json` | [05](../02_Backend/05_Kien_truc.md), [07](../02_Backend/07_Co_so_du_lieu.md), [08](../02_Backend/08_API.md) |
 
 ## Tệp dùng chung
@@ -49,7 +49,7 @@ Không đổi định dạng hàng loạt, không đổi tên hoặc dời tệp
 
 <a id="mo-duong"></a>
 
-## PR mở đường, gộp 14:00 ngày 31/12
+## PR mở đường, gộp trước tiên trong ngày 31/12
 
 Khu E gộp PR này trước, vì mã hiện tại còn chặn nhãn điểm, bản đồ và AI ở những chỗ dưới đây. Trong lúc chờ, các khu khác viết tệp mới của mình theo đúng tên trường ở cột phải.
 

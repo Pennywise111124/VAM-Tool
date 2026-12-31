@@ -99,7 +99,7 @@ FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là trac
 
 ## Danh sách ý tưởng và khu làm
 
-Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: tất cả làm trước 12:00 ngày 05/01. Chữ A đến E ở cột cuối là khu làm theo [mục 18](../00_Dung_chung/18_Quy_uoc.md), ngày làm ở [mục 04](04_Ke_hoach.md). Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
+Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: tất cả ghép xong trong ngày 05/01. Chữ A đến E ở cột cuối là khu làm theo [mục 18](../00_Dung_chung/18_Quy_uoc.md), ngày làm ở [mục 04](04_Ke_hoach.md). Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
 
 | Mã | Ý tưởng | Tình trạng hoặc khu làm |
 |---|---|---|
