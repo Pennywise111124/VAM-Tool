@@ -17,7 +17,7 @@ Dựng môi trường thử, hiểu cách làm việc, chạy kịch bản đầ
 
 - [01 · Phân tích yêu cầu và phạm vi nghiệm thu](../01_PM_BA/01_Yeu_cau.md)
 - [02 · Quy tắc nghiệp vụ và phân quyền](../01_PM_BA/02_Nghiep_vu.md)
-- [04 · Kế hoạch phát triển và tích hợp](../01_PM_BA/04_Ke_hoach.md)
+- [04 · Phạm vi và cách ghép](../01_PM_BA/04_Ke_hoach.md)
 - [21 · Kế hoạch kiểm thử](../09_QA/21_Test_plan.md)
 
 ## Bàn giao

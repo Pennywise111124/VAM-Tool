@@ -11,7 +11,7 @@ Theo dõi phạm vi đã chốt, xác định ưu tiên và phân biệt mục t
 - [01 · Phân tích yêu cầu và phạm vi nghiệm thu](01_Yeu_cau.md)
 - [02 · Quy tắc nghiệp vụ và phân quyền](02_Nghiep_vu.md)
 - [03 · Đặc tả chức năng và truy vết yêu cầu](03_Chuc_nang.md)
-- [04 · Kế hoạch phát triển và tích hợp](04_Ke_hoach.md)
+- [04 · Phạm vi và cách ghép](04_Ke_hoach.md)
 
 ## Cần thống nhất với phần khác
 

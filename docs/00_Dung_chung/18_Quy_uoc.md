@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-Năm người cùng sửa một mã nguồn, nên mỗi người có một khu riêng. Tên người nhận từng khu nằm trong kế hoạch của nhóm ở repo báo cáo.
+Năm người cùng sửa một mã nguồn, nên mỗi người có một khu riêng. Lead giao khu và việc cho từng người theo ngày.
 
 ## Làm một chức năng
 
@@ -64,7 +64,7 @@ Khu E gộp PR này trước, vì mã hiện tại còn chặn nhãn điểm, b�
 | `Project.vue`, `names.ts`, `frontend/shared/work.ts`, `VamSession.ts` của pc-tool chỉ mở ba loại việc | Thêm `points3d` và `lane`, cùng mở bằng pc-tool |
 | Chưa chặn việc `lane` thứ hai trên một đoạn | Kiểm tra ở hàm dùng chung cho tạo việc và nhập gói. Việc đã hủy vẫn được tính, muốn dùng lại thì khôi phục |
 | `VamPackageUseCase.java` bỏ qua hai loại việc mới, từ chối đường dẫn `assets/points/{task}/{frame}.label.gz` | Mở đường dẫn, gọi phần đọc và ghi của khu A, B. Chỉ việc hộp mới cần `box_mode` |
-| Trang nạp đoạn chỉ gửi camera FRONT, không gửi `pose` | Khu B chốt trường theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap), khu E sửa `catalogue.ts` trong ngày 01/01 |
+| Trang nạp đoạn chỉ gửi camera FRONT, không gửi `pose` | Khu B chốt trường theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap), khu E sửa `catalogue.ts` sau khi trường đã chốt |
 
 ## Quy ước mã
 

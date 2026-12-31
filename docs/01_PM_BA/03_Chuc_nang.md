@@ -17,7 +17,7 @@ Mở từ một mã yêu cầu để tìm người thao tác, đầu vào, kết
 
 ## Tra cứu yêu cầu
 
-Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là v0.5, 2 là v1.0. Ngày làm theo [mục 04](04_Ke_hoach.md). Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi tình trạng thực hiện theo mẫu tại [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md).
+Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là v0.5, 2 là v1.0. Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi tình trạng thực hiện theo mẫu tại [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md).
 
 | Mã | Hành vi hoặc thuộc tính | Tiêu chí | Tuần | Kiểm tra |
 |---|---|---|---|---|
@@ -95,73 +95,73 @@ Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Lưu theo thời gian, nháp khi mất mạng, đổi phím |
 | Vận hành, NFR | Giới hạn mạng. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | Máy chung, sao lưu, tải 100 phiên |
 
-FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead chốt cách chạy trước 02/01.
+FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead sẽ chốt cách chạy.
 
-## Danh sách ý tưởng và khu làm
+## Danh sách ý tưởng
 
-Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: tất cả ghép xong trong ngày 05/01. Chữ A đến E ở cột cuối là khu làm theo [mục 18](../00_Dung_chung/18_Quy_uoc.md), ngày làm ở [mục 04](04_Ke_hoach.md). Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
+Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: làm tất cả. Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
 
-| Mã | Ý tưởng | Tình trạng hoặc khu làm |
+| Mã | Ý tưởng | Tình trạng |
 |---|---|---|
 | A1 | Kéo hoặc bấm một lần, box tự khớp vật | Đã có, FR-23 |
 | A2 | Siết box sát điểm sau khi đặt tay | Đã có, FR-23 |
-| A3 | Hạ box xuống mặt đường | A, FR-37 |
-| A4 | Tự xoay đầu xe theo hướng chạy | B |
-| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | C. Đã có một phần: sau mốc cuối hộp đứng yên trong hệ thế giới. Còn thiếu các khung trước mốc đầu và nút đánh dấu |
-| A6 | Gộp point cloud của nhiều frame | A, đo thêm độ mượt |
-| A7 | Khóa kích thước cho cả track | C, FR-25 |
-| A8 | Xem và sửa một vật trên nhiều frame cùng lúc | C, FR-25 |
+| A3 | Hạ box xuống mặt đường | Chưa có, FR-37 |
+| A4 | Tự xoay đầu xe theo hướng chạy | Chưa có |
+| A5 | Vật đứng yên: đặt một box, dùng cho mọi frame | Đã có một phần: sau mốc cuối hộp đứng yên trong hệ thế giới. Còn thiếu các khung trước mốc đầu và nút đánh dấu |
+| A6 | Gộp point cloud của nhiều frame | Chưa có, đo thêm độ mượt |
+| A7 | Khóa kích thước cho cả track | Chưa có, FR-25 |
+| A8 | Xem và sửa một vật trên nhiều frame cùng lúc | Chưa có, FR-25 |
 | A9 | Nội suy giữa các frame chính | Đã có, FR-24 |
-| A10 | Chép vật sang frame kế, đặt sẵn theo vận tốc | C, FR-36 |
-| A11 | Tự theo dõi vật qua nhiều frame | D trên ảnh, A trong đám mây điểm |
-| A12 | Tự bỏ frame chính thừa | C |
+| A10 | Chép vật sang frame kế, đặt sẵn theo vận tốc | Chưa có, FR-36 |
+| A11 | Tự theo dõi vật qua nhiều frame | Chưa có, làm cả trên ảnh và trong đám mây điểm |
+| A12 | Tự bỏ frame chính thừa | Chưa có |
 | A13 | Gộp, tách track | Đã có |
-| B1 | Chiếu box 3D lên ảnh | B, FR-18. Đã có bản chưa bù chuyển động |
-| B2 | Từ khung 2D tạo box 3D | D, FR-27 |
-| B3 | Từ box 3D tạo box 2D nháp trên mọi camera | B, FR-31 |
-| B4 | Tự chuyển sang camera thấy rõ vật nhất | C, FR-35 |
-| C1 | Bấm vài điểm, AI khoanh vùng | D, FR-28, SAM 2.1 |
-| C2 | AI tìm vật, người nhận hoặc bỏ | D, FR-26 |
-| C3 | Lan mask sang frame kế | D, FR-29 |
-| C4 | Vẽ một mẫu, AI tìm các vật giống | D, SAM 3 |
-| D1 | Khoanh vùng hoặc quét cọ để chọn điểm | A, FR-16d |
-| D2 | Lấy mọi điểm trong box 3D | A, FR-16d và FR-30 |
-| D3 | Tách mặt đường tự động | A, FR-37 |
-| D4 | Ẩn hoặc khóa điểm đã gán | A, FR-16d |
-| D5 | Lọc điểm theo độ cao, cường độ | A, FR-37. Đã có tô màu |
-| E1 | Vẽ làn trên nền point cloud | B, FR-16e |
-| E2 | Bắt dính đỉnh, tách và nối đường | B, FR-32 |
-| E3 | Kiểm tra làn chưa nối | B, FR-32 |
-| F1 | Chế độ tập trung: ẩn điểm quanh vật đang sửa | C, FR-35 |
-| F2 | Phím tắt người dùng tự đổi | C, FR-33 |
-| F3 | QC tự động, mở thẳng tới lỗi | E, FR-19 |
-| F4 | Tô màu nhãn theo trạng thái duyệt | E |
+| B1 | Chiếu box 3D lên ảnh | FR-18. Đã có bản chưa bù chuyển động |
+| B2 | Từ khung 2D tạo box 3D | Chưa có, FR-27 |
+| B3 | Từ box 3D tạo box 2D nháp trên mọi camera | Chưa có, FR-31 |
+| B4 | Tự chuyển sang camera thấy rõ vật nhất | Chưa có, FR-35 |
+| C1 | Bấm vài điểm, AI khoanh vùng | Chưa có, FR-28, SAM 2.1 |
+| C2 | AI tìm vật, người nhận hoặc bỏ | Chưa có, FR-26 |
+| C3 | Lan mask sang frame kế | Chưa có, FR-29 |
+| C4 | Vẽ một mẫu, AI tìm các vật giống | Chưa có, SAM 3 |
+| D1 | Khoanh vùng hoặc quét cọ để chọn điểm | Chưa có, FR-16d |
+| D2 | Lấy mọi điểm trong box 3D | Chưa có, FR-16d và FR-30 |
+| D3 | Tách mặt đường tự động | Chưa có, FR-37 |
+| D4 | Ẩn hoặc khóa điểm đã gán | Chưa có, FR-16d |
+| D5 | Lọc điểm theo độ cao, cường độ | FR-37. Đã có tô màu, chưa có lọc |
+| E1 | Vẽ làn trên nền point cloud | Chưa có, FR-16e |
+| E2 | Bắt dính đỉnh, tách và nối đường | Chưa có, FR-32 |
+| E3 | Kiểm tra làn chưa nối | Chưa có, FR-32 |
+| F1 | Chế độ tập trung: ẩn điểm quanh vật đang sửa | Chưa có, FR-35 |
+| F2 | Phím tắt người dùng tự đổi | Chưa có, FR-33 |
+| F3 | QC tự động, mở thẳng tới lỗi | Chưa có, FR-19 |
+| F4 | Tô màu nhãn theo trạng thái duyệt | Chưa có |
 | F5 | Đánh dấu vật bị che, vật đã ra khỏi cảnh | Đã có, FR-38 |
-| F6 | Thước đo khoảng cách | B |
-| F7 | Chọn cảnh khó để gán trước | E |
-| G1 | Chọn nhiều vật, đổi lớp, thuộc tính, xóa một lần | C |
-| G2 | Vẽ hộp 2D bằng bốn điểm mép | C |
-| G3 | Kích thước mặc định theo lớp khi vật có ít điểm | C |
-| G4 | Bấm một cụm điểm để gán, sau khi tách mặt đường | A |
-| G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | A |
-| G6 | Gợi ý vạch đường từ cường độ LiDAR | B, làm nháp |
-| G7 | Vẽ đường song song với đường có sẵn | B |
-| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | E |
-| G9 | Lọc nhãn theo nguồn tạo | E, cùng FR-34 |
-| G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | C |
-| G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | B |
-| G12 | Bảng tổng hợp lỗi hay gặp cho người gán | E |
-| G13 | Tìm vật bằng câu chữ | D, SAM 3, cần duyệt giấy phép |
-| H1 | Tìm hộp 3D trong đám mây điểm bằng mô hình đi kèm Xtreme1 | D |
-| H2 | Nội suy đa giác và mặt nạ | C |
-| H3 | Khung xương điểm nối | C |
-| H4 | Xoay ảnh khi xem, bắt điểm vào giữa cạnh | C |
-| H5 | Tag ở trang mặt nạ và 3D | A |
-| H6 | Nối track của hai việc kề nhau | E |
-| H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | E |
-| H8 | Hướng dẫn gán ngay trong trang vẽ | E |
-| H9 | Nút nhập gói trên trang dự án | E, TC-12 |
-| H10 | Buộc đổi mật khẩu lần đầu | E, TC-01 |
+| F6 | Thước đo khoảng cách | Chưa có |
+| F7 | Chọn cảnh khó để gán trước | Chưa có |
+| G1 | Chọn nhiều vật, đổi lớp, thuộc tính, xóa một lần | Chưa có |
+| G2 | Vẽ hộp 2D bằng bốn điểm mép | Chưa có |
+| G3 | Kích thước mặc định theo lớp khi vật có ít điểm | Chưa có |
+| G4 | Bấm một cụm điểm để gán, sau khi tách mặt đường | Chưa có |
+| G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | Chưa có |
+| G6 | Gợi ý vạch đường từ cường độ LiDAR | Chưa có, làm nháp |
+| G7 | Vẽ đường song song với đường có sẵn | Chưa có |
+| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Chưa có |
+| G9 | Lọc nhãn theo nguồn tạo | Chưa có, cùng FR-34 |
+| G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Chưa có |
+| G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Chưa có |
+| G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Chưa có |
+| G13 | Tìm vật bằng câu chữ | Chưa có, SAM 3, cần duyệt giấy phép |
+| H1 | Tìm hộp 3D trong đám mây điểm bằng mô hình đi kèm Xtreme1 | Chưa có |
+| H2 | Nội suy đa giác và mặt nạ | Chưa có |
+| H3 | Khung xương điểm nối | Chưa có |
+| H4 | Xoay ảnh khi xem, bắt điểm vào giữa cạnh | Chưa có |
+| H5 | Tag ở trang mặt nạ và 3D | Chưa có |
+| H6 | Nối track của hai việc kề nhau | Chưa có |
+| H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | Chưa có |
+| H8 | Hướng dẫn gán ngay trong trang vẽ | Chưa có |
+| H9 | Nút nhập gói trên trang dự án | Chưa có, TC-12 |
+| H10 | Buộc đổi mật khẩu lần đầu | Chưa có, TC-01 |
 
 ## Quy tắc chấm và phạm vi thử nghiệm
 

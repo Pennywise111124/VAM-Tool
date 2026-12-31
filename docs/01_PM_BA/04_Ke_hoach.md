@@ -1,57 +1,28 @@
-# 04 · Kế hoạch phát triển và tích hợp
+# 04 · Phạm vi và cách ghép
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-Hết thứ Tư 06/01/2027, nhóm có một bản VAM hoàn chỉnh: đủ mọi chức năng ở [mục 03](03_Chuc_nang.md), ghép thành một sản phẩm và chạy trên máy chung. Danh sách việc từng ngày và tên người nhận nằm trong kế hoạch của nhóm ở repo báo cáo. Trang này giữ phần ai cũng cần biết: mốc, đầu ra và cách ghép.
-
-## Đầu ra từng giai đoạn
-
-| Giai đoạn | Chức năng phải có | Bằng chứng để đóng |
-|---|---|---|
-| Phase 1, tuần 1–2, đã xong | Khảo sát dữ liệu, hệ tọa độ, công cụ. Yêu cầu hệ thống | Báo cáo nhóm và cá nhân, mã minh chứng |
-| Phase 2, khung, đã xong 31/12 | Tài khoản, dự án, giao việc, hai vòng duyệt, khóa sửa, lịch sử. Gán, xuất và nhập lại hình 2D, mặt nạ, hộp 3D | K01–K18 |
-| Phase 2, nền, tới hết 01/01 | VAM chạy trên năm máy và một máy chung. Nhãn điểm và bản đồ lưu được, vẽ được nét đầu tiên. Tự lưu, giữ nháp. AI đưa nháp vào việc. COCO | Năm người cùng lưu từ năm máy. Vẽ điểm và làn, lưu, mở lại |
-| Phase 2, v0.5, tới hết 03/01 | Trình vẽ điểm và bản đồ đầy đủ. Sửa cả track, xem nhiều khung. SAM 2.1, SAM 3, lan mặt nạ. QC. Chiếu đúng lên ảnh | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập sang dự án trống. 21/21 ca của v0.5 |
-| Phase 2, đủ chức năng, 05/01 | Mọi chức năng còn lại ở mục 03 | AI ra nháp, người nhận và sửa, QC báo lỗi, duyệt, xuất. Ghép xong thì ngừng thêm chức năng |
-| Phase 2, v1.0, 06/01 | Bản hoàn chỉnh, phiếu kết quả 50 ca, hướng dẫn cài và dùng | 42/42 ca A, ít nhất 7/8 ca B, năm người gán cùng lúc 30 phút, Lead xác nhận |
-| Phase 3, tuần 5, 11–17/01 | Đo thời gian và chất lượng cả năm loại, sửa theo kết quả khảo sát | Ít nhất 3 người gán, so gán tay với có hỗ trợ theo [mục 23](../09_QA/23_Danh_gia.md) |
-| Phase 3, tuần 6, 18–24/01 | Báo cáo kỹ thuật, hướng dẫn sử dụng, demo nhiều người từ xa | Người ngoài nhóm làm theo hướng dẫn chạy được, video demo |
-
-## Lịch theo khu
-
-Mỗi khu một người nhận. Tệp của từng khu ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
-
-| Ngày | A · Điểm 3D | B · HD Map, hình học | C · Tăng tốc gán tay | D · Dữ liệu, AI | E · Khung chung, QC |
-|---|---|---|---|---|---|
-| 31/12 | Lưu, mở lại tệp điểm | Đọc bản đồ Waymo. Lưu, mở lại làn, vạch, mép đường | Hộp 2D bằng bốn điểm mép. Tự lưu trang 2D | Máy chung. Dịch vụ SAM 2.1 | Mở chỗ cho hai loại nhãn mới. Nút nhập gói |
-| 01/01 | Vẽ điểm: khoanh vùng, cọ, lấy điểm trong hộp 3D | Vẽ làn, vạch, mép đường | Tự lưu trang mặt nạ và 3D, so hai bản. Kích thước theo lớp | Nháp AI, tìm vật trên ảnh. COCO | Nguồn nhãn, thời gian thao tác. Đổi mật khẩu lần đầu |
-| 02/01 | Ẩn, khóa điểm. Gợi ý từ hộp 3D. Duyệt, xuất, nhập | Tách, nối làn. Vạch qua đường, gờ giảm tốc, biển dừng. Duyệt, xuất, nhập | Sửa cả track. Vật đứng yên, vật chạy đều. Chọn nhiều vật | Khoanh vùng bằng điểm bấm. Tìm hộp 3D | QC. Lọc theo nguồn, tô màu theo trạng thái duyệt |
-| 03/01 | Tách mặt đường, bấm một cụm, hạ đáy hộp, lọc điểm | Chiếu có bù chuyển động. Hộp 2D nháp từ hộp 3D | Một vật trên nhiều khung. Đổi phím tắt | SAM 3. Lan mặt nạ | Ghép năm loại nhãn. Lấy mẫu vòng 2. Lưới ảnh nhỏ |
-| 04/01 | Chép nhãn điểm vật đứng yên. Gộp điểm nhiều khung. Gợi ý điểm từ khung 2D | Bắt dính, làn chưa nối, đường song song. Gợi ý vạch. Tia nhìn. Tự xoay đầu xe | Chế độ tập trung. Nội suy đa giác, mặt nạ. Bỏ mốc thừa. Điền thuộc tính bằng bàn phím | Khung 2D ra hộp 3D. Theo dõi vật trên ảnh | Nối track hai việc kề nhau. Bảng lỗi hay gặp. Thuộc tính bắt buộc, khung hỏng |
-| 05/01, chức năng cuối | Theo dõi vật trong đám mây điểm. Tag ở trang mặt nạ và 3D | KITTI. Thước đo | Khung xương, xoay ảnh khi xem, bắt điểm giữa cạnh | Sao lưu, khôi phục. Tải 100 phiên | Chọn cảnh khó, hướng dẫn trong trang vẽ. Ghép PR cuối |
-| 05/01, sau khi ghép hết | Chạy ca của khu B | Chạy ca của khu E | Cài máy mới chỉ theo tài liệu. Chạy ca của khu D | Đo độ đúng của AI. Chạy ca của khu A | Chạy ca của khu C, xếp thứ tự sửa lỗi |
-| 06/01 | Gán cùng lúc 30 phút, lần chính thức. Sửa lỗi | Như khu A | Như khu A | Như khu A | Kiểm tra cuối, ra bản |
+Đích là một bản VAM hoàn chỉnh: đủ chức năng ở [mục 03](03_Chuc_nang.md), ghép thành một sản phẩm và chạy trên máy chung. Việc của từng người do Lead giao theo ngày, trang này chỉ giữ phạm vi và cách ghép.
 
 ## Cách ghép mỗi ngày
 
 - Mỗi PR qua một người xem chéo, rồi Lead kiểm tra cuối cùng. Đạt thì Lead gộp ngay trong ngày.
 - Sau lần gộp cuối ngày, khu D cập nhật máy chung. Một người chạy trọn luồng gán, nộp, duyệt hai vòng, xuất trên máy đó. Luồng hỏng thì sửa trước mọi việc mới của ngày hôm sau.
-- Ngày 03/01 năm người gán cùng lúc 30 phút lần đầu để chấm TC-20 cho v0.5. Ngày 06/01 chạy lại trên bản bàn giao.
 - Chạy ca thử ở [mục 22](../09_QA/22_Test_cases.md) ngay ngày chức năng được gộp.
 
 ## Khớp với Work Plan
 
-| Work Plan yêu cầu | Đầu ra của VAM | Mốc |
-|---|---|---|
-| Luồng frontend và backend tối thiểu | Khung đã dựng | 31/12 |
-| Máy chủ tập trung, truy cập từ xa, dữ liệu dùng chung | Máy chung, TC-19, TC-20 | v0.5 |
-| Nội suy, xử lý hàng loạt, sửa nhiều nhãn | FR-24, FR-25 | v1.0 |
-| Phím tắt sửa được | FR-33 | v1.0 |
-| Tích hợp hiệu chuẩn, ego-pose | FR-18, nội suy trong hệ thế giới | v1.0 |
-| AI hỗ trợ, tự lan nhãn | FR-26 đến FR-31 | v1.0 |
-| QC tự động theo kích thước, hướng, ID | FR-19 | v1.0 |
-| Đánh giá tốc độ và chất lượng năm loại | Mục 23 và mục 25 | Phase 3, tuần 5 |
-| Demo nhiều người, báo cáo kỹ thuật | Mục 26 | Phase 3, tuần 6 |
+| Work Plan yêu cầu | Đầu ra của VAM |
+|---|---|
+| Luồng frontend và backend tối thiểu | Khung đã dựng |
+| Máy chủ tập trung, truy cập từ xa, dữ liệu dùng chung | Máy chung, TC-19, TC-20 |
+| Nội suy, xử lý hàng loạt, sửa nhiều nhãn | FR-24, FR-25 |
+| Phím tắt sửa được | FR-33 |
+| Tích hợp hiệu chuẩn, ego-pose | FR-18, nội suy trong hệ thế giới |
+| AI hỗ trợ, tự lan nhãn | FR-26 đến FR-31 |
+| QC tự động theo kích thước, hướng, ID | FR-19 |
+| Đánh giá tốc độ và chất lượng năm loại | Mục 23 và mục 25 |
+| Demo nhiều người, báo cáo kỹ thuật | Mục 26 |
 
 <a id="xe-17"></a>
 
@@ -73,7 +44,7 @@ Mỗi phép thử phá dữ liệu, đổi chế độ hoặc thử xung đột 
 
 ## Phạm vi 3D segment và HD Map
 
-Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/2026: làm đủ mọi lớp trước 06/01. Tới sáng 31/12, máy chủ còn từ chối lưu cả hai loại.
+Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/2026: làm đủ mọi lớp. Tới sáng 31/12, máy chủ còn từ chối lưu cả hai loại.
 
 | Loại | Phải gán được | Cách lưu |
 |---|---|---|

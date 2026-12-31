@@ -2,7 +2,7 @@
 
 Công cụ web để gán nhãn dữ liệu xe tự lái cho cả nhóm cùng làm: ảnh, đám mây điểm LiDAR và bản đồ HD. Quản lý tạo dự án và giao việc, người gán vẽ nhãn, hai người duyệt lần lượt, rồi xuất gói nhãn.
 
-VAM phát triển từ [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3), sửa trực tiếp frontend Vue 3 và backend Spring Boot. Đây là bản đang phát triển. [Kế hoạch](docs/01_PM_BA/04_Ke_hoach.md) ghi phần nào đã có, phần nào chưa.
+VAM phát triển từ [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3), sửa trực tiếp frontend Vue 3 và backend Spring Boot. Đây là bản đang phát triển. [Mục 03](docs/01_PM_BA/03_Chuc_nang.md) ghi phần nào đã có, phần nào chưa.
 
 ## Chạy thử
 
