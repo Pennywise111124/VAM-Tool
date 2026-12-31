@@ -1,7 +1,7 @@
 import { MAP_KINDS, readLabels, startAtIssue } from '../../../shared/work';
 import * as THREE from 'three';
 import { Box } from 'pc-render';
-import { IClassType, IDataResource, IFrame, IObject, SourceType, utils } from 'pc-editor';
+import { IClassType, IDataResource, IFrame, IObject, SourceType, StatusType, utils } from 'pc-editor';
 import type Editor from '../common/Editor';
 import modes from '../config/mode';
 import VamTools from './VamTools';
@@ -9,6 +9,7 @@ import { VamPart, partOf } from './part';
 import { nearest } from '../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../shared/attributes';
 import { uncovered } from '../../../shared/tracks';
+import { startAutosave } from '../../../shared/autosave';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../shared/vam';
 
 const COLORS: Record<string, string> = {
@@ -166,6 +167,7 @@ export default class VamSession {
             if (index !== this.editor.state.frameIndex) await this.fill();
             await load(index, ...rest);
         };
+        this.autosave();
         if (!this.canSave) return;
         if (this.missingPoses.length)
             this.editor.showMsg('warning', `Frames ${this.missingPoses.join(', ')} have no vehicle pose. Boxes filled in there move with the vehicle, so check them.`);
@@ -192,8 +194,13 @@ export default class VamSession {
         this.editor.state.currentClass = types[0].id;
     }
 
-    private async loadLabels() {
+    /** Read again after a save, the labels must still be the ones of that save, or somebody else's work would be taken for ours. */
+    private async loadLabels(saved?: number) {
         const answer = await readLabels(this);
+        if (saved !== undefined && answer.task_rev !== saved) {
+            this.waiting = undefined;
+            throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
+        }
         this.boxMode = answer.box_mode || '';
         this.taskRev = answer.task_rev;
         if (this.part) await this.part.load(answer.labels);
@@ -452,15 +459,40 @@ export default class VamSession {
      * A save that needs an answer from the person waits for the Save button.
      */
     private async fill() {
-        if (this.boxMode !== 'interpolate' || !this.canSave || this.waiting) return;
-        if (!this.editor.state.frames.some((e) => e.needSave)) return;
+        if (this.boxMode !== 'interpolate' || !this.changed() || this.waiting) return;
+        if (!this.held()) await this.save(true);
+    }
+    private changed() {
+        return this.canSave && this.editor.state.frames.some((e) => e.needSave);
+    }
+    /** What a save asks the person about before it goes to the server */
+    private asks(ops: any[]) {
+        // A box that went to another track is still there, so a merge is not a loss.
+        const kept = new Set(this.boxes().map((e) => this.homes.get(e.uuid) || e.uuid.split('@')[0]));
+        return {
+            lost: ops.filter((e) => e.scope === 'track' && !kept.has(e.id)).length,
+            restored: ops.filter((e) => e.op === 'restore_frame').map((e) => e.data.keyframes[0].frame),
+        };
+    }
+    /** Why only the person can save this, or an empty text */
+    private held(): string {
+        if (this.waiting) return 'The last save was not confirmed. Click Save to send it again';
         try {
-            const ops = this.diff();
-            if (!ops.length || ops.some((e) => e.scope === 'track' || e.op === 'restore_frame')) return;
-        } catch {
-            return;
+            const { lost, restored } = this.asks(this.diff());
+            return lost || restored.length ? 'Not saved automatically. Click Save to confirm what was deleted' : '';
+        } catch (e: any) {
+            return `Not saved automatically. ${vamMessage(e)}`;
         }
-        await this.save(true);
+    }
+    private autosave() {
+        const { editor } = this;
+        startAutosave({
+            changed: () => this.changed(),
+            busy: () => editor.bsState.saving || this.answering || editor.state.status !== StatusType.Default,
+            held: () => this.held(),
+            save: () => this.save(true),
+            tell: (message) => editor.showMsg('warning', message),
+        });
     }
 
     async save(quiet = false) {
@@ -475,10 +507,7 @@ export default class VamSession {
         try {
             if (this.waiting) await this.push(this.waiting);
             const ops = this.diff();
-            // A box that went to another track is still there, so a merge is not a loss.
-            const kept = new Set(this.boxes().map((e) => this.homes.get(e.uuid) || e.uuid.split('@')[0]));
-            const lost = ops.filter((e) => e.scope === 'track' && !kept.has(e.id)).length;
-            const restored = ops.filter(o=>o.op==='restore_frame').map(o=>o.data.keyframes[0].frame);
+            const { lost, restored } = this.asks(ops);
             const notes: string[] = [];
             if (lost > 0) notes.push(`${lost} object(s) will be deleted on every frame of the task.`);
             if (restored.length > 0) notes.push(`Deleted boxes are drawn again on frames ${restored.join(', ')}.`);
@@ -531,7 +560,7 @@ export default class VamSession {
         }
         // Until the new labels are here the save is not over. Sent again, the same request only gives the same answer.
         this.waiting = request;
-        await this.loadLabels();
+        await this.loadLabels(answer.task_rev);
         this.waiting = undefined;
     }
     /** Sends a save and puts what the server filled in on the screen, before anybody compares the two. */

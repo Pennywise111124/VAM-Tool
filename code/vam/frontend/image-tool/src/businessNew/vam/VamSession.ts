@@ -7,6 +7,7 @@ import {
   IFrame,
   MsgType,
   SourceType,
+  StatusType,
   ToolType,
 } from 'image-editor';
 import { Cuboid, Ellipse, Line, Points, Polygon, Rect, Tag } from 'image-editor';
@@ -20,6 +21,7 @@ import VamTools from './VamTools';
 import { IMAGE_KINDS, ImageKind, Keyframe, kindOf, measure, nearest, toAttrs, toKeyframe } from '../../../../shared/shapes';
 import { Definition, Values, fill, noted, same } from '../../../../shared/attributes';
 import { uncovered } from '../../../../shared/tracks';
+import { startAutosave } from '../../../../shared/autosave';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../../shared/vam';
 
 const TAG_COLORS = ['#57ccef', '#b39ddb', '#ffcc80', '#a5d6a7', '#ef9a9a'];
@@ -158,6 +160,7 @@ export default class VamSession {
       await load(index, ...rest);
     };
     if (this.lease.leaseId) this.editable();
+    this.autosave();
   }
 
   private createFrames(): IFrame[] {
@@ -227,8 +230,13 @@ export default class VamSession {
     if (objects === 1) this.editor.state.currentClass = types[0].id;
   }
 
-  private async loadLabels() {
+  /** Read again after a save, the labels must still be the ones of that save, or somebody else's work would be taken for ours. */
+  private async loadLabels(again = false) {
     const answer = await readLabels(this);
+    if (again && answer.task_rev !== this.taskRev) {
+      this.behind = this.state.unconfirmed = false;
+      throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
+    }
     this.boxMode = answer.box_mode || '';
     this.taskRev = answer.task_rev;
     window.dispatchEvent(new CustomEvent('vam-labels-loaded'));
@@ -326,7 +334,7 @@ export default class VamSession {
     const { editor } = this;
     const { dataManager } = editor;
     const before = new Map(this.labels);
-    await this.loadLabels();
+    await this.loadLabels(true);
     let steps = 0;
     const changed: AnnotateObject[] = [];
     const gone: { object: AnnotateObject; frame: IFrame }[] = [];
@@ -549,19 +557,33 @@ export default class VamSession {
    * A save that needs an answer from the person waits for the Save button.
    */
   private async fill() {
-    if (!this.state.editing || this.waiting || !this.editor.needSave()) return;
-    if (!this.isBox) {
-      if (!this.maskInProgress && !this.masks.hasErased) await this.save(true);
-      return;
-    }
-    if (this.boxMode !== 'interpolate') return;
+    if (!this.state.editing || this.waiting || !this.editor.needSave() || this.maskInProgress) return;
+    if (this.isBox && this.boxMode !== 'interpolate') return;
+    if (!this.held()) await this.save(true);
+  }
+  /** Why only the person can save this, or an empty text */
+  private held(): string {
+    if (this.waiting) return 'The last save was not confirmed. Click Save to send it again';
+    const ask = 'Not saved automatically. Click Save to confirm what was deleted';
+    if (!this.isBox) return this.masks.hasErased ? ask : '';
     try {
-      const { ops, deletedTracks, restored } = this.diff();
-      if (!ops.length || deletedTracks || restored.length) return;
-    } catch {
-      return;
+      const { deletedTracks, restored } = this.diff();
+      return deletedTracks || restored.length ? ask : '';
+    } catch (e: any) {
+      return `Not saved automatically. ${vamMessage(e)}`;
     }
-    await this.save(true);
+  }
+  private autosave() {
+    const { editor, state } = this;
+    startAutosave({
+      changed: () => state.editing && editor.needSave(),
+      busy: () =>
+        editor.bsState.doing.saving || this.answering || this.maskInProgress || editor.state.status !== StatusType.Default ||
+        !!editor.mainView.currentDrawTool?.doing(),
+      held: () => this.held(),
+      save: () => this.save(true),
+      tell: (message) => editor.showMsg(MsgType.warning, message),
+    });
   }
 
   async save(quiet = false): Promise<boolean> {

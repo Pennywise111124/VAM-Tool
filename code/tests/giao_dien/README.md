@@ -6,6 +6,8 @@
 
 `kiem_tra_danh_sach.ts` kiểm tra thứ tự việc, hạn làm, tiến độ, tìm kiếm và số trang của danh sách việc. Bài này cần thêm `vue@3.2` ở bước cài gói.
 
+`kiem_tra_tu_luu.ts` kiểm tra hàm tự lưu dùng chung ở `frontend/shared/autosave.ts` với đồng hồ giả: đúng hạn mới lưu, đang vẽ hoặc đang gõ thì chờ, lưu hỏng không gửi liên tục. Bài này cũng cần `vue@3.2`.
+
 Chạy từ thư mục `code`, cần Docker:
 
 ```powershell
