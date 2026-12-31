@@ -14,21 +14,18 @@ What `baseline-version: 2` asserts is that the database already holds the schema
 `deploy/mysql/migration` builds today. That file last changed in v0.8.1, so it holds for any
 installation from v0.8.1 (February 2024) onwards, which is what the upgrade instructions cover.
 An older one is baselined at 2 while its schema is not the one version 2 describes — v0.6.x, for
-instance, has no `LONG_TEXT` in `ontology_class.input_type`. Nothing detects this, and with no
-scripts here yet nothing goes wrong; the first script that assumes a column will be the one that
-finds out. Upgrade such an installation through v0.9.2 first, or check its schema by hand.
+instance, has no `LONG_TEXT` in `ontology_class.input_type`. Nothing detects this. Upgrade such an installation through v0.9.2 first, or check its schema by hand.
 
 `baseline-on-migrate` only baselines a schema that is *not* empty. A database that exists but
 holds no xtreme1 tables — an external MySQL, or a volume that predates the initdb mount — is
-therefore not baselined at 2; Flyway reports `<< Empty Schema >>` and starts at V3, which fails
-because the table it alters was never created. The backend then refuses to start, which is the
-right outcome, but the error names the migration rather than the missing installation. The
+therefore not baselined at 2 and starts at V3, without the Xtreme1 tables. The
 bundled compose always runs V1/V2 from the MySQL entrypoint, so this is reachable only by
 pointing the backend at a database something else was supposed to set up.
 
 Adding one:
 
-- name it `V<n>__<short_description>.sql`, `<n>` being the next unused integer
+- name it `V<n>__<short_description>.sql`, `<n>` being the next unused integer. Only the person
+  who merges the shared backend code picks it, see `docs/00_Dung_chung/18_Quy_uoc.md`
 - one concern per script, and no `DROP TABLE IF EXISTS` on a table that holds user data
 - start the file with a comment saying how to undo it, because Flyway will not:
 
@@ -43,7 +40,7 @@ Adding one:
 
 ## When one fails
 
-Back up before upgrading; `README.md`, "Upgrading", has the command.
+Back up before upgrading, see `docs/08_DevOps/19_Van_hanh.md`.
 
 A failed migration does not roll back. MySQL commits DDL statement by statement, so the
 statements before the failing one stay applied while the history row records a failure. Flyway

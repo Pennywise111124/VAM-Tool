@@ -1,8 +1,8 @@
 # 08 · Hợp đồng API
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ hai dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, làn. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
+**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ các dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, làn. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
 
 ## Đường dẫn trên trình duyệt và trong Spring
 
@@ -52,7 +52,7 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | GET /projects/{p}/classes?class_version={v} | Phiên bản danh mục được giao trong nhiệm vụ | 200 trả class_version, classes gồm key, name, kinds và ánh xạ classId theo dataset |
 | PUT /projects/{p}/classes/{lớp}/attributes | attributes là danh sách đầy đủ, mỗi phần tử gồm key, name, type, mutable, options, default và active nếu cần. `base` nếu có là danh sách lúc bắt đầu sửa. Chỉ quản lý | 200 danh sách của lớp, 409 nếu danh sách đã khác `base` và không ghi gì, cũng có trong `attributes` khi đọc danh mục lớp |
 | PUT /projects/{p}/tags | tags là danh sách đầy đủ theo thứ tự, mỗi phần tử gồm key, name và active nếu cần. `base` như dòng trên. Chỉ quản lý | 200 trả tags. GET /projects/{p}/classes cũng trả tags, tách khỏi classes. Tag vắng mặt bị ẩn, nhãn cũ vẫn giữ. Trùng mã lớp, trùng tên hoặc sai dạng trả 400 PARAM_ERROR. Thuộc tính của Tag gửi qua đường attributes ở trên với mã của Tag |
-| POST /projects/{p}/sequences, GET /jobs/{j} | source_key do máy chủ cấp, format | Quản lý nhận 202 và job_id. Khung có điểm và ảnh mà thiếu hiệu chuẩn camera thì trả 400, nêu số khung và tên camera. Chủ tiến trình xem state, progress, errors |
+| POST /projects/{p}/sequences, GET /jobs/{j} | source_key, dataset_version, format là xtreme1 và frames theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap). Mẫu đầy đủ ở `code/tests/api/kiem_tra_du_an.py` | Quản lý nhận 202 và job_id. Khung có điểm và ảnh mà thiếu hiệu chuẩn camera thì trả 400, nêu số khung và tên camera. Chủ tiến trình xem state, progress, errors |
 | GET /sequences/{s}/meta, GET /sequences/{s}/files/{key} | Mã tài nguyên thuộc phần đã giao | 200 thông tin đoạn hoặc tệp, kiểm tra lại quyền trước tải. Đường dẫn kho tệp đã ký của dataset thuộc dự án VAM bị từ chối 403 |
 | POST /tasks, POST /tasks/{t}/assign | sequence_id, kind, first_idx, last_idx khi tạo, thêm due_on, priority, note nếu có. annotator, reviewer1, reviewer2, task_rev và client_op khi giao | Quản lý nhận 201 nhiệm vụ hoặc 200 trạng thái mới |
 | GET /tasks?mine=1, GET /tasks/{t}, GET /tasks/{t}/events | cursor và limit cho danh sách | Chi tiết trả project_id, kind, task_rev, class_version, quyền, chủ khóa, box_mode nếu là hộp và frames gồm frame, timestamp_us, cảm biến, data_id và khóa tệp theo phân công. Danh sách của quản lý (không có mine=1) kèm people là người đang giữ từng vai, events kèm actor_name. Danh sách và chi tiết trả due_on, priority, note và progress gồm edited_frames (số khung đã có sửa), objects, saved_at. Chi tiết kèm project_name và source_key |
@@ -67,10 +67,10 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | POST /issues/{i}/answer, /close, /reopen | body, task_rev, client_op. Người gán gửi thêm lease_id khi trả lời | 200 lỗi cập nhật cùng phiên bản nhiệm vụ |
 | GET /tasks/{t}/snapshots, GET /tasks/{t}/snapshots/{rev} | Không có | Danh sách bản nghiệm thu gồm rev, thời điểm, băm. Bản cụ thể trả nguyên tệp đã đóng băng |
 | **Chưa có.** POST /tasks/{t}/qc, GET /projects/{p}/stats | Phiên bản cần kiểm tra hoặc phạm vi thống kê | errors, warnings hoặc số việc và thời gian theo nguồn |
-| **Chưa có.** POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
+| **Chưa có.** POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có. Vòng đời của nháp ở [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
 | POST /projects/{p}/exports | snapshot_ids, format là vam | 202 job_id kèm báo cáo. Xem lại tại /jobs/{j}, tải gói tại GET /jobs/{j}/file |
 | POST /projects/{p}/imports | Thân là tệp zip, kiểu application/zip, tối đa 200 MB. Dự án phải chưa có nhiệm vụ ở đoạn đó | Mặc định chỉ kiểm tra và trả 200 báo cáo. Thêm confirm=true mới ghi, trả 202 job_id |
-| POST /projects/{p}/datasets | dataset_id | 201, gắn dataset của chính người gọi vào dự án |
+| POST /projects/{p}/datasets | dataset_id, source_version, classes gồm class_id của dataset và key của VAM. Lớp không ánh xạ thì không lưu được nhãn | 201, gắn dataset của chính người gọi vào dự án |
 | GET /projects/{p}/datasets | Không có | Chỉ quản lý. 200 gồm datasets (lớp, khung, mã tệp, tên tệp, không có liên kết tải) và sequences đã đăng ký. Dùng để lập lại bản kê khung khi trình duyệt đã mất |
 
 ## Danh mục lớp cho trình vẽ
@@ -101,7 +101,7 @@ Cách lưu từng trường theo [mục 09](../03_Data/09_Du_lieu.md#thuoc-tinh)
 
 ## Nối với các route gốc
 
-`GET /api/user/logged` dùng kiểm tra tài khoản gốc. `GET /api/vam/v1/me` bổ sung các dự án và vai hiệu lực. Trong [UserController của v0.9.3](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/java/ai/basic/x1/adapter/api/controller/UserController.java), thân hàm logout đang trống. Thêm xử lý thu hồi phía máy chủ dùng chung cho giao diện cũ và mới, kiểm tra tại bộ lọc và thử lại TC-01 trên cả hai đường. Không ghi mã phiên thô vào log.
+`GET /api/user/logged` dùng kiểm tra tài khoản gốc. `GET /api/vam/v1/me` bổ sung các dự án và vai hiệu lực. Đăng xuất ở cả hai đường đều thu hồi phiên phía máy chủ. Không ghi mã phiên thô vào log.
 
 - Trong VAM, `task_id` không phải `dataId`. Tra tập dữ liệu đã giao qua `dataset_binding` và `frame_asset`. `job_id` là mã tiến trình nền để nạp, xuất hoặc chạy AI.
 - Đối với việc VAM, đọc và lưu qua `/tasks/{t}/annotations`. Không chuyển nguyên mảng `ops` thành `dataInfos` của API gốc. Bảo đảm việc gửi một thay đổi không xóa phần còn lại của khung. [Mục 06](06_Tich_hop_Xtreme1.md) liệt kê các đường cần đối chiếu.
@@ -150,7 +150,7 @@ Bỏ trống `track` khi tạo hộp hoặc hình thì nhãn chỉ dùng cho m�
 
 ## Xóa đúng một khung trong track hộp
 
-Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. Sau lần lưu trên, 41 là hộp được tính, task_rev bằng 9 và rev nhãn bằng 6. Nếu thử ở tuần 1, phải vẽ và lưu hộp 41 trước, rồi dùng hai phiên bản vừa nhận thay cho 9 và 6. Ví dụ nộp bài bên dưới đi theo nhánh chưa xóa.
+Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. Sau lần lưu trên, 41 là hộp được tính, task_rev bằng 9 và rev nhãn bằng 6. Nếu thử ở chế độ manual, phải vẽ và lưu hộp 41 trước, rồi dùng hai phiên bản vừa nhận thay cho 9 và 6. Ví dụ nộp bài bên dưới đi theo nhánh chưa xóa.
 
 ```json
 {"client_op":"op-813","lease_id":"l-4","task_rev":9,"ops":[{"op":"delete","scope":"frame","frame":41,"id":"a17","base_rev":6}]}
@@ -172,7 +172,7 @@ Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấ
 
 ### Việc 13 · Tải mặt nạ rồi gắn vào nhãn
 
-1. Gửi `PUT /tasks/13/uploads/m17.png`, `Content-Type: image/png`, `X-VAM-Lease-Id: l-13` và thân là byte PNG nhị phân. Backend xác minh phiên, quyền, khóa và kích thước giải mã. HTTP 201 trả data bên dưới. Tải tệp tạm chưa tăng task_rev. Tệp không gắn vào nhãn nào bị xóa sau 24 giờ, đổi được bằng `vam.upload.keep-hours`.
+1. Gửi `PUT /tasks/13/uploads/m17.png`, `Content-Type: image/png`, `X-VAM-Lease-Id: l-13` và thân là byte PNG nhị phân. Backend xác minh phiên, quyền, khóa và kích thước giải mã, phải bằng ảnh nguồn. Ví dụ dùng ảnh Waymo, còn đoạn thử tạo bằng `tao_doan_mau.py` là 640×400. HTTP 201 trả data bên dưới. Tải tệp tạm chưa tăng task_rev. Tệp không gắn vào nhãn nào bị xóa sau 24 giờ, đổi được bằng `vam.upload.keep-hours`.
 
 ```json
 {"upload_id":"up-13-m17","width":1920,"height":1080,"content_type":"image/png"}

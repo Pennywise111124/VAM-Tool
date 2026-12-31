@@ -1,6 +1,6 @@
 # 21 · Kế hoạch kiểm thử
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Phạm vi và mẫu
 
@@ -47,15 +47,15 @@ Sao chép [phiếu nghiệm thu](Mau_nghiem_thu.csv) vào minh chứng Phase 2 t
 
 Ví dụ giả định, TC-18A đạt 20/20 nhưng TC-18B đạt 19/20 thì chỉ một trong hai ca đạt. Dù các ca khác đều đạt, v0.5 chỉ có 20/21. Với v1.0, 6/8 ca B là 75%, còn 7/8 là 87,5%. Không làm tròn 6/8 thành đạt hay loại ca bị chặn khỏi mẫu số. Giữ biên bản cũ khi thử lại.
 
-## Cách chấm mốc tích hợp tuần 2
+## Mốc tích hợp giữa chừng
 
-Mốc kỹ thuật kiểm tra FR-22, FR-19, FR-24 và FR-18 bằng TC-26, TC-25, TC-28, TC-29 và TC-24. Cần 5/5 ca trên cùng bản build. Không chấm thêm dòng CSV. Chạy tiếp các ca còn lại. Dời ngày v1.0 nếu thiếu điều kiện, kể cả khi mốc kỹ thuật đã đạt.
+Trước khi chạy hết 50 ca, kiểm tra FR-22, FR-19, FR-24 và FR-18 bằng TC-26, TC-25, TC-28, TC-29 và TC-24. Cần 5/5 ca trên cùng bản build. Không chấm thêm dòng CSV.
 
 ## Điều kiện ra bản
 
 | Mốc | Điều kiện |
 |---|---|
-| v0.5 | 21/21 ca tuần đầu đạt trong 20 nhóm, đủ năm loại và không còn lỗi nghiêm trọng |
+| v0.5 | 21/21 ca có mốc v0.5 trong phiếu đạt trong 20 nhóm, đủ năm loại và không còn lỗi nghiêm trọng |
 | v1.0 | 42/42 ca A, ít nhất 7/8 ca B để đạt mức 80%, không còn lỗi nghiêm trọng hoặc lớn, có bằng chứng khôi phục |
 | Báo cáo cuối | Có kết quả từng loại, cấu hình, số mẫu, giới hạn, bảng lỗi còn lại và người xác nhận |
 

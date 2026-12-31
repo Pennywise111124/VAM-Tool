@@ -1,6 +1,6 @@
 # 19 · Triển khai và vận hành
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Bản triển khai của nhóm
 
@@ -19,7 +19,7 @@ Dùng đúng hai image frontend và backend đã build từ mã nhóm theo [mụ
 - Thay thông tin đăng nhập mặc định bằng bí mật riêng của môi trường, đồng bộ phía ứng dụng và dịch vụ. Chỉ mở sau khi xác nhận chính sách tạo tài khoản ở [mục 20](20_Bao_mat.md). Môi trường thử dùng dữ liệu tự tạo trong thời gian chờ.
 - [Compose gốc](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/docker-compose.yml) có giá trị `xtreme1:download`. Không lấy cấu hình này làm bằng chứng bucket hiện đang công khai hay riêng tư. Tạo bucket riêng tư cho VAM, kiểm tra cả chính sách trên bucket đã tồn tại. Tắt quyền đọc và liệt kê ẩn danh. Kiểm tra bằng tệp mẫu trên máy thử trước khi nạp dữ liệu thật.
 - Trình vẽ lấy byte từ `GET /api/vam/v1/sequences/{s}/files/{key}`. Server đối chiếu key với đoạn, nhiệm vụ, khung, cảm biến, thành viên hiện hành và phạm vi giao. Không nhận đường dẫn tệp tùy ý. Không công bố link MinIO cho dữ liệu cần thu hồi quyền ngay. Kiểm tra đường proxy `/minio/` và các đường cấp URL cũ.
-- Tuần đầu truyền tệp qua backend, đặt chính sách cache riêng tư, tránh lưu bản sao trong bộ nhớ đệm dùng chung. URL ký sẵn dù chỉ 5 phút vẫn có thể dùng đến khi hết hạn. Chỉ cân nhắc chuyển hướng cho loại tài nguyên chấp nhận khoảng trễ thu hồi. Trong TC-47, thử lần tải mới sau khi thu hồi quyền, tách khỏi dữ liệu đã tải về máy trước đó.
+- Tệp truyền qua backend. Đặt chính sách cache riêng tư, tránh lưu bản sao trong bộ nhớ đệm dùng chung. URL ký sẵn dù chỉ 5 phút vẫn có thể dùng đến khi hết hạn. Chỉ cân nhắc chuyển hướng cho loại tài nguyên chấp nhận khoảng trễ thu hồi. Trong TC-47, thử lần tải mới sau khi thu hồi quyền, tách khỏi dữ liệu đã tải về máy trước đó.
 
 ## Dự toán và đo thực tế
 
@@ -37,7 +37,6 @@ Tính với 800.000 byte/khung, nhân số khung/giây và 8 bit/byte. Chưa g�
 Dừng ghi và tác vụ nền khi tạo mốc sao lưu nếu hệ thống chưa có cơ chế chụp nhất quán. Sao lưu MySQL cùng các phiên bản đối tượng MinIO được tham chiếu. Khôi phục vào môi trường tách biệt, làm mới cache và buộc đăng nhập lại để không khôi phục khóa sửa đã hết hiệu lực. Kiểm tra 5 loại nhãn, lịch sử và quyền rồi mới mở ghi.
 
 ## Trực vận hành
-
 
 | Dấu hiệu | Xử lý đầu tiên | Xác nhận hồi phục |
 |---|---|---|

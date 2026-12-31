@@ -8,8 +8,8 @@ Kiểm tra phép đổi trên số mẫu rồi đối chiếu ảnh, LiDAR và l
 
 ## Tài liệu chính
 
-- [10 · Hình học và hệ tọa độ](10_Hinh_hoc.md) · Đợt 1
-- [15 · Biên tập bản đồ HDMap](15_HDMap.md) · Đợt 2
+- [10 · Hình học và hệ tọa độ](10_Hinh_hoc.md)
+- [15 · Biên tập bản đồ HDMap](15_HDMap.md)
 
 ## Cần thống nhất với phần khác
 
@@ -25,5 +25,3 @@ Kiểm tra phép đổi trên số mẫu rồi đối chiếu ảnh, LiDAR và l
 Bộ số kiểm tra hình học, trình sửa làn và kiểm tra quan hệ hai chiều.
 
 Data kiểm tra bản đồ gốc. QA chạy TC-17, TC-24, TC-28, TC-29 và TC-37.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

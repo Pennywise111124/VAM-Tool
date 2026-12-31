@@ -1,6 +1,6 @@
 # 07 · Mô hình dữ liệu và ràng buộc
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Sơ đồ logic
 
@@ -42,14 +42,14 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 | project | id, name, class_version | Phạm vi phân quyền của VAM |
 | class_attribute | project_id, class_key, attr_key, name, type, mutable, options, default_value, position, active | Duy nhất theo dự án, lớp và mã. Không xóa dòng, chỉ đặt active về 0. Thêm ở migration V8 |
 | project_tag | project_id, tag_key, name, position, active | Tag của cả khung, từ V11. Duy nhất theo dự án và mã, không trùng mã lớp vật thể. Không xóa dòng, chỉ đặt active bằng 0. Thuộc tính của Tag nằm ở class_attribute, class_key là tag_key |
-| dataset_binding | id, project_id, dataset_id, source_version | Liên kết dataset Xtreme1 đã được cấp quyền. Tuần đầu chỉ một dự án được phép ghi trên cùng dataset |
-| frame_asset | sequence_id, idx, sensor_key, binding_id, data_id, asset_key | Mỗi tài nguyên phân biệt theo đoạn, khung, cảm biến và vai trò tệp. Xác minh data_id thực sự thuộc dataset đã liên kết |
+| dataset_binding | id, project_id, dataset_id, source_version | Liên kết dataset Xtreme1 đã được cấp quyền. Mỗi dataset chỉ gắn vào một dự án |
+| frame_asset | sequence_id, idx, sensor_key, binding_id, data_id, file_id, asset_key | Mỗi tài nguyên phân biệt theo đoạn, khung, cảm biến và vai trò tệp. Xác minh data_id thực sự thuộc dataset đã liên kết |
 | member | project_id, user_id, role, active | Duy nhất theo bộ ba đầu. Kiểm tra active mỗi yêu cầu |
 | sequence | id, project_id, source_key, dataset_version, status, class_version | Duy nhất theo dự án, nguồn và phiên bản. Trong lúc nạp có thể chưa có khung. Chỉ giao khi ready và có ít nhất một khung hợp lệ |
-| frame | sequence_id, idx, timestamp_us bigint, pose, calibration_ref, assets | Khóa ghép đoạn và idx, chỉ mục thời gian trong đoạn |
+| frame | sequence_id, idx, timestamp_us bigint, pose, calibration_ref, assets | Khóa ghép đoạn và idx, chỉ mục thời gian trong đoạn. Danh sách tệp của khung đọc từ frame_asset, không ghi vào cột assets |
 | task | id, sequence_id, kind, first_idx, last_idx, state, rev, box_mode, lease_owner, lease_until, lease_id, session_ref, tab_id, due_on, priority, note | Khoảng đóng, first ≤ last. Chỉ mục trạng thái và đoạn. Trạng thái cancelled và ba cột due_on, priority, note có từ V10 |
 | assignment | task_id, user_id, role, from_at, to_at | Mỗi vai hiện hành chỉ một người, mỗi người chỉ một vai gán hoặc duyệt trong việc. Khi đổi người đóng dòng cũ |
-| label_ref | id, task_id, kind, external_id, track_id, class_key, source, rev, backend_ref, deleted_at | Duy nhất theo task và external_id. Nhiệm vụ lane nhận kind lane hoặc boundary. Các nhiệm vụ khác yêu cầu label_ref.kind trùng task.kind. Với track, một bản ghi trỏ đến chuỗi khung chính gồm hình học và hai cờ occluded, outside theo [mục 09](../03_Data/09_Du_lieu.md). Trong cùng nhiệm vụ, mỗi vật chỉ có một hình trên mỗi khung và cảm biến. Hai loại nhãn khác nhau có thể cùng tham chiếu mã vật |
+| label_ref | id, task_id, kind, external_id, track_id, class_key, source, rev, backend_ref, deleted_at | Duy nhất theo task và external_id. Nhiệm vụ lane nhận lane, boundary và hai kiểu mới map_area, map_point. Nhiệm vụ box2d nhận mọi hình vẽ trên ảnh và Tag. Các nhiệm vụ khác yêu cầu label_ref.kind trùng task.kind. Với track, một bản ghi trỏ đến chuỗi khung chính gồm hình học và hai cờ occluded, outside theo [mục 09](../03_Data/09_Du_lieu.md). Trong cùng nhiệm vụ, mỗi vật chỉ có một hình trên mỗi khung và cảm biến. Hai loại nhãn khác nhau có thể cùng tham chiếu mã vật |
 | label_version | label_id, rev, payload, asset_key, digest | Mỗi cặp label_id và rev xác định một phiên bản bất biến gồm hình học và cờ hoặc tham chiếu tệp. label_ref trỏ bản hiện hành. Snapshot trỏ đích danh từng bản |
 | point_frame, **chưa tạo** | task_id, frame, asset_key, digest, cloud_digest, point_count | Tệp điểm đang dùng của mỗi khung, duy nhất theo task và frame. Đổi trong cùng giao dịch với các nhãn bị tác động. label_version.asset_key của nhãn điểm trỏ tới tệp của lần lưu đó, theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem) |
 | box_track_meta | label_id, excluded_frames, rev | Một dòng cho mỗi track hộp, mặc định danh sách trống. Lưu cùng giao dịch với nhãn VAM. Trường rev phải khớp label_ref.rev, không có bộ đếm riêng. Không dùng deleted_at của cả track để xóa một khung |
@@ -62,7 +62,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 | operation | task_id, actor, client_op, request_digest, result | Duy nhất theo ba trường đầu. Cùng mã khác nội dung trả 409 |
 | class, class_mapping | class_version, class_key, name, kinds, position và ánh xạ sang classId của từng dataset | Danh mục lớp của VAM, từ V4. Lớp của mặt nạ hiện chỉ có Vehicle, xem mục 13 |
 | upload | task_id, mã tệp tạm, băm, thời điểm | Tệp mặt nạ tải lên trước khi gắn vào nhãn, từ V5. Tệp không dùng bị xóa sau 24 giờ |
-| background_job | id, project_id, owner, kind, state, progress, input_rev, error, output_uri | Theo dõi nạp, xuất, AI. Không dùng mã này thay cho dataId hoặc mã nhiệm vụ |
+| background_job | id, project_id, owner, kind, state, progress, input_rev, report, error, output_uri | Theo dõi nạp, xuất, AI. Không dùng mã này thay cho dataId hoặc mã nhiệm vụ |
 
 ## Ánh xạ từ lưu trữ đến gói xuất
 
@@ -81,7 +81,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 
 ## Migration trên Xtreme1
 
-[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V11, số kế tiếp là **V12**. Nhiều người cùng thêm bảng thì người gộp mã cấp số lúc gộp, không tự đánh số trước. Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
+[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V11, số kế tiếp là **V12**. Người giữ khu E cấp số lúc gộp, người khác để tên tệp không có số theo [mục 18](../00_Dung_chung/18_Quy_uoc.md). Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
 
 Kiểm tra cả cơ sở dữ liệu vừa khởi tạo và bản sao đã có dữ liệu. So số dataset, người dùng, object trước và sau. Thử lặp khởi động, không tạo bảng hay seed lần hai. MySQL có thể đã áp dụng một phần DDL khi lỗi. Dừng ghi, kiểm tra lịch sử Flyway và phục hồi bản sao nhất quán trước khi chạy lại. Không sửa tệp đã phát hành.
 

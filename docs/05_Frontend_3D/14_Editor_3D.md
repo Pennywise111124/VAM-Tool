@@ -1,6 +1,6 @@
 # 14 · Hộp 3D và phân đoạn điểm
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Tích hợp pc-tool
 
@@ -36,7 +36,7 @@ Mỗi camera có nút kéo đổi chỗ và tắt ở bên trái, nút mắt ở
 
 ## Hộp 3D
 
-Nhấn F rồi kéo một vùng quanh cụm điểm, hộp tự khít theo điểm. Công cụ còn hai cách khác là bấm một điểm để đặt hộp cỡ có sẵn và vẽ bằng ba điểm. Kiểm tra mũi hộp theo hướng di chuyển. Sửa ở cửa sổ phụ và đồng bộ ảnh chiếu theo [10 · Hình học và hệ tọa độ](../06_Geometry_HDMap/10_Hinh_hoc.md). Kéo một cạnh giữ cố định cạnh đối diện. Ví dụ tăng mặt trước 0,4 m theo chiều dài thì tâm dịch 0,2 m cùng hướng và chiều dài tăng 0,4 m. Không đổi mã khi chọn qua camera.
+Nhấn F rồi kéo một vùng quanh cụm điểm, hộp tự khít theo điểm. Công cụ còn cách khác là bấm một điểm để đặt hộp cỡ có sẵn. Kiểm tra mũi hộp theo hướng di chuyển. Sửa ở cửa sổ phụ và đồng bộ ảnh chiếu theo [10 · Hình học và hệ tọa độ](../06_Geometry_HDMap/10_Hinh_hoc.md). Kéo một cạnh giữ cố định cạnh đối diện. Ví dụ tăng mặt trước 0,4 m theo chiều dài thì tâm dịch 0,2 m cùng hướng và chiều dài tăng 0,4 m. Không đổi mã khi chọn qua camera.
 
 Khi kiểm TC-15, lưu và đọc lại một hộp ở góc gần ±180°. Đo chênh vị trí, từng kích thước và sai lệch toàn bộ hướng bằng quaternion theo [mục 10](../06_Geometry_HDMap/10_Hinh_hoc.md). Giới hạn dưới 1 mm và 0,01°. Tách kết quả này khỏi sai số cảm nhận của người vẽ. Không dùng bản nén mất độ chính xác để ghi tọa độ gốc.
 
@@ -49,12 +49,12 @@ Khi kiểm TC-15, lưu và đọc lại một hộp ở góc gần ±180°. Đo 
 3. Gán lớp và mã cá thể. Ví dụ điểm 2, 7, 18 của c42 thuộc xe 17. Ghi vào tệp điểm của khung theo chỉ số gốc, gửi kèm danh sách các vật có đổi theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Khi đổi file điểm phải đối chiếu phiên bản nguồn trước áp lại.
 4. Đọc lại 1.000 điểm ở TC-16, so từng bộ chỉ số, lớp và cá thể. Đổi nhãn của hai điểm vẫn phải bị phát hiện. Hoàn tác một lượt chọn khôi phục toàn bộ tập trước đó.
 
-Tại `frontend/pc-tool/src/api/common.ts`, chuyển cả hai chỗ lưu nhãn sang bộ xử lý VAM khi mở từ nhiệm vụ. Thử 1.000 điểm định danh ở TC-16 và đo riêng FPS của đám mây 160.000 điểm ở TC-44. Mẫu chỉ số sau giảm điểm không được dùng để xuất nhãn.
+Thử 1.000 điểm định danh ở TC-16 và đo riêng FPS của đám mây 160.000 điểm ở TC-44. Mẫu chỉ số sau giảm điểm không được dùng để xuất nhãn.
 
-**Phạm vi.** v0.5 chỉ yêu cầu gán xe, người đi bộ, xe đạp có người đi và biển báo. Mặt đường, nhà, cây làm ở đợt sau theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Điểm chưa gán giữ giá trị 0, không báo lỗi khi nộp.
+**Phạm vi.** Bảy lớp: xe, người đi bộ, xe đạp có người đi, biển báo, mặt đường, nhà, cây, theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Trình vẽ đặt trong thư mục `points/` theo [mục 18](../00_Dung_chung/18_Quy_uoc.md). Điểm chưa gán giữ giá trị 0, không báo lỗi khi nộp.
 
 ## Trạng thái của vật trên thanh thời gian
 
-Track luôn có mặt ở mọi khung cho tới khi đánh dấu ra khỏi cảnh. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
+Ở việc mới, track có mặt từ mốc đầu tới khi đánh dấu ra khỏi cảnh. Trước mốc đầu không có hộp. Việc ở chế độ `manual` chỉ hiện hộp tại mốc. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
 
 Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Dấu loại theo khung chỉ còn trong dữ liệu cũ hoặc dữ liệu nhập, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).

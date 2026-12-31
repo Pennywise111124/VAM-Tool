@@ -1,6 +1,6 @@
 # 16 · Tự động hóa và kiểm tra chất lượng
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 
@@ -25,6 +25,15 @@ E15 thử thuật toán riêng ở commit 810f7b2 với vùng kéo mô phỏng. 
 | 33–35 | Tùy chỉnh phím, ghi nguồn và thời gian, đồng bộ vật đang chọn ở các góc | Không kích hoạt khi nhập văn bản. Khôi phục góc nhìn khi thoát tập trung |
 
 Nguồn gợi ý lưu riêng với trạng thái đã nhận. Khi sửa gợi ý AI, giữ nguồn `ai_edited` và phiên bản mô hình. Ghi cả thời gian chờ, sửa, duyệt và hủy để đo công bằng. Trường hợp lỗi giữa lô phải cho xem phần chưa xử lý và thử lại mà không nhân đôi vật.
+
+## Từ nháp của mô hình tới nhãn
+
+1. Trình vẽ gửi yêu cầu kèm `task_id`, `input_rev` và khung. Lần chạy dài trả `job_id`, theo dõi ở `GET /jobs/{j}`, lưu trong `vam_background_job`.
+2. Kết quả là danh sách nháp, mỗi nháp có mã, `kind`, lớp, khung, `data`, điểm tin cậy và `model_version`. Nháp nằm ngoài nhãn và ngoài hàng đợi tự lưu, nên không vào bản xuất.
+3. Người gán nhận nháp thì trình vẽ gửi PATCH bình thường với `source=ai`. Sửa trước hoặc sau khi nhận thì nguồn là `ai_edited`. Không thêm đường lưu riêng cho AI.
+4. Nhãn tay ở khung đích luôn được giữ. Nháp có `input_rev` cũ hơn việc đang mở thì hiện là nháp cũ, phải xem lại từng cái.
+
+SAM 2.1, SAM 3 và mô hình tìm vật trả cùng dạng nháp này, nên đổi mô hình không phải sửa trình vẽ.
 
 ## FR-34 · Ghi nguồn và tính thời gian
 

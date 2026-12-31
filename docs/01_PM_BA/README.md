@@ -8,10 +8,10 @@ Theo dõi phạm vi đã chốt, xác định ưu tiên và phân biệt mục t
 
 ## Tài liệu chính
 
-- [01 · Phân tích yêu cầu và phạm vi nghiệm thu](01_Yeu_cau.md) · Đợt 1
-- [02 · Quy tắc nghiệp vụ và phân quyền](02_Nghiep_vu.md) · Đợt 1
-- [03 · Đặc tả chức năng và truy vết yêu cầu](03_Chuc_nang.md) · Đợt 1
-- [04 · Kế hoạch phát triển và tích hợp](04_Ke_hoach.md) · Đợt 1
+- [01 · Phân tích yêu cầu và phạm vi nghiệm thu](01_Yeu_cau.md)
+- [02 · Quy tắc nghiệp vụ và phân quyền](02_Nghiep_vu.md)
+- [03 · Đặc tả chức năng và truy vết yêu cầu](03_Chuc_nang.md)
+- [04 · Kế hoạch phát triển và tích hợp](04_Ke_hoach.md)
 
 ## Cần thống nhất với phần khác
 
@@ -26,5 +26,3 @@ Theo dõi phạm vi đã chốt, xác định ưu tiên và phân biệt mục t
 Danh sách quyết định, điều kiện chuyển vòng, mốc bàn giao và danh sách tính năng được duyệt.
 
 Backend xác nhận tính khả thi. QA xác nhận mỗi yêu cầu có cách kiểm.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

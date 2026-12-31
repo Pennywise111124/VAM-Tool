@@ -32,4 +32,4 @@ Các bài này gọi máy chủ thật, tạo tài khoản và dữ liệu giả
 python -B code/tests/api/kiem_tra_khoa.py http://127.0.0.1:8190 vamdev-mysql-1 C:/duong-dan-ngoai-repo/state.json
 ```
 
-`tao_doan_mau.py` cần numpy và Pillow, `kiem_tra_luu_nhan.py`, `kiem_tra_goi.py` cần Pillow, `kiem_tra_waymo.py` cần numpy, công cụ chuyển Waymo cần numpy và pyarrow. Các bài còn lại chỉ dùng thư viện chuẩn.
+`tao_doan_mau.py` cần numpy và Pillow, `kiem_tra_luu_nhan.py`, `kiem_tra_goi.py`, `kiem_tra_thuoc_tinh.py` cần Pillow, `kiem_tra_waymo.py` cần numpy, công cụ chuyển Waymo cần numpy và pyarrow. Các bài còn lại chỉ dùng thư viện chuẩn của Python. Bài nào có tham số container hoặc tên dự án Compose thì gọi lệnh `docker` trên máy chạy bài. `kiem_tra_mo_hinh.py` dừng rồi bật lại container mô hình, chỉ chạy trên bản thử của riêng mình.

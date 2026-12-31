@@ -8,8 +8,8 @@ Dựng khung giao diện dùng chung, đăng nhập, chọn việc, đồng bộ
 
 ## Tài liệu chính
 
-- [12 · Thiết kế màn hình và tương tác](12_UI_UX.md) · Đợt 1
-- [13 · Gán nhãn trên ảnh 2D](13_Editor_2D.md) · Đợt 2
+- [12 · Thiết kế màn hình và tương tác](12_UI_UX.md)
+- [13 · Gán nhãn trên ảnh 2D](13_Editor_2D.md)
 
 ## Cần thống nhất với phần khác
 
@@ -26,5 +26,3 @@ Dựng khung giao diện dùng chung, đăng nhập, chọn việc, đồng bộ
 Màn hình theo vai, nháp, thông báo lỗi, hộp, mặt nạ và kịch bản duyệt.
 
 Frontend 3D và HDMap nhận sự kiện đổi khung. QA kiểm tra TC-13, TC-14, TC-21, TC-38.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

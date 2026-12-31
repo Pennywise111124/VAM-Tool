@@ -1,6 +1,6 @@
 # 06 · Tích hợp mã nguồn Xtreme1
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 ## Tích hợp Xtreme1 và CVAT theo phần việc
 
@@ -67,9 +67,9 @@ Với nhiệm vụ VAM, đọc và ghi qua [API ở mục 08](08_API.md). Cả h
 **Hiện trạng ngày 31/12/2026.** Bước 1 đến 3 đã xong. Bước 4 đã xong với hộp 3D, chưa làm với điểm và bản đồ. Bước 5 đã chạy bằng kịch bản tự động, còn cần người thật trên hai máy.
 
 1. **Backend và Data** thêm migration cho dự án, nhiệm vụ, ánh xạ khung, khóa và nhãn. Tạo một nhiệm vụ hộp trên ảnh FRONT. Trả phạm vi khung, lớp đã ánh xạ, quyền và phiên bản.
-2. **Frontend** giữ màn hình đăng nhập đang có, thêm danh sách “Việc của tôi” trong main. Khi mở trình vẽ, nhận trạng thái `manual`, lấy dữ liệu của đúng khung và dựng nhãn theo mã ổn định. Nếu không xác minh được nhiệm vụ, ngừng mở thay vì dùng quyền gốc.
+2. **Frontend** giữ màn hình đăng nhập đang có, thêm danh sách “My tasks” trong main. Khi mở trình vẽ, nhận trạng thái `manual`, lấy dữ liệu của đúng khung và dựng nhãn theo mã ổn định. Nếu không xác minh được nhiệm vụ, ngừng mở thay vì dùng quyền gốc.
 3. **Backend** thêm use case ghi trong giao dịch. Khóa hàng nhiệm vụ, đối chiếu quyền và thao tác lặp theo [mục 11](11_Dong_thoi.md), ghi nhãn và sự kiện, trả phiên bản mới. Kiểm tra lại sau khởi động lại.
 4. **Frontend 3D và Geometry** nối pc-tool với cùng API. Dùng bộ chuyển đổi riêng cho tâm, kích thước, quaternion và điểm. Lớp HDMap hiển thị theo khung nhưng lưu theo đoạn.
 5. **QA** kiểm tra cả đường gốc và đường mới, người ngoài dự án, hai tab, trả bài, xuất và nhập lại. Lưu mã bản build, mã dữ liệu thử, request_id cùng kết quả trước và sau. Không lưu token trong log.
 
-Mặt nạ đúng từng pixel và quy trình hai vòng đã có. Còn phải tự làm nhãn điểm theo cá thể và đồ thị làn. Chỉ đánh dấu hoàn tất khi qua ca tương ứng. Tách nhánh tính năng nếu sửa trình vẽ làm mất khả năng dùng dataset gốc.
+Mặt nạ đúng từng pixel và quy trình hai vòng đã có. Còn phải làm nhãn điểm theo cá thể và đồ thị làn. Chỉ đánh dấu hoàn tất khi qua ca tương ứng. Tách nhánh tính năng nếu sửa trình vẽ làm mất khả năng dùng dataset gốc.

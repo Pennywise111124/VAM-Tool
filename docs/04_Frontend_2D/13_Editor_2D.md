@@ -1,6 +1,6 @@
 # 13 · Gán nhãn trên ảnh 2D
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 2
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
 **Phần việc Frontend 2D.** Đầu vào gồm ảnh gốc, kích thước, camera, khung, danh mục lớp và nhãn. Đầu ra là hình học theo ảnh gốc ở [09 · Dữ liệu Waymo và gói nhãn VAM](../03_Data/09_Du_lieu.md) cùng mã vật ổn định. Mở `frontend/image-tool/src/businessNew`, đối chiếu `api/data.ts` và `utils/result-save.ts`. Dùng lại trình vẽ, bổ sung lớp mask nhị phân nếu đa giác không giữ được lỗ. Ghi nhãn qua [đường lưu VAM](../02_Backend/06_Tich_hop_Xtreme1.md).
 
@@ -44,6 +44,6 @@ Nút cuối cột trái có độ sáng, tương phản, làm mượt ảnh, đ�
 
 ## Trạng thái của vật trên thanh thời gian
 
-Track luôn có mặt ở mọi khung cho tới khi đánh dấu ra khỏi cảnh. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
+Ở việc mới, track có mặt từ mốc đầu tới khi đánh dấu ra khỏi cảnh. Trước mốc đầu không có hộp. Việc ở chế độ `manual` chỉ hiện hộp tại mốc. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
 
 Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Dấu loại theo khung chỉ còn trong dữ liệu cũ hoặc dữ liệu nhập, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).

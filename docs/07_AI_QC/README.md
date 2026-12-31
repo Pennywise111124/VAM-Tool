@@ -8,7 +8,7 @@ Chọn một thao tác hỗ trợ có đáp án trước khi xử lý hàng lo�
 
 ## Tài liệu chính
 
-- [16 · Tự động hóa và kiểm tra chất lượng](16_Tu_dong_hoa.md) · Đợt 2
+- [16 · Tự động hóa và kiểm tra chất lượng](16_Tu_dong_hoa.md)
 
 ## Cần thống nhất với phần khác
 
@@ -26,5 +26,3 @@ Chọn một thao tác hỗ trợ có đáp án trước khi xử lý hàng lo�
 Mẫu gợi ý có thể hủy, bộ lỗi cài sẵn, bảng ngưỡng và tỷ lệ báo sai.
 
 Frontend tách lớp nháp. QA kiểm tra từ chối gợi ý, không ghi đè nhãn tay và tác động đến năng suất.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

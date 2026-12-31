@@ -8,11 +8,11 @@ Trong backend Spring Boot, thử sửa một hộp và kiểm tra xe thứ hai c
 
 ## Tài liệu chính
 
-- [05 · Kiến trúc hệ thống](05_Kien_truc.md) · Đợt 1
-- [06 · Tích hợp mã nguồn Xtreme1](06_Tich_hop_Xtreme1.md) · Đợt 1
-- [07 · Mô hình dữ liệu và ràng buộc](07_Co_so_du_lieu.md) · Đợt 1
-- [08 · Hợp đồng API](08_API.md) · Đợt 1
-- [11 · Truy cập đồng thời và toàn vẹn dữ liệu](11_Dong_thoi.md) · Đợt 1
+- [05 · Kiến trúc hệ thống](05_Kien_truc.md)
+- [06 · Tích hợp mã nguồn Xtreme1](06_Tich_hop_Xtreme1.md)
+- [07 · Mô hình dữ liệu và ràng buộc](07_Co_so_du_lieu.md)
+- [08 · Hợp đồng API](08_API.md)
+- [11 · Truy cập đồng thời và toàn vẹn dữ liệu](11_Dong_thoi.md)
 
 ## Cần thống nhất với phần khác
 
@@ -27,5 +27,3 @@ Trong backend Spring Boot, thử sửa một hộp và kiểm tra xe thứ hai c
 API mẫu, phân quyền, giao dịch, ánh xạ dataset và dataId, lưu phiên bản, lịch sử và khóa sau duyệt.
 
 Frontend kiểm tra phản hồi 409 và 423. QA chạy TC-01 đến TC-09 và TC-18A, TC-18B, TC-19, TC-20.
-
-Ghi mã phiên bản, dữ liệu đã dùng, điều kiện thử, kết quả và lỗi còn lại trong minh chứng Phase 2. Chỉ lưu dữ liệu được phép chia sẻ.

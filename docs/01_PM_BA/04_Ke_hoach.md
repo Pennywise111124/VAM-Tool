@@ -1,39 +1,45 @@
 # 04 · Kế hoạch phát triển và tích hợp
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md) · Triển khai VAM trên Xtreme1 v0.9.3 · Đợt 1
+[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+
+18:00 thứ Tư 06/01/2027, nhóm có một bản VAM hoàn chỉnh: đủ mọi chức năng ở [mục 03](03_Chuc_nang.md), ghép thành một sản phẩm và chạy trên máy chung. Việc từng giờ và tên người nhận nằm trong kế hoạch của nhóm ở repo báo cáo. Trang này giữ phần ai cũng cần biết: mốc, đầu ra và cách ghép.
 
 ## Đầu ra từng giai đoạn
 
-Cập nhật ngày 31/12/2026. Lead yêu cầu hoàn thiện sản phẩm vào thứ Tư 06/01/2027, gồm mọi chức năng còn thiếu, phần ghép và kiểm thử. Lịch này rất căng, vì nhãn điểm 3D và HD Map chưa lưu, chưa có trình vẽ và chưa xuất được. Tiêu chí nghiệm thu giữ nguyên. Nếu thiếu ca vào 06/01 thì ghi rõ và dùng 07–10/01 để sửa.
-
-| Giai đoạn | Đầu ra phải có | Bằng chứng để đóng |
+| Giai đoạn | Chức năng phải có | Bằng chứng để đóng |
 |---|---|---|
-| Phase 1, tuần 1–2 | Báo cáo khảo sát dữ liệu, hệ tọa độ, công cụ. Yêu cầu hệ thống. Số đo thử ban đầu | Báo cáo nhóm và cá nhân, mã minh chứng |
-| Phase 2, khung, 28–31/12, đã qua lượt kiểm tra tự động cuối | Tài khoản, dự án, giao việc, hai vòng duyệt, khóa sửa, lịch sử. Gán, xuất và nhập lại hộp 2D, mặt nạ 2D, hộp 3D. Repo riêng cho mã | K01–K18 xong, lượt kiểm tra lại không còn lỗi, máy thứ hai dựng được |
-| Phase 2, v0.5, 03/01 | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập lại trên máy dùng chung | Chạy thử trọn luồng cho từng loại. Chỉ công bố khi đủ 21/21 ca |
-| Phase 2, v1.0, đích 06/01 | Tự lưu, QC, chiếu 3D lên ảnh, sửa theo track, AI gợi ý, COCO và KITTI, sao lưu, các chức năng giảm thời gian gán | 42/42 ca A, ít nhất 7/8 ca B, 5 người thật làm 30 phút, bằng chứng khôi phục |
-| Phase 3, tuần 5, 11–17/01 | Đo thời gian và chất lượng cả năm loại, sửa lỗi theo kết quả khảo sát | Ít nhất 3 người gán, so gán tay với có hỗ trợ theo [mục 23](../09_QA/23_Danh_gia.md) |
-| Phase 3, tuần 6, 18–24/01 | Báo cáo kỹ thuật, hướng dẫn sử dụng, demo nhiều người từ xa, lộ trình tiếp theo | Người ngoài nhóm làm theo hướng dẫn chạy được, video demo |
+| Phase 1, tuần 1–2, đã xong | Khảo sát dữ liệu, hệ tọa độ, công cụ. Yêu cầu hệ thống | Báo cáo nhóm và cá nhân, mã minh chứng |
+| Phase 2, khung, đã xong 31/12 | Tài khoản, dự án, giao việc, hai vòng duyệt, khóa sửa, lịch sử. Gán, xuất và nhập lại hình 2D, mặt nạ, hộp 3D | K01–K18 |
+| Phase 2, nền, tới tối 01/01 | VAM chạy trên năm máy và một máy chung. Nhãn điểm và bản đồ lưu được, vẽ được nét đầu tiên. Tự lưu, giữ nháp. AI đưa nháp vào việc. COCO | Năm người cùng lưu từ năm máy. Vẽ điểm và làn, lưu, mở lại |
+| Phase 2, v0.5, tới tối 03/01 | Trình vẽ điểm và bản đồ đầy đủ. Sửa cả track, xem nhiều khung. SAM 2.1, SAM 3, lan mặt nạ. QC. KITTI. Chiếu đúng lên ảnh | Năm loại nhãn đi hết hai vòng duyệt, xuất và nhập sang dự án trống. 21/21 ca của v0.5 |
+| Phase 2, đủ chức năng, tới 12:00 05/01 | Mọi chức năng còn lại ở mục 03 | AI ra nháp, người nhận và sửa, QC báo lỗi, duyệt, xuất. Ngừng thêm chức năng lúc 12:00 |
+| Phase 2, v1.0, 18:00 06/01 | Bản hoàn chỉnh, phiếu kết quả 50 ca, hướng dẫn cài và dùng | 42/42 ca A, ít nhất 7/8 ca B, năm người gán cùng lúc 30 phút, Lead xác nhận |
+| Phase 3, tuần 5, 11–17/01 | Đo thời gian và chất lượng cả năm loại, sửa theo kết quả khảo sát | Ít nhất 3 người gán, so gán tay với có hỗ trợ theo [mục 23](../09_QA/23_Danh_gia.md) |
+| Phase 3, tuần 6, 18–24/01 | Báo cáo kỹ thuật, hướng dẫn sử dụng, demo nhiều người từ xa | Người ngoài nhóm làm theo hướng dẫn chạy được, video demo |
 
-### Lịch chi tiết 31/12 đến 06/01
+## Lịch theo khu
 
-| Ngày | Đầu ra cuối ngày |
-|---|---|
-| 31/12 | Mỗi người dựng được trên máy mình. Chốt dạng lưu của nhãn điểm và làn. Đo SAM 2.1 trên CPU |
-| 01/01 | Lưu rồi mở lại được một tệp điểm và một bản đồ. Tự lưu, giữ nháp. Xuất COCO. **Cổng 1, buổi tối** |
-| 02/01 | Có trình vẽ điểm và làn. Gợi ý hộp trên ảnh ở dạng nháp. QC theo kích thước, hướng, mã vật |
-| 03/01 | Năm loại nhãn góp ý, duyệt, xuất và nhập lại. Sửa cho cả track. Khoanh vùng bằng điểm bấm. **Cổng 2, buổi tối** |
-| 04/01 | Tách mặt đường, chiếu bù chuyển động, vật đứng yên, lan mặt nạ, khung 2D ra hộp 3D, sao lưu |
-| 05/01 | Các chức năng còn lại ở bản gọn. **Cổng 3, 12 giờ trưa: ngừng thêm chức năng.** Buổi chiều chạy ca thử và tải 100 phiên |
-| 06/01 | 5 người gán cùng lúc 30 phút, sửa lỗi, chạy lại ca bắt buộc, ra bản lúc 18:00 khi đủ điều kiện |
+Mỗi khu một người nhận. Tệp của từng khu ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
 
-| Cổng | Điều kiện qua | Nếu không qua |
-|---|---|---|
-| 1 · 01/01 | Điểm và bản đồ lưu, mở lại đúng. Có số đo SAM 2.1 | Dồn thêm người cho phần chậm, tìm máy có GPU nếu CPU không đạt |
-| 2 · 03/01 | Năm loại nhãn đi trọn luồng | Dừng các việc phụ, chỉ làm tiếp phần này |
-| 3 · 05/01 | Mọi PR đã được người kiểm tra thao tác thử | PR chưa đạt không vào bản 06/01 |
+| Ngày | A · Điểm 3D | B · HD Map, hình học | C · Tăng tốc gán tay | D · Dữ liệu, AI | E · Khung chung, QC |
+|---|---|---|---|---|---|
+| 31/12 | Lưu, mở lại tệp điểm | Đọc bản đồ Waymo. Lưu, mở lại làn, vạch, mép đường | Hộp 2D bằng bốn điểm mép. Tự lưu trang 2D | Máy chung. Dịch vụ SAM 2.1 | Mở chỗ cho hai loại nhãn mới. Nút nhập gói |
+| 01/01 | Vẽ điểm: khoanh vùng, cọ, lấy điểm trong hộp 3D | Vẽ làn, vạch, mép đường | Tự lưu trang mặt nạ và 3D, so hai bản. Kích thước theo lớp | Nháp AI, tìm vật trên ảnh. COCO | Nguồn nhãn, thời gian thao tác. Đổi mật khẩu lần đầu |
+| 02/01 | Ẩn, khóa điểm. Gợi ý từ hộp 3D và khung 2D. Duyệt, xuất, nhập | Tách, nối làn. Vạch qua đường, gờ giảm tốc, biển dừng. Duyệt, xuất, nhập | Sửa cả track. Vật đứng yên, vật chạy đều. Chọn nhiều vật | Khoanh vùng bằng điểm bấm. Tìm hộp 3D. KITTI | QC. Lọc theo nguồn, tô màu theo trạng thái duyệt |
+| 03/01 | Tách mặt đường, bấm một cụm, hạ đáy hộp, lọc điểm | Chiếu có bù chuyển động. Hộp 2D nháp từ hộp 3D | Một vật trên nhiều khung. Đổi phím tắt | SAM 3. Lan mặt nạ | Ghép năm loại nhãn. Lấy mẫu vòng 2. Lưới ảnh nhỏ |
+| 04/01 | Chép nhãn điểm vật đứng yên. Gộp điểm nhiều khung | Bắt dính, làn chưa nối, đường song song. Gợi ý vạch. Tia nhìn. Tự xoay đầu xe | Chế độ tập trung. Nội suy đa giác, mặt nạ. Bỏ mốc thừa. Điền thuộc tính bằng bàn phím | Khung 2D ra hộp 3D. Theo dõi vật trên ảnh. Sao lưu | Nối track hai việc kề nhau. Bảng lỗi hay gặp, cảnh khó. Thuộc tính bắt buộc, khung hỏng, hướng dẫn trong trang vẽ |
+| 05/01, tới 12:00 | Theo dõi vật trong đám mây điểm. Tag ở trang mặt nạ và 3D | Thước đo | Khung xương, xoay ảnh khi xem, bắt điểm giữa cạnh | Đo độ đúng của AI. Tải 100 phiên | Ghép PR cuối |
+| 05/01, chiều | Chạy ca của khu B | Chạy ca của khu E | Cài máy mới chỉ theo tài liệu. Chạy ca của khu D | Chạy ca của khu A | Chạy ca của khu C, xếp thứ tự sửa lỗi |
+| 06/01 | Gán cùng lúc 30 phút, lần chính thức. Sửa lỗi | Như khu A | Như khu A | Như khu A | Kiểm tra cuối, ra bản |
 
-### Khớp với Work Plan
+## Cách ghép mỗi ngày
+
+- Lead gộp PR lúc 12:00 và 18:30. 17:00 xem chéo, 17:30 Lead kiểm tra cuối cùng.
+- Ngay sau lần gộp tối, khu D cập nhật máy chung. Một người chạy trọn luồng gán, nộp, duyệt hai vòng, xuất trên máy đó. Luồng hỏng thì sửa trước mọi việc mới của sáng hôm sau.
+- Tối 03/01 năm người gán cùng lúc 30 phút lần đầu để chấm TC-20 cho v0.5. Sáng 06/01 chạy lại trên bản bàn giao.
+- Chạy ca thử ở [mục 22](../09_QA/22_Test_cases.md) ngay ngày chức năng được gộp.
+
+## Khớp với Work Plan
 
 | Work Plan yêu cầu | Đầu ra của VAM | Mốc |
 |---|---|---|
@@ -46,24 +52,6 @@ Cập nhật ngày 31/12/2026. Lead yêu cầu hoàn thiện sản phẩm vào t
 | QC tự động theo kích thước, hướng, ID | FR-19 | v1.0 |
 | Đánh giá tốc độ và chất lượng năm loại | Mục 23 và mục 25 | Phase 3, tuần 5 |
 | Demo nhiều người, báo cáo kỹ thuật | Mục 26 | Phase 3, tuần 6 |
-
-## Dựng khung trước khi phân công
-
-Cập nhật tiến độ khung Xtreme1 và CVAT · Dùng bảng K01–K18 cho phần dựng khung. Mục này quy định các mốc chung và bài kiểm tra tích hợp.
-
-Lead kiểm tra một luồng tối thiểu trên mã nguồn Xtreme1 v0.9.3. Chỉ phân chia đầu việc sau khi có bản chạy lại được. Các mốc v0.5 và v1.0 dùng để kiểm tra phạm vi. Việc được chia theo chức năng, mỗi chức năng một người chịu trách nhiệm và một người khác kiểm tra.
-
-| Thứ tự | Việc phải chứng minh | Đầu ra |
-|---|---|---|
-| 1. Nguồn | Theo [mục 17](../00_Dung_chung/17_Moi_truong.md), xác định tag, commit nhóm, build backend và frontend | Một máy thứ hai làm lại được, không phụ thuộc image gốc tải sẵn |
-| 2. Dữ liệu | Tạo bảng VAM trên bản DB thử, lấy bốn khung 40–43, gắn dataset và dataId | Khung 42 có hai xe, việc 12 và 13 cùng dùng dataId 806 |
-| 3. Mở việc | Xác thực và tạo hai nhiệm vụ, vào trình vẽ theo vamTaskId. Cấp, gia hạn, thu hồi khóa trước khi ghép lưu | Cùng một việc chỉ một phiên sửa. Hai việc độc lập không giữ khóa của nhau |
-| 4. Ghi và duyệt | Sửa một xe, thử mất phản hồi, trả bài hai vòng và nghiệm thu. Kiểm tra đường gốc trước khi mở máy chung | Nhật ký TC-06, TC-07, TC-11, TC-18A, TC-18B, TC-19 và bản đọc lại |
-| 5. Đóng gói | Xuất, nhập lại dự án trống, kiểm tra tệp, mã vật, cờ và phiên bản | Gói mẫu đã loại dữ liệu nhạy cảm, mã build, danh sách phần chưa chạy |
-
-## Điều kiện để chia việc
-
-Kiểm thử từng phần ngay khi nó chạy được. Ưu tiên xác minh hợp đồng dữ liệu giữa khung 2D và 3D. Ghi rõ thành phần nào đã dùng lại, thành phần nào còn giả lập, quyền dữ liệu và các ca bị chặn. Chỉ mở máy chung sau khi kiểm tra tài khoản, cổng mạng và quyền đọc tệp. Chưa hoàn thành đủ 21 ca thì chưa công bố v0.5.
 
 <a id="xe-17"></a>
 
@@ -81,40 +69,24 @@ Trước khi thử đủ năm loại, dùng một đoạn giả lập có các k
 
 Mỗi phép thử phá dữ liệu, đổi chế độ hoặc thử xung đột dùng bản sao riêng. Ví dụ nhãn điểm ba chỉ số ở mục 09 minh họa định dạng. TC-16 cần đủ 1.000 điểm. Mẫu làn đơn cũng cần mở rộng theo TC-17.
 
-## Mốc tích hợp tuần 2
-
-Sau khi có khung hoạt động, kiểm tra lần lượt bốn chức năng dưới đây. Để công bố đạt mốc tích hợp, cả năm ca phải qua trên cùng bản build. Các ca vẫn nằm trong bộ 50 ca, mỗi mã chỉ tính một lần.
-
-| Thứ tự | Lý do và cách kiểm tra | Ca |
-|---|---|---|
-| 1. FR-22 · Tự lưu | Khôi phục nháp và gửi lại an toàn trước khi thêm thao tác tự động | TC-26 |
-| 2. FR-19 · QC | Có đối chứng sạch và lỗi cài sẵn để phát hiện sai sót khi sinh thêm nhãn | TC-25 |
-| 3. FR-24 · Nội suy | Giảm thao tác lặp. Kiểm tra dấu xóa, thời gian, hướng và khoảng vắng mặt trước khi chạy theo lô | TC-28, TC-29 |
-| 4. FR-18 · Chiếu lên ảnh | Kiểm tra chéo ảnh và điểm, đặc biệt khi camera lệch thời gian với LiDAR | TC-24 |
-
-Sau năm ca này, hoàn thiện các ca A còn thiếu và đủ ca B theo mục 21. Ví dụ FR-29 gắn với TC-34 mức A, nếu lùi sẽ chặn v1.0. FR-33 và FR-35 lần lượt gắn với TC-38 và TC-40 mức B, lùi cả hai thì tối đa chỉ đạt 6/8. Ngày 06/01 là đích. Nếu thiếu ca, ghi rõ phần thiếu và dời ngày phát hành. Không xóa yêu cầu khỏi mẫu số.
-
 <a id="diem-hdmap"></a>
 
 ## Phạm vi 3D segment và HD Map
 
-Lead chốt ngày 30/12/2026. Chưa viết mã. Mỗi loại giao cho một thành viên. Máy chủ hiện còn từ chối lưu cả hai loại nhãn này.
+Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/2026: làm đủ mọi lớp trước 06/01. Tới sáng 31/12, máy chủ còn từ chối lưu cả hai loại.
 
-| Đợt | 3D segment | HD Map |
+| Loại | Phải gán được | Cách lưu |
 |---|---|---|
-| v0.5 | Lưu một tệp cho mỗi khung, có chỗ cho mọi điểm. Chỉ yêu cầu gán vật thể: xe, người đi bộ, xe đạp có người đi, biển báo | Tim làn, vạch, mép đường. Nạp bản đồ từ Waymo v1 rồi sửa, vẫn vẽ mới được |
-| Đợt sau, bước 1 | Mặt đường, nhà, cây cùng công cụ gán nhanh: tự tách mặt đường, chép nhãn vật đứng yên sang khung khác. Chỉ thử vài khung mẫu trước | — |
-| Đợt sau, bước 2 | Mở rộng ra cả đoạn khi thời gian đo trên khung mẫu chấp nhận được | Vạch qua đường, gờ giảm tốc, biển dừng |
+| 3D segment | Xe, người đi bộ, xe đạp có người đi, biển báo, mặt đường, nhà, cây | Một tệp cho mỗi khung, có chỗ cho mọi điểm, theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem) |
+| HD Map | Tim làn, vạch, mép đường, vạch qua đường, gờ giảm tốc, biển dừng | Theo đoạn trong hệ thế giới, theo [mục 15](../06_Geometry_HDMap/15_HDMap.md). Nạp từ Waymo v1 rồi sửa, vẫn vẽ mới được |
 
-Đợt sau chỉ bắt đầu khi v0.5 đạt. Ngày làm được chốt sau khi có thời gian đo thực tế.
+**Việc theo thứ tự**
 
-**Việc của v0.5, theo thứ tự**
-
-1. Thêm mã số lớp cho tệp điểm, mở lớp người đi bộ, xe đạp có người đi, biển báo cho `points3d`, thêm lớp `road_edge`. TC-16 cần ít nhất hai lớp, danh mục hiện chỉ cho gán điểm với xe.
-2. Lưu và đọc tệp điểm theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem), giữ phiên bản và góp ý theo từng vật.
-3. Lưu làn, vạch, mép đường và quan hệ làn theo [mục 15](../06_Geometry_HDMap/15_HDMap.md). Lớp bản đồ không cần ánh xạ sang lớp Xtreme1.
+1. Gộp [PR mở đường](../00_Dung_chung/18_Quy_uoc.md#mo-duong): mã số lớp, lớp bản đồ và chỗ gọi sang tệp của khu A, B.
+2. Lưu và đọc tệp điểm, giữ phiên bản và góp ý theo từng vật.
+3. Lưu làn, vạch, mép đường và quan hệ làn, rồi tới ba loại còn lại.
 4. Nạp bản đồ Waymo v1 cho đoạn đã có gói v2 cùng mã đoạn. Lưu `map_pose_offset` của từng khung.
-5. Xuất, nhập lại cả hai loại, rồi chạy TC-12, TC-16, TC-17. TC-37 thuộc mốc v1.0 nhưng dùng được ngay bản đồ vừa nạp.
+5. Xuất, nhập lại cả hai loại, rồi chạy TC-12, TC-16, TC-17, TC-37.
 
 **Dữ liệu đã kiểm tra ngày 30/12/2026.** Ba đoạn đang có gói VAM đều có tệp Waymo v1 cùng mã đoạn, cùng thời điểm khung và cùng tư thế xe. Cả ba có bản đồ ở khung đầu, quan hệ làn hai chiều khớp hết.
 
@@ -124,8 +96,4 @@ Lead chốt ngày 30/12/2026. Chưa viết mã. Mỗi loại giao cho một thà
 | 10023947602400723454 | 73 | 27 | 17 | 11 | 0 | 0 |
 | 1005081002024129653 | 157 | 15 | 38 | 0 | 0 | 3 |
 
-Khi làm đợt sau, dùng khung mẫu có đáp án của Waymo. Ba đoạn trên lần lượt có 30, 20 và 30 khung đã gán nhãn điểm, chỉ cho LiDAR nóc. Mặt đường, nhà và cây chiếm khoảng 72–87% số điểm đã gán trong khung đầu tiên có nhãn của mỗi đoạn.
-
-## Nếu chậm tiến độ
-
-Ưu tiên giữ khả năng lưu, mở lại, chống sai quyền và trả bài. Có thể thử chọn điểm trong hộp trước, dùng đa giác thay cọ hoặc sửa làn có sẵn. Nếu chưa tạo được lỗ trên mặt nạ thì TC-14 vẫn còn thiếu. Không hạ tiêu chí để công bố đạt. Ghi mục lùi, tác động, hạn dự kiến và người xác nhận vào biên bản.
+Ba đoạn trên lần lượt có 30, 20 và 30 khung đã gán nhãn điểm, chỉ cho LiDAR nóc. Dùng các khung này làm đáp án khi đo công cụ tách mặt đường và gán nhanh. Mặt đường, nhà và cây chiếm khoảng 72–87% số điểm đã gán trong khung đầu tiên có nhãn của mỗi đoạn.
