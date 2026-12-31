@@ -230,8 +230,13 @@ export default class VamSession {
     if (objects === 1) this.editor.state.currentClass = types[0].id;
   }
 
-  private async loadLabels() {
+  /** Read again after a save, the labels must still be the ones of that save, or somebody else's work would be taken for ours. */
+  private async loadLabels(again = false) {
     const answer = await readLabels(this);
+    if (again && answer.task_rev !== this.taskRev) {
+      this.behind = this.state.unconfirmed = false;
+      throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
+    }
     this.boxMode = answer.box_mode || '';
     this.taskRev = answer.task_rev;
     window.dispatchEvent(new CustomEvent('vam-labels-loaded'));
@@ -329,7 +334,7 @@ export default class VamSession {
     const { editor } = this;
     const { dataManager } = editor;
     const before = new Map(this.labels);
-    await this.loadLabels();
+    await this.loadLabels(true);
     let steps = 0;
     const changed: AnnotateObject[] = [];
     const gone: { object: AnnotateObject; frame: IFrame }[] = [];

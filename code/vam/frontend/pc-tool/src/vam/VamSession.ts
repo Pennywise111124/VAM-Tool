@@ -145,7 +145,8 @@ export default class VamSession {
             const moved = index !== this.editor.state.frameIndex;
             if (moved) await this.fill();
             await load(index, ...rest);
-            if (moved && !settings.keepZoom) this.editor.actionManager.execute('toggleViewPosZ');
+            // Back to the distance of the first view, 100 m above the vehicle, from the side the person looks.
+            if (moved && !settings.keepZoom && index === this.editor.state.frameIndex) (this.editor.viewManager.getMainView() as any).focusNear(new THREE.Vector3(), 100);
         };
         this.autosave();
         if (!this.canSave) return;
@@ -172,8 +173,13 @@ export default class VamSession {
         this.editor.state.currentClass = types[0].id;
     }
 
-    private async loadLabels() {
+    /** Read again after a save, the labels must still be the ones of that save, or somebody else's work would be taken for ours. */
+    private async loadLabels(saved?: number) {
         const answer = await readLabels(this);
+        if (saved !== undefined && answer.task_rev !== saved) {
+            this.waiting = undefined;
+            throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
+        }
         this.boxMode = answer.box_mode || '';
         this.taskRev = answer.task_rev;
         window.dispatchEvent(new CustomEvent('vam-labels-loaded'));
@@ -530,7 +536,7 @@ export default class VamSession {
         }
         // Until the new labels are here the save is not over. Sent again, the same request only gives the same answer.
         this.waiting = request;
-        await this.loadLabels();
+        await this.loadLabels(answer.task_rev);
         this.waiting = undefined;
     }
     /** Sends a save and puts what the server filled in on the screen, before anybody compares the two. */

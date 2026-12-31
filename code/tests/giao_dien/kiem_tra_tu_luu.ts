@@ -30,7 +30,7 @@ async function pass(seconds: number) {
 
 async function main() {
   const { settings, merged, resetSettings, textOf, USUAL } = await import('../../vam/frontend/shared/settings');
-  const { startAutosave } = await import('../../vam/frontend/shared/autosave');
+  const { startAutosave, playing } = await import('../../vam/frontend/shared/autosave');
   check('mặc định bật, 1 phút', USUAL.autosave && USUAL.minutes === 1 && settings.minutes === 1);
   check('số phút ngoài khoảng được kéo về', merged({ minutes: 0 }).minutes === 1 && merged({ minutes: 999 }).minutes === 60);
   check('giá trị sai kiểu bị bỏ', merged({ minutes: '5', autosave: 'no', la: 1 }).minutes === 1 && merged({ autosave: 'no' }).autosave);
@@ -114,7 +114,7 @@ async function main() {
   await pass(200);
   check('cần người dùng xác nhận thì không tự lưu, nhắc một lần', saves === 5 && said.length === 1);
   at.held = '';
-  await pass(1);
+  await pass(16);
   check('hết lý do thì lưu', saves === 6);
 
   settings.autosave = false;
@@ -147,6 +147,29 @@ async function main() {
   check('không chọn gì thì không có chữ', textOf(parts) === '');
   resetSettings();
   check('Reset về mặc định và không đụng bản gốc', settings.minutes === 1 && settings.text.join() === 'id,class' && settings.text !== USUAL.text);
+  Object.assign(settings, { autosave: true, minutes: 1 });
+  at.changed = true;
+  playing.value = true;
+  const before = saves;
+  await pass(200);
+  check('đang phát thì không lưu', saves === before);
+  playing.value = false;
+  await pass(2);
+  check('dừng phát thì lưu', saves === before + 1);
+  await pass(1);
+  at.changed = true;
+  const typedBefore = sent;
+  heard.input({ target: field, isComposing: true });
+  await pass(70);
+  check('đang ghép chữ thì không cắt ngang', sent === typedBefore);
+  heard.compositionend({ target: field });
+  await pass(31);
+  check('ghép chữ xong thì tự lưu lại chạy', sent === typedBefore + 1);
+  settings.autosave = false;
+  const heardBefore = sent;
+  heard.input({ target: field });
+  await pass(60);
+  check('tắt tự lưu thì không đụng ô đang gõ', sent === heardBefore);
   stop();
   check('dừng thì gỡ hết', stopped && !Object.keys(heard).length);
   console.log(`Đạt ${count}/${count}`);

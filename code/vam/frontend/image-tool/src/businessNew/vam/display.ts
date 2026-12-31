@@ -44,7 +44,7 @@ export function useDisplay(editor: Editor) {
     config.baseLineWidth = config.strokeWidth - 1;
     if (ready()) editor.mainView.draw();
   }, { immediate: true });
-  watch(() => [settings.fillOthers, settings.pointSize, settings.text], () => {
+  watch(() => [settings.fillOthers, settings.pointSize, settings.text, settings.textSize], () => {
     if (!ready()) return;
     (editor.mainView.currentEditTool as any)?.updateTransformer?.();
     editor.mainView.draw();

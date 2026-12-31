@@ -49,12 +49,12 @@ function part(key: Settings['text'][number]) {
   const chosen = settings.text.includes(key) ? settings.text.filter((e) => e !== key) : [...settings.text, key];
   settings.text = (Object.keys(TEXTS) as Settings['text']).filter((e) => chosen.includes(e));
 }
-/** After a click the keys of the tools work again. */
+/** After a click the keys of the tools work again, and Esc still closes the window. */
 function release(e: PointerEvent) {
   const target = e.target as HTMLElement;
   if (target.closest('label') && !target.closest('input[type=number],select')) window.setTimeout(() => {
     const now = document.activeElement as HTMLElement;
-    if (box.value?.contains(now) && now.matches('input[type=range],input[type=checkbox]')) now.blur();
+    if (box.value?.contains(now) && now.matches('input[type=range],input[type=checkbox]')) box.value.focus();
   });
 }
 function grab(e: PointerEvent) {
