@@ -194,8 +194,13 @@ export default class VamSession {
         this.editor.state.currentClass = types[0].id;
     }
 
-    private async loadLabels() {
+    /** Read again after a save, the labels must still be the ones of that save, or somebody else's work would be taken for ours. */
+    private async loadLabels(saved?: number) {
         const answer = await readLabels(this);
+        if (saved !== undefined && answer.task_rev !== saved) {
+            this.waiting = undefined;
+            throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
+        }
         this.boxMode = answer.box_mode || '';
         this.taskRev = answer.task_rev;
         if (this.part) await this.part.load(answer.labels);
@@ -555,7 +560,7 @@ export default class VamSession {
         }
         // Until the new labels are here the save is not over. Sent again, the same request only gives the same answer.
         this.waiting = request;
-        await this.loadLabels();
+        await this.loadLabels(answer.task_rev);
         this.waiting = undefined;
     }
     /** Sends a save and puts what the server filled in on the screen, before anybody compares the two. */

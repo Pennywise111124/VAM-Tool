@@ -30,6 +30,7 @@
 <script setup lang="ts">
 /** Moves between the frames of a task, like the player of CVAT. The colour shows which frames have labels, unsaved changes or issues. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { playing } from './autosave';
 
 export type FrameState = 'labeled' | 'empty' | 'unsaved' | 'loading';
 const TEXT: Record<FrameState, string> = { labeled: 'labeled', empty: 'empty', unsaved: 'not saved yet', loading: 'loading' };
@@ -38,7 +39,7 @@ const STEP = 10;
 const props = defineProps<{ frames: { frame: number; state: FrameState; issue?: boolean; name?: string }[]; index: number; busy?: boolean; loading?: boolean }>();
 const emit = defineEmits<{ (e: 'go', index: number): void }>();
 
-const aim = ref(-1), playing = ref(false), finding = ref(false), text = ref(''), only = ref(''), hover = ref('');
+const aim = ref(-1), finding = ref(false), text = ref(''), only = ref(''), hover = ref('');
 const field = ref<HTMLInputElement>(), query = ref<HTMLInputElement>(), finder = ref<HTMLElement>();
 const shown = computed(() => (aim.value < 0 ? props.index : aim.value));
 const last = computed(() => props.frames[props.frames.length - 1]);
