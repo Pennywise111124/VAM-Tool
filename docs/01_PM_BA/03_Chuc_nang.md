@@ -92,7 +92,7 @@ Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là
 | Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung từ mốc đầu tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
 | AI, FR-26 đến FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
 | QC và số đo, FR-19, FR-34 | Ngưỡng QC đã đo ở Phase 1 | Quy tắc trong máy chủ, thời gian thao tác, nguồn nhãn |
-| Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Lưu theo thời gian, nháp khi mất mạng, đổi phím |
+| Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
 | Vận hành, NFR | Giới hạn mạng. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | Máy chung, sao lưu, tải 100 phiên |
 
 FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead sẽ chốt cách chạy.
