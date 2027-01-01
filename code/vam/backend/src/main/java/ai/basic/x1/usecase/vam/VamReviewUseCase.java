@@ -40,6 +40,10 @@ public class VamReviewUseCase {
     private VamLabelUseCase labels;
     @Autowired
     private VamSnapshotUseCase snapshots;
+    @Autowired
+    private VamQualityUseCase quality;
+    @Autowired
+    private VamSampleUseCase samples;
 
     /**
      * The annotator hands the task to the first reviewer. After a return every issue needs an answer first.
@@ -52,12 +56,17 @@ public class VamReviewUseCase {
             return earlier;
         }
         leases.requireWritable(task, request.getLeaseId(), token, userId, request.getTaskRev());
+        if (assignee(taskId, "review1") == null || assignee(taskId, "review2") == null) {
+            throw VamErrors.state("This task has no reviewers yet. Save your work and ask a manager to choose them", about(task));
+        }
         requireNoIssue(taskId, "state = 'open'", "Answer every open issue first");
+        quality.requireReason(task, request.getReason(), userId);
         return move(task, request, "submit", "review1", userId);
     }
 
     /**
      * The first reviewer passes the task on, the second one accepts it and freezes this revision.
+     * A task that a draw left out is accepted after the first review.
      */
     @Transactional(rollbackFor = Throwable.class)
     public Map<String, Object> approve(long taskId, TaskStep request, long userId) throws Exception {
@@ -71,7 +80,11 @@ public class VamReviewUseCase {
         requireRev(task, request.getTaskRev());
         if ("review1".equals(task.getState())) {
             requireNoIssue(taskId, "(state = 'open' OR (round = 1 AND state <> 'closed'))", "Close the issues of round 1 first");
-            return move(task, request, "approve", "review2", userId);
+            var skipped = samples.skip(taskId);
+            if (skipped == null && assignee(taskId, "review2") == null) {
+                throw VamErrors.state("The second reviewer of this task has left the role. Ask a manager to choose another one", about(task));
+            }
+            return skipped == null ? move(task, request, "approve", "review2", userId) : move(task, request, "accept", "accepted", skipped, userId);
         }
         if (Long.valueOf(userId).equals(tasks.firstApprover(taskId))) {
             throw VamErrors.state("You passed round 1 of this task. Another person has to do round 2", about(task));
@@ -261,10 +274,14 @@ public class VamReviewUseCase {
     }
 
     private Map<String, Object> move(VamTask task, TaskStep request, String action, String state, long userId) {
+        return move(task, request, action, state, request.getReason(), userId);
+    }
+
+    private Map<String, Object> move(VamTask task, TaskStep request, String action, String state, String reason, long userId) {
         var rev = task.getRev() + 1;
         jdbc.update("UPDATE vam_task SET state = :s, rev = :v, lease_owner = NULL, lease_until = NULL, lease_id = NULL, session_ref = NULL, tab_id = NULL WHERE id = :t",
                 Map.of("s", state, "v", rev, "t", task.getId()));
-        tasks.event(task.getId(), userId, action, task.getState(), state, request.getReason(), rev, request.getClientOp());
+        tasks.event(task.getId(), userId, action, task.getState(), state, reason, rev, request.getClientOp());
         var answer = result("task_id", task.getId(), "task_rev", rev, "client_op", request.getClientOp(), "state", state, "assignee", assignee(task.getId(), state));
         if ("accepted".equals(state)) {
             answer.put("snapshot", snapshots.freeze(task, rev, userId));
@@ -273,9 +290,13 @@ public class VamReviewUseCase {
         return answer;
     }
 
+    /**
+     * Nobody when the person has lost the role in the project, because then the task is not in anybody's list.
+     */
     private Long assignee(long taskId, String state) {
         var role = List.of("rework", "annotating").contains(state) ? "annotator" : state;
-        return jdbc.queryForList("SELECT user_id FROM vam_assignment WHERE task_id = :t AND is_current = 1 AND role = :r",
+        return jdbc.queryForList("SELECT a.user_id FROM vam_assignment a JOIN vam_task t ON t.id = a.task_id JOIN vam_sequence s ON s.id = t.sequence_id " +
+                        "JOIN vam_member m ON m.project_id = s.project_id AND m.user_id = a.user_id AND m.role = a.role AND m.active = 1 WHERE a.task_id = :t AND a.is_current = 1 AND a.role = :r",
                 Map.of("t", taskId, "r", List.of("accepted", "cancelled", "unassigned").contains(role) ? "" : role), Long.class).stream().findFirst().orElse(null);
     }
 

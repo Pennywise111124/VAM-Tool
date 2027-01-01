@@ -176,7 +176,7 @@ public class UploadDataUseCase {
      */
     @Transactional(rollbackFor = RuntimeException.class)
     public Long upload(DataInfoUploadBO dataInfoUploadBO) {
-        vamDatasetGuard.datasets(dataInfoUploadBO.getDatasetId());
+        vamDatasetGuard.viewable(dataInfoUploadBO.getDatasetId());
         var uploadRecordBO = uploadUseCase.createUploadRecord(dataInfoUploadBO.getFileUrl());
         if (!UploadUrlValidator.isAllowed(dataInfoUploadBO.getFileUrl(), whitelist, storageObjectPrefix(), allowPrivateNetwork)) {
             uploadUseCase.updateUploadRecordStatus(uploadRecordBO.getId(), FAILED, DATASET_DATA_FILE_URL_ILLEGAL.getMessage());
@@ -1117,7 +1117,7 @@ public class UploadDataUseCase {
      * @param dataInfoBOList Collection of data details
      */
     public List<DataInfoBO> insertBatch(List<DataInfoBO> dataInfoBOList, Long datasetId, StringBuilder errorBuilder, Long parentId) {
-        vamDatasetGuard.datasets(datasetId);
+        vamDatasetGuard.viewable(datasetId);
         var names = dataInfoBOList.stream().map(DataInfoBO::getName).collect(Collectors.toList());
         var existDataInfoList = this.findByNames(datasetId, parentId, names);
         if (CollUtil.isNotEmpty(existDataInfoList)) {

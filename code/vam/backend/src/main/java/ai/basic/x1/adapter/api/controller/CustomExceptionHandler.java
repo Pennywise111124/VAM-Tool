@@ -64,7 +64,6 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(BindException.class)
     public ResponseEntity<ApiResult> validException(BindException bindException) {
-        log.error("bindException",bindException);
         List<String> errorMsgList = new ArrayList<>();
         for (ObjectError objectError : bindException.getAllErrors()) {
             if (objectError instanceof FieldError) {
@@ -74,6 +73,8 @@ public class CustomExceptionHandler {
                 errorMsgList.add(objectError.getObjectName() + " " + objectError.getDefaultMessage());
             }
         }
+        // Not the exception itself. Its text has the refused values, and one of them may be a password.
+        log.error("bindException {}", errorMsgList);
         return new ResponseEntity(new ApiResult(UsecaseCode.PARAM_ERROR, JSONUtil.toJsonStr(errorMsgList)), HttpStatus.OK);
     }
 

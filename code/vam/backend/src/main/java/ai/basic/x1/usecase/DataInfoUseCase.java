@@ -220,7 +220,7 @@ public class DataInfoUseCase {
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteBatch(Long datasetId, List<Long> ids) {
-        vamDatasetGuard.datasets(datasetId);
+        vamDatasetGuard.deletable(datasetId);
         vamDatasetGuard.data(ids);
 
         var dataInfoLambdaQueryWrapper = Wrappers.lambdaQuery(DataInfo.class);
@@ -263,7 +263,7 @@ public class DataInfoUseCase {
      * @return DataInfo page
      */
     public Page<DataInfoBO> findByPage(DataInfoQueryBO queryBO) {
-        vamDatasetGuard.datasets(queryBO.getDatasetId());
+        vamDatasetGuard.viewable(queryBO.getDatasetId());
         var lambdaQueryWrapper = commonDataQueryWrapper(queryBO);
         var dataInfoPage = dataInfoDAO.getBaseMapper().selectDataPage(new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(queryBO.getPageNo(), queryBO.getPageSize()),
                 lambdaQueryWrapper, DefaultConverter.convert(queryBO, DataInfoQuery.class));
@@ -394,6 +394,10 @@ public class DataInfoUseCase {
      */
     public List<DataInfoBO> listByIds(List<Long> ids, Boolean isQueryDeletedData) {
         vamDatasetGuard.data(ids);
+        return withFiles(ids, isQueryDeletedData);
+    }
+
+    private List<DataInfoBO> withFiles(List<Long> ids, Boolean isQueryDeletedData) {
         var dataInfoBOList = DefaultConverter.convert(dataInfoDAO.getBaseMapper().listByIds(ids, isQueryDeletedData), DataInfoBO.class);
         if (CollectionUtil.isNotEmpty(dataInfoBOList)) {
             setSceneFirstData(CollUtil.getFirst(dataInfoBOList).getDatasetId(), dataInfoBOList);
@@ -479,7 +483,7 @@ public class DataInfoUseCase {
      * @param userId    user id
      */
     public PresignedUrlBO generatePresignedUrl(String fileName, Long datasetId, Long userId) {
-        vamDatasetGuard.datasets(datasetId);
+        vamDatasetGuard.viewable(datasetId);
         var objectName = String.format("%s/%s/%s/%s", userId, datasetId, UUID.randomUUID().toString().replace("-", ""), fileName);
         try {
             return minioService.generatePresignedUrl(minioProp.getBucketName(), objectName, Boolean.TRUE);
@@ -495,7 +499,7 @@ public class DataInfoUseCase {
      * @param dataInfoBOList Collection of data details
      */
     public List<DataInfoBO> insertBatch(List<DataInfoBO> dataInfoBOList, Long datasetId, StringBuilder errorBuilder) {
-        vamDatasetGuard.datasets(datasetId);
+        vamDatasetGuard.viewable(datasetId);
         var names = dataInfoBOList.stream().map(DataInfoBO::getName).collect(Collectors.toList());
         var existDataInfoList = this.findByNames(datasetId, names);
         if (CollUtil.isNotEmpty(existDataInfoList)) {
@@ -1186,7 +1190,8 @@ public class DataInfoUseCase {
             }
         });
         if (CollectionUtil.isNotEmpty(dataIds)) {
-            var dataInfoBOList = listByIds(new ArrayList<>(dataIds), false);
+            // The list of datasets already leaves out those that a VAM project closed.
+            var dataInfoBOList = withFiles(new ArrayList<>(dataIds), false);
             var dataMap = dataInfoBOList.stream().collect(Collectors.groupingBy(DataInfoBO::getDatasetId));
             datasetBOList.forEach(datasetBO -> datasetBO.setDatas(dataMap.get(datasetBO.getId())));
         }

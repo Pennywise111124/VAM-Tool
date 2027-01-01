@@ -86,6 +86,8 @@ public class VamLabelUseCase {
     private VamPointUseCase points;
     @Autowired
     private VamMapUseCase map;
+    @Autowired
+    private VamTrackLinkUseCase trackLinks;
 
     /**
      * A label while a request is being applied
@@ -371,6 +373,7 @@ public class VamLabelUseCase {
         labels.values().forEach(VamLabelUseCase::requireOneFrame);
         requireSingleShapes(taskId, labels);
 
+        var linked = trackLinks.linked(task, userId);
         var rev = task.getRev() + 1;
         jdbc.update("UPDATE vam_task SET rev = :v WHERE id = :t", Map.of("v", rev, "t", taskId));
         var eventId = tasks.event(taskId, userId, "save_labels", task.getState(), task.getState(), null, rev, request.getClientOp());
@@ -389,6 +392,7 @@ public class VamLabelUseCase {
         if (part != null) {
             part.stored(batch);
         }
+        trackLinks.follow(task, linked, userId);
         var answer = result("task_id", taskId, "task_rev", rev, "client_op", request.getClientOp(), "changed", changed);
         operations.save(taskId, userId, request.getClientOp(), "labels", content, answer);
         return answer;
@@ -413,7 +417,7 @@ public class VamLabelUseCase {
         if (fromModel ? StrUtil.isBlank(op.getModelVersion()) : op.getModelVersion() != null) {
             throw invalid(id, "model_version", null, fromModel ? "A label from a model needs model_version" : "Only a label from a model has model_version");
         }
-        if (op.getTrack() != null && !op.getTrack().matches("\\S.{0,63}")) {
+        if (op.getTrack() != null && !op.getTrack().matches("\\S(.{0,62}\\S)?")) {
             throw invalid(id, "track", null, "The object id must have 1 to 64 characters");
         }
         var label = new Label();
@@ -666,7 +670,7 @@ public class VamLabelUseCase {
         if (label.track != null) {
             throw invalid(label.externalId, "track", null, "The object id cannot be changed");
         }
-        if (!track.matches("\\S.{0,63}")) {
+        if (!track.matches("\\S(.{0,62}\\S)?")) {
             throw invalid(label.externalId, "track", null, "The object id must have 1 to 64 characters");
         }
         label.track = track;
@@ -859,7 +863,7 @@ public class VamLabelUseCase {
         if (!(record.get("source") instanceof String) || !((String) record.get("source")).matches("\\S{1,32}")) {
             throw invalid(id, "source", null, "The source must have 1 to 32 characters");
         }
-        if (record.get("track") != null && !String.valueOf(record.get("track")).matches("\\S.{0,63}")) {
+        if (record.get("track") != null && !String.valueOf(record.get("track")).matches("\\S(.{0,62}\\S)?")) {
             throw invalid(id, "track", null, "The object id must have 1 to 64 characters");
         }
         if (!(record.get("data") instanceof Map)) {

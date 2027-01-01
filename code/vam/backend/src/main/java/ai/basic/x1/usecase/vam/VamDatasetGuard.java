@@ -20,6 +20,25 @@ public class VamDatasetGuard {
 
     @Autowired
     private NamedParameterJdbcTemplate jdbc;
+    @Autowired
+    private VamOpenDatasets openDatasets;
+
+    /**
+     * For looking at a dataset and uploading more data, which a dataset labeled from the Datasets page allows
+     */
+    public void viewable(Long datasetId) {
+        refuseIfAny(VamOpenDatasets.CLOSED.replace("SELECT dataset_id", "SELECT COUNT(*)") + " AND dataset_id IN (:ids)", Arrays.asList(datasetId));
+    }
+
+    /**
+     * For deleting. A dataset that was only opened, without a saved label, is given back first.
+     */
+    public void deletable(Long datasetId) {
+        if (datasetId != null) {
+            openDatasets.release(datasetId);
+        }
+        datasets(datasetId);
+    }
 
     public void datasets(Long... datasetIds) {
         refuseIfAny("SELECT COUNT(*) FROM vam_dataset_binding WHERE dataset_id IN (:ids)", Arrays.asList(datasetIds));
@@ -29,7 +48,7 @@ public class VamDatasetGuard {
      * Whether files of the dataset may still be read with a signed storage link
      */
     public boolean allowsStorageLinks(long datasetId) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM vam_dataset_binding WHERE dataset_id = :d", Map.of("d", datasetId), Long.class) == 0;
+        return jdbc.queryForObject("SELECT COUNT(*) FROM vam_dataset_binding WHERE dataset_id = :d AND source_version <> '" + VamOpenDatasets.VERSION + "'", Map.of("d", datasetId), Long.class) == 0;
     }
 
     public void data(Collection<Long> dataIds) {
@@ -40,8 +59,11 @@ public class VamDatasetGuard {
         data(Arrays.asList(dataId));
     }
 
+    /**
+     * Locks of the original editor hold nothing in VAM, so those left on an open dataset may be removed.
+     */
     public void lockRecords(Collection<Long> recordIds) {
-        refuseIfAny("SELECT COUNT(*) FROM data_annotation_record r JOIN vam_dataset_binding b ON b.dataset_id = r.dataset_id WHERE r.id IN (:ids)", recordIds);
+        refuseIfAny("SELECT COUNT(*) FROM data_annotation_record r JOIN vam_dataset_binding b ON b.dataset_id = r.dataset_id AND b.source_version <> '" + VamOpenDatasets.VERSION + "' WHERE r.id IN (:ids)", recordIds);
     }
 
     public void modelResults(Long serialNo) {

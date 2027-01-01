@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Who may do what. Everything is read from the database on every request, so a removed member loses access at once.
@@ -38,6 +39,14 @@ public class VamAccess {
         if (!isLead(userId)) {
             throw VamErrors.leadOnly();
         }
+    }
+
+    /**
+     * Accounts of the leads
+     */
+    List<Long> leads() {
+        var names = leads.stream().map(String::trim).filter(name -> !name.isEmpty()).collect(Collectors.toList());
+        return names.isEmpty() ? List.of() : jdbc.queryForList("SELECT id FROM `user` WHERE username IN (:n)", Map.of("n", names), Long.class);
     }
 
     public Set<String> roles(long projectId, long userId) {

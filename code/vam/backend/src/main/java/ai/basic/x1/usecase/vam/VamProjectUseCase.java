@@ -27,7 +27,7 @@ public class VamProjectUseCase {
     /**
      * Label kinds that each Xtreme1 tool can stand for
      */
-    private static final Map<String, Set<String>> TOOL_KINDS = Map.of(
+    static final Map<String, Set<String>> TOOL_KINDS = Map.of(
             "BOUNDING_BOX", Set.of("box2d", "ellipse2d", "cuboid2d", "tag2d"),
             "CUBOID", Set.of("box3d", "points3d"),
             "POLYGON", Set.of("mask2d", "polygon2d"),
@@ -43,6 +43,8 @@ public class VamProjectUseCase {
     private VamAttributeUseCase attributes;
     @Autowired
     private VamTagUseCase tags;
+    @Autowired
+    private VamOpenDatasets openDatasets;
 
     public List<Map<String, Object>> projects(long userId) {
         var projects = new LinkedHashMap<Object, Map<String, Object>>();
@@ -152,18 +154,29 @@ public class VamProjectUseCase {
         if (jdbc.queryForList("SELECT id FROM dataset WHERE id = :d AND created_by = :u AND is_deleted = 0 FOR UPDATE", dataset).isEmpty()) {
             throw VamErrors.forbidden();
         }
+        if (VamOpenDatasets.VERSION.equalsIgnoreCase(sourceVersion.trim())) {
+            throw VamErrors.param("source_version is reserved");
+        }
+        openDatasets.release(datasetId);
+        if (count("SELECT COUNT(*) FROM data_edit WHERE dataset_id = :d", dataset) > 0) {
+            throw VamErrors.state("Someone is still editing this dataset outside VAM", Map.of("dataset_id", datasetId));
+        }
+        if (count("SELECT COUNT(*) FROM model_run_record WHERE dataset_id = :d AND is_deleted = 0 AND status IN ('STARTED', 'RUNNING')", dataset) > 0) {
+            throw VamErrors.state("A model is still running on this dataset", Map.of("dataset_id", datasetId));
+        }
+        return bind(projectId, datasetId, sourceVersion, classes);
+    }
+
+    /**
+     * For callers that have checked who may do this and have locked the dataset.
+     */
+    Map<String, Object> bind(long projectId, long datasetId, String sourceVersion, Map<Long, String> classes) {
         var key = new GeneratedKeyHolder();
         try {
             jdbc.update("INSERT INTO vam_dataset_binding (project_id, dataset_id, source_version, created_at) VALUES (:p, :d, :v, UTC_TIMESTAMP(6))",
                     new MapSqlParameterSource().addValue("p", projectId).addValue("d", datasetId).addValue("v", sourceVersion), key);
         } catch (DuplicateKeyException e) {
             throw VamErrors.state("The dataset already belongs to a project", Map.of("dataset_id", datasetId));
-        }
-        if (count("SELECT COUNT(*) FROM data_edit WHERE dataset_id = :d", dataset) > 0) {
-            throw VamErrors.state("Someone is still editing this dataset outside VAM", Map.of("dataset_id", datasetId));
-        }
-        if (count("SELECT COUNT(*) FROM model_run_record WHERE dataset_id = :d AND is_deleted = 0 AND status IN ('STARTED', 'RUNNING')", dataset) > 0) {
-            throw VamErrors.state("A model is still running on this dataset", Map.of("dataset_id", datasetId));
         }
         var bindingId = key.getKey().longValue();
         var version = projectVersion(projectId);

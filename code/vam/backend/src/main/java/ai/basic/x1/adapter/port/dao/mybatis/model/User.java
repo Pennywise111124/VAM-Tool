@@ -35,6 +35,11 @@ public class User implements Serializable {
 
     private Long avatarId;
 
+    /**
+     * Set while the password is the one a lead has chosen. Left out of UserBO, which is cached.
+     */
+    private Boolean mustChangePassword;
+
     private OffsetDateTime lastLoginAt;
 
     private OffsetDateTime createdAt;

@@ -1,6 +1,7 @@
 package ai.basic.x1.usecase;
 
 import ai.basic.x1.usecase.vam.VamDatasetGuard;
+import ai.basic.x1.usecase.vam.VamOpenDatasets;
 import ai.basic.x1.adapter.api.config.DatasetInitialInfo;
 import ai.basic.x1.adapter.api.config.ImageDatasetInitialInfo;
 import ai.basic.x1.adapter.api.config.PointCloudDatasetInitialInfo;
@@ -97,8 +98,17 @@ public class DatasetUseCase {
 
     private static final ExecutorService executorService = ThreadUtil.newExecutor(1);
 
+    /**
+     * The two trial datasets of Xtreme1. A new VAM starts empty; their zip files stay in the image for the smoke test.
+     */
+    @Value("${dataset-initial.enabled:false}")
+    private boolean trialDatasets;
+
     @PostConstruct
     public void init() {
+        if (!trialDatasets) {
+            return;
+        }
         initDataset(pointCloudDatasetInitialInfo);
         initDataset(imageDatasetInitialInfo);
     }
@@ -183,7 +193,7 @@ public class DatasetUseCase {
      * @param updateBO Dataset update information
      */
     public void update(Long id, DatasetBO updateBO) {
-        vamDatasetGuard.datasets(id);
+        vamDatasetGuard.viewable(id);
         var datasetBO = findById(id);
         datasetBO.setName(updateBO.getName());
         datasetBO.setDescription(updateBO.getDescription());
@@ -202,8 +212,9 @@ public class DatasetUseCase {
      *
      * @param id Dataset id
      */
+    @Transactional(rollbackFor = Throwable.class)
     public void delete(Long id) {
-        vamDatasetGuard.datasets(id);
+        vamDatasetGuard.deletable(id);
         var task = datasetDAO.getById(id);
         if (ObjectUtil.isNull(task)) {
             throw new UsecaseException(UsecaseCode.DATASET_NOT_FOUND);
@@ -231,7 +242,7 @@ public class DatasetUseCase {
         var datasetLambdaQueryWrapper = Wrappers.lambdaQuery(Dataset.class);
         datasetLambdaQueryWrapper.select(Dataset::getId, Dataset::getName);
         datasetLambdaQueryWrapper.in(Dataset::getType, datasetTypes);
-        datasetLambdaQueryWrapper.notInSql(Dataset::getId, "SELECT dataset_id FROM vam_dataset_binding");
+        datasetLambdaQueryWrapper.notInSql(Dataset::getId, VamOpenDatasets.CLOSED);
         return DefaultConverter.convert(datasetDAO.list(datasetLambdaQueryWrapper), DatasetBO.class);
     }
 
@@ -246,8 +257,8 @@ public class DatasetUseCase {
     public Page<DatasetBO> findByPage(Integer pageNo, Integer pageSize, DatasetQueryBO queryBO) {
         var lambdaQueryWrapper = Wrappers.lambdaQuery(Dataset.class);
         lambdaQueryWrapper.eq(Dataset::getIsDeleted, false);
-        // A dataset of a VAM project is opened from its tasks, and this list carries file links.
-        lambdaQueryWrapper.notInSql(Dataset::getId, "SELECT dataset_id FROM vam_dataset_binding");
+        // A dataset that a manager put into a VAM project is opened from its tasks, and this list carries file links.
+        lambdaQueryWrapper.notInSql(Dataset::getId, VamOpenDatasets.CLOSED);
         if (StrUtil.isNotBlank(queryBO.getName())) {
             lambdaQueryWrapper.like(Dataset::getName, queryBO.getName());
         }

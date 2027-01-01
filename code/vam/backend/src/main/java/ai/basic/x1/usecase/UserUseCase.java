@@ -13,6 +13,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,15 +62,39 @@ public class UserUseCase {
     private DataAnnotationRecordUseCase dataAnnotationRecordUseCase;
 
     public UserBO create(String username, String password) {
+        return create(username, password, false);
+    }
+
+    /**
+     * @param temporary true when somebody else chose the password, so its owner has to replace it before the first session
+     */
+    public UserBO create(String username, String password, boolean temporary) {
         var existUser = findByUsername(username);
         if (existUser != null) {
             throw new UsecaseException(UsecaseCode.USER_EXIST);
         }
         var newUser = User.builder().username(username)
                 .nickname(StrUtil.subBefore(username, "@", false))
-                .password(passwordEncoder.encode(password)).build();
+                .password(passwordEncoder.encode(password)).mustChangePassword(temporary).build();
         userDAO.save(newUser);
         return findByUsername(username);
+    }
+
+    public boolean hasTemporaryPassword(String username) {
+        var user = userDAO.getOne(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
+        return user != null && Boolean.TRUE.equals(user.getMustChangePassword());
+    }
+
+    /**
+     * Replaces a temporary password. The old hash is part of the condition, so of two requests at once only one succeeds.
+     *
+     * @return false when the password is no longer temporary
+     */
+    @CacheEvict(cacheNames = "user", key = "#user.id")
+    public boolean replaceTemporaryPassword(UserBO user, String newPassword) {
+        return userDAO.update(new LambdaUpdateWrapper<User>()
+                .set(User::getPassword, passwordEncoder.encode(newPassword)).set(User::getMustChangePassword, false)
+                .eq(User::getId, user.getId()).eq(User::getPassword, user.getPassword()).eq(User::getMustChangePassword, true));
     }
 
     @CacheEvict(cacheNames = "user", allEntries = true)
