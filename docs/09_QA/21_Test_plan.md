@@ -1,10 +1,10 @@
 # 21 · Kế hoạch kiểm thử
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Phạm vi và mẫu
 
-[Bộ ca thử](22_Test_cases.md) có 49 mã gốc. TC-18A và TC-18B thay thế một ca TC-18, nên thực thi 50 ca gồm 42 ca A và 8 ca B. TC-19 kiểm tra cả quyền chỉ xem trên cùng nhiệm vụ và khả năng lưu đồng thời ở hai nhiệm vụ độc lập dùng chung dữ liệu. Hai ca 18 đều phải đạt mới tính nhóm TC-18 đạt. [22 · Bộ ca kiểm thử và biên bản](22_Test_cases.md) mở rộng từng ca và tách tình huống TC-06 trong cùng mã. Mức A bắt buộc, mức B được tính theo tỷ lệ. Không tính ca chưa chạy là đạt.
+[Bộ ca thử](22_Test_cases.md) gồm 50 ca: 42 ca mức A và 8 ca mức B. Số thứ tự chỉ tới 49 vì TC-18 tách thành hai ca chấm riêng là TC-18A và TC-18B. Mức A bắt buộc, mức B được tính theo tỷ lệ. Không tính ca chưa chạy là đạt.
 
 | Tầng thử | Chuẩn bị | Kiểm tra ở bước nào |
 |---|---|---|
@@ -28,7 +28,7 @@ Ghi kết quả vào các mã đã có ở mục 22. Không cộng thêm ca ch�
 
 ## Thứ tự chạy
 
-1. Chốt phiên bản ứng dụng, danh mục lớp, dữ liệu và quyền. Ghi số khung, số nhãn kỳ vọng, băm tệp và cấu hình. Dùng bản sao cho thao tác xóa và nhập lại.
+1. Chốt phiên bản ứng dụng, ghi commit của VAM và tag Xtreme1. Chốt danh mục lớp, dữ liệu và quyền. Ghi số khung, số nhãn kỳ vọng, băm tệp và cấu hình. Dùng bản sao cho thao tác xóa và nhập lại.
 2. Chạy đăng nhập, phân quyền, nạp và một luồng hộp ảnh. Dừng các ca phụ thuộc nếu bước nền chưa hoạt động, ghi lý do bị chặn.
 3. Chạy TC-01 đến TC-20 cho v0.5, gồm cả TC-18A và TC-18B. TC-12 dùng chế độ gán tay, TC-15 phải giữ độ nghiêng của hộp 3D. Mỗi loại nhãn phải trả về một lần tại mỗi vòng, kiểm tra lại sau khi khởi động lại. Thử ghi thông qua API, tệp nhập và công việc nền.
 4. Chạy TC-21 đến TC-42 cho mở rộng (TC-29 kiểm tra lại dấu xóa khi đã bật nội suy), TC-43 đến TC-49 cho vận hành. Sau khi sửa lỗi, chạy lại ca lỗi và các ca liên quan. Đối chiếu số lần kiểm và liên kết bằng chứng.
@@ -55,8 +55,10 @@ Trước khi chạy hết 50 ca, kiểm tra FR-22, FR-19, FR-24 và FR-18 bằng
 
 | Mốc | Điều kiện |
 |---|---|
-| v0.5 | 21/21 ca có mốc v0.5 trong phiếu đạt trong 20 nhóm, đủ năm loại và không còn lỗi nghiêm trọng |
+| v0.5 | Cả 21 ca có mốc v0.5 trong phiếu đều đạt, đủ năm loại nhãn và không còn lỗi nghiêm trọng |
 | v1.0 | 42/42 ca A, ít nhất 7/8 ca B để đạt mức 80%, không còn lỗi nghiêm trọng hoặc lớn, có bằng chứng khôi phục |
 | Báo cáo cuối | Có kết quả từng loại, cấu hình, số mẫu, giới hạn, bảng lỗi còn lại và người xác nhận |
+
+Lead xác nhận điều kiện ra bản. Người phụ trách máy chung đối chiếu số đo với cấu hình và nhật ký.
 
 Mất dữ liệu hoặc sai quyền thì dừng luồng bị ảnh hưởng, giữ log, tách dữ liệu tái hiện, xác minh lại bản tốt cuối cùng. Một lỗi khiến chức năng chính không dùng được xếp mức lớn. Lỗi có cách vòng ghi rõ cách làm tạm và thời hạn. Tách kết quả kiểm thử phần mềm khỏi kết quả mô phỏng Phase 1.

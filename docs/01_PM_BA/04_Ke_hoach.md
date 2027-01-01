@@ -1,8 +1,8 @@
 # 04 · Phạm vi và cách ghép
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
-Đích là một bản VAM hoàn chỉnh: đủ chức năng ở [mục 03](03_Chuc_nang.md), ghép thành một sản phẩm và chạy trên máy chung. Việc của từng người do Lead giao theo ngày, trang này chỉ giữ phạm vi và cách ghép.
+Trang này ghi phạm vi tích hợp, thứ tự ghép mã và kịch bản kiểm tra chung. Kết quả cần có là đủ chức năng ở [mục 03](03_Chuc_nang.md), ghép thành một sản phẩm và chạy trên máy chung. Việc của từng người do Lead giao riêng.
 
 ## Cách ghép mỗi ngày
 
@@ -21,8 +21,8 @@
 | Tích hợp hiệu chuẩn, ego-pose | FR-18, nội suy trong hệ thế giới |
 | AI hỗ trợ, tự lan nhãn | FR-26 đến FR-31 |
 | QC tự động theo kích thước, hướng, ID | FR-19 |
-| Đánh giá tốc độ và chất lượng năm loại | Mục 23 và mục 25 |
-| Demo nhiều người, báo cáo kỹ thuật | Mục 26 |
+| Đánh giá tốc độ và chất lượng năm loại | [Mục 23](../09_QA/23_Danh_gia.md) |
+| Demo nhiều người, báo cáo kỹ thuật | [Mục 26](../00_Dung_chung/26_Bao_cao_demo.md) |
 
 <a id="xe-17"></a>
 
@@ -54,10 +54,10 @@ Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/20
 **Việc theo thứ tự**
 
 1. Đã xong: mã số lớp, lớp bản đồ và [chỗ gọi sang tệp của khu A, B](../00_Dung_chung/18_Quy_uoc.md#mo-duong).
-2. Lưu và đọc tệp điểm, giữ phiên bản và góp ý theo từng vật.
-3. Lưu làn, vạch, mép đường và quan hệ làn, rồi tới ba loại còn lại.
+2. Khu A: lưu và đọc tệp điểm, giữ phiên bản và góp ý theo từng vật.
+3. Khu B: lưu làn, vạch, mép đường và quan hệ làn, rồi tới ba loại còn lại. Khu B làm bước này song song với khu A ở bước 2.
 4. Nạp bản đồ Waymo v1 cho đoạn đã có gói v2 cùng mã đoạn. Lưu `map_pose_offset` của từng khung.
-5. Xuất, nhập lại cả hai loại, rồi chạy TC-12, TC-16, TC-17, TC-37.
+5. Khu A và khu B viết phần xuất, nhập lại loại nhãn mình giữ, rồi mới bật `isReady` theo [mục 18](../00_Dung_chung/18_Quy_uoc.md#mo-duong). Sau đó chạy TC-12, TC-16, TC-17, TC-37.
 
 **Dữ liệu đã kiểm tra ngày 30/12/2026.** Ba đoạn đang có gói VAM đều có tệp Waymo v1 cùng mã đoạn, cùng thời điểm khung và cùng tư thế xe. Cả ba có bản đồ ở khung đầu, quan hệ làn hai chiều khớp hết.
 

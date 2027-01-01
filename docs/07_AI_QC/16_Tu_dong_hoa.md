@@ -1,6 +1,6 @@
 # 16 · Tự động hóa và kiểm tra chất lượng
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 

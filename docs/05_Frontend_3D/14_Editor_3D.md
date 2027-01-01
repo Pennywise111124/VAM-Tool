@@ -1,6 +1,6 @@
 # 14 · Hộp 3D và phân đoạn điểm
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Tích hợp pc-tool
 
@@ -46,7 +46,7 @@ Khi kiểm TC-15, lưu và đọc lại một hộp ở góc gần ±180°. Đo 
 
 1. Khoanh vùng hoặc dùng hộp làm bộ lọc. Hiện tùy chọn chỉ điểm nhìn thấy hoặc xuyên sâu, mặc định chỉ phần nhìn thấy. Kiểm tra lại từ bên để tránh lấy mặt đường.
 2. Chọn thêm, bớt, đảo chọn trong vùng giới hạn. Nếu điểm đã thuộc vật khác, hiển thị số xung đột và yêu cầu xác nhận trước thay.
-3. Gán lớp và mã cá thể. Ví dụ điểm 2, 7, 18 của c42 thuộc xe 17. Ghi vào tệp điểm của khung theo chỉ số gốc, gửi kèm danh sách các vật có đổi theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Khi đổi file điểm phải đối chiếu phiên bản nguồn trước áp lại.
+3. Gán lớp và mã cá thể. Ví dụ điểm 2, 7, 18 của c42 thuộc xe 17. Ghi vào tệp điểm của khung theo chỉ số gốc, gửi kèm danh sách các vật có đổi theo [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Nếu tệp điểm nguồn đã đổi, kiểm tra phiên bản và thứ tự điểm trước khi áp lại nhãn.
 4. Đọc lại 1.000 điểm ở TC-16, so từng bộ chỉ số, lớp và cá thể. Đổi nhãn của hai điểm vẫn phải bị phát hiện. Hoàn tác một lượt chọn khôi phục toàn bộ tập trước đó.
 
 Thử 1.000 điểm định danh ở TC-16 và đo riêng FPS của đám mây 160.000 điểm ở TC-44. Mẫu chỉ số sau giảm điểm không được dùng để xuất nhãn.

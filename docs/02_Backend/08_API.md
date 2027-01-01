@@ -1,8 +1,14 @@
 # 08 · Hợp đồng API
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
-**Phần mở rộng trong backend Spring Boot của Xtreme1.** **Hiện trạng ngày 31/12/2026.** Các đường trong danh mục đã chạy, trừ các dòng ghi “Chưa có” và mọi thao tác ghi nhãn điểm, bản đồ. Máy chủ đã nhận hai loại việc này, danh mục lớp, tệp điểm tạm và các trường của chúng, nhưng tạo nhãn thì trả 422 “This kind cannot be saved yet”. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`. Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
+API VAM là phần mở rộng trong backend Spring Boot của Xtreme1. Mọi đường dẫn trong bảng dưới tính từ `/api/vam/v1`.
+
+**Đã có.** Các đường trong bảng đều chạy được, trừ những dòng ghi “Chưa có”.
+
+**Chưa lưu được.** Nhãn điểm và bản đồ. Máy chủ đã nhận hai loại việc này, danh mục lớp và tệp điểm tạm, nhưng tạo nhãn thì trả 422 “This kind cannot be saved yet”.
+
+**Xác thực.** Dùng `Authorization: Bearer <token>` của phiên Xtreme1. Máy chủ lấy danh tính từ bộ lọc xác thực, sau đó tra thành viên dự án, phân công và trạng thái. Không truyền token qua URL.
 
 ## Đường dẫn trên trình duyệt và trong Spring
 

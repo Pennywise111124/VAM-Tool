@@ -1,6 +1,6 @@
 # 19 · Triển khai và vận hành
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Bản triển khai của nhóm
 

@@ -1,6 +1,6 @@
 # 15 · Biên tập bản đồ HDMap
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 **Hiện trạng ngày 31/12/2026.** Mở được việc bản đồ để xem, chưa vẽ và chưa lưu được. Cơ sở dữ liệu đã có loại nhãn, lớp và bảng quan hệ làn. Nội dung dưới là yêu cầu cho người làm.
 

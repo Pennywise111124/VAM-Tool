@@ -1,6 +1,6 @@
 # 11 · Truy cập đồng thời và toàn vẹn dữ liệu
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Hai cơ chế khác nhau
 
