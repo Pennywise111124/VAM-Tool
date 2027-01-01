@@ -102,14 +102,14 @@ Repo này công khai, những thứ không được đưa lên ghi ở [AGENTS.m
 
 ## Nội dung PR
 
-| Mục | Ví dụ cho FR-22 |
-|---|---|
-| Làm gì | Giữ nháp trên máy khi mất mạng ở trang 2D |
-| Cách thử | Ngắt mạng, sửa một hộp, đóng tab, mở lại theo các bước của TC-26 |
-| Bài đã chạy | TC-26 trên trang 2D, bài `kiem_tra_luu_nhan.py` |
-| Ảnh hưởng tới khu khác | Khu F gọi thêm một hàm khi có thay đổi |
-| Câu lệnh SQL | Không có. Nếu có thì dán vào đây, Lead đặt số migration |
-| Còn thiếu | Trang mặt nạ và 3D |
-| Góp ý được xử lý | `Closes #12` nếu sửa xong, `Refs #12` nếu mới sửa một phần. Xem [Góp ý](../Gop_y.md) |
+Điền ba dòng theo [mẫu PR](../../.github/pull_request_template.md).
+
+| Mục | Nội dung cần ghi | Ví dụ cho FR-22 |
+|---|---|---|
+| Làm gì | Nêu thay đổi và phạm vi áp dụng. | Giữ bản nháp trên máy khi mất mạng ở trang 2D. |
+| Cách thử | Ghi các bước để người khác thử lại, kết quả mong đợi và kết quả đã chạy. Chưa thử thì ghi rõ. | Ngắt mạng, vẽ hộp, đóng tab rồi mở lại khi có mạng. Hộp phải còn. Chưa chạy TC-26. |
+| Lưu ý | Ghi phần còn thiếu và ảnh hưởng tới khu khác. Nếu không có, ghi “Không có”. | Chưa hỗ trợ mặt nạ và 3D. Khu F cần gọi thêm một hàm khi nhãn thay đổi. |
+
+Nếu cần đổi cơ sở dữ liệu, dán câu lệnh SQL dưới **Lưu ý** để Lead đặt số migration. Nếu PR xử lý [góp ý](../Gop_y.md), thêm `Closes #12` khi đã sửa xong hoặc `Refs #12` khi mới sửa một phần vào dòng **Làm gì**. Thay `#12` bằng số issue tương ứng.
 
 Người xem lại chạy đúng các bước trong **Cách thử**, thử thêm trường hợp sai quyền và mất mạng nếu có lưu dữ liệu. Thay đổi vùng vẽ thì kèm ảnh từ dữ liệu giả lập. Phép tính hình học thì ghi sai số lớn nhất.
