@@ -1,6 +1,6 @@
 # 13 · Gán nhãn trên ảnh 2D
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 **Phần việc Frontend 2D.** Đầu vào gồm ảnh gốc, kích thước, camera, khung, danh mục lớp và nhãn. Đầu ra là hình học theo ảnh gốc ở [09 · Dữ liệu Waymo và gói nhãn VAM](../03_Data/09_Du_lieu.md) cùng mã vật ổn định. Bắt đầu từ `VamSession.ts`, `VamMasks.ts` và `VamMask.vue` trong `frontend/image-tool/src/businessNew/vam`. Mặt nạ nhị phân đã có. Ghi nhãn qua [đường lưu VAM](../02_Backend/06_Tich_hop_Xtreme1.md).
 

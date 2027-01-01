@@ -1,8 +1,10 @@
 # 12 · Thiết kế màn hình và tương tác
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
-**Hiện trạng ngày 31/12/2026.** Các trang đăng nhập, dự án, việc của tôi, ảnh, mặt nạ, hộp 3D và duyệt đã có trên bản web. Vùng vẽ điểm và bản đồ chưa có. [Mockup sáu màn hình](mockup/VAM_mockup.html) là bản thiết kế ban đầu, khi khác thì theo bản web. Trong Xtreme1, mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D, điểm và bản đồ từ pc-tool. Giữ thanh trạng thái quyền, task, khung, phiên bản và lưu nhất quán giữa các trang. Không mang token vào URL khi điều hướng.
+Bản web đã có các trang đăng nhập, dự án, việc của tôi, duyệt và trình vẽ ảnh, mặt nạ, hộp 3D. Chỗ nào trang này khác bản đang chạy thì báo Lead. Vùng vẽ điểm và bản đồ chưa có.
+
+Mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D, điểm và bản đồ từ pc-tool. Giữ thanh trạng thái quyền, task, khung, phiên bản và lưu nhất quán giữa các trang. Không mang token vào URL khi điều hướng.
 
 ## Từ đăng nhập tới hoàn thành
 
@@ -20,17 +22,19 @@
 
 Hiển thị bằng chữ và ký hiệu riêng cho khung đã gán, hộp nội suy, khung chưa gán, khung bị xóa và vật ra khỏi cảnh. Khung chưa gán không được tính là người dùng đã xác nhận không có vật. Việc hộp mới dùng nội suy: track có mặt ở mọi khung từ mốc đầu tới khi ra khỏi cảnh, khung giữa hai mốc được tính. Có nút nhảy tới mốc trước, mốc sau và tới khung trống kế tiếp.
 
-Trước khi xác nhận Delete, hiện mã vật, camera nếu có, số khung và các mốc lân cận cần chốt. Sau khi xóa, cho phép hoàn tác. K chỉ thay đổi mốc, X đánh dấu ra khỏi cảnh. Tắt thao tác không phù hợp với trạng thái. Xem [quy tắc dữ liệu](../03_Data/09_Du_lieu.md).
+Trước khi xác nhận Delete, hiện mã vật, camera nếu có, số khung và các mốc lân cận cần chốt. Sau khi xóa, cho phép hoàn tác. K chỉ thay đổi mốc, Shift+O đánh dấu ra khỏi cảnh. Tắt thao tác không phù hợp với trạng thái. Xem [quy tắc dữ liệu](../03_Data/09_Du_lieu.md).
 
 ## Hành vi chung của ba vùng vẽ
 
 Thanh trên giữ tên việc, vai, trạng thái khóa và lưu. Thanh trái là công cụ theo loại. Trung tâm là vùng vẽ, bên phải là lớp, vật và lỗi. Thanh thời gian ở dưới đánh dấu khung chính, thay đổi và lỗi. Đổi khung giữ mã vật đang theo dõi nhưng bỏ chọn hình cũ nếu vật vắng mặt. Bản đồ dùng cùng bối cảnh thời gian để xem xe, hình học làn giữ trong hệ thế giới.
 
-| Trạng thái | Thông báo gợi ý | Hành động |
+Chữ trên giao diện viết bằng tiếng Anh. Cột giữa ghi ý của thông báo, không phải nguyên văn.
+
+| Trạng thái | Ý của thông báo | Hành động |
 |---|---|---|
 | Đang gửi | Đang lưu 2 thay đổi | Cho tiếp tục vẽ, chờ xác nhận trước nộp |
 | Đã lưu | Đã lưu bản 9 | Có thể nộp nếu hết lỗi chặn |
-| Mất mạng | Hiện báo chưa xác nhận và giữ trong tab. FR-22 sẽ báo số thay đổi còn trong nháp cục bộ | Kết nối lại, xác minh đúng phiên bản rồi đồng bộ |
+| Mất mạng | Lần lưu chưa được xác nhận, thay đổi còn giữ trong tab. FR-22 sẽ báo thêm số thay đổi trong nháp | Kết nối lại, xác minh đúng phiên bản rồi đồng bộ |
 | Xung đột | Dữ liệu trên máy chủ đã đổi | Hiện chuyển sang chỉ xem và báo tải lại. FR-22 sẽ cho xem hai bản, giữ nháp trước khi chọn |
 | Chỉ xem | Người khác đang sửa hoặc bài đã khóa | Xem lịch sử, ẩn thao tác thay đổi |
 

@@ -1,11 +1,11 @@
 # 09 · Dữ liệu Waymo và gói nhãn VAM
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Nạp một đoạn
 
-1. Người quản lý chọn mã tệp Waymo Perception v1 trên vùng lưu trữ được cấp quyền. Tạo mã tiến trình và thư mục tạm riêng. Nếu trùng mã đoạn và phiên bản, hiển thị bản hiện có trước khi xử lý.
-2. Đọc tuần tự, đếm số khung thực tế, ghi thời điểm cảm biến, ảnh gốc, điểm, hiệu chuẩn và tư thế xe. Lấy bản đồ từ khung đầu của đoạn mẫu. Kiểm tra frame thiếu, trùng thời điểm hoặc thứ tự bất thường.
+1. Chuyển đoạn Waymo v2 bằng [waymo_sang_xtreme1.py](../../code/tools/waymo_sang_xtreme1.py) trên vùng lưu trữ được cấp quyền. Mỗi lần chuyển dùng một thư mục đầu ra riêng, vì công cụ ghi đè tệp cũ. Kết quả gồm `front.zip`, `fusion.zip` và `doan.json`. Tải hai tệp ZIP lên trang Datasets. Giữ `doan.json` để đối chiếu thời điểm, tư thế xe và hộp gốc, vì trang đăng ký đoạn chưa gửi các trường này. Nếu trùng mã đoạn và phiên bản, hiển thị bản hiện có trước khi xử lý.
+2. Đọc tuần tự, đếm số khung thực tế, ghi thời điểm cảm biến, ảnh gốc, điểm, hiệu chuẩn và tư thế xe. Waymo v2 không có bản đồ, khu B đọc bản đồ từ khung đầu của tệp v1 cùng mã đoạn theo [mục 15](../06_Geometry_HDMap/15_HDMap.md). Kiểm tra frame thiếu, trùng thời điểm hoặc thứ tự bất thường.
 3. Lập bảng theo từng khung và camera gồm có ảnh, điểm, hiệu chuẩn, tư thế và loại nhãn tham chiếu. Thiếu nhãn chuẩn vẫn cho gán tay. Chỉ tính điểm chất lượng nơi có đáp án. Thiếu bản đồ thì chặn tạo việc chỉnh làn trên bản đồ gốc.
 4. Đối chiếu số lượng và băm tệp, ghi báo cáo lỗi. Chỉ chuyển sang ready khi phần bắt buộc đã đủ. Thất bại thì cách ly lần nạp, giữ đoạn trước còn đọc được.
 

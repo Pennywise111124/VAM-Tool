@@ -1,8 +1,8 @@
 # 17 · Dựng môi trường phát triển
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
-Làm lần lượt bước 1 đến 5 thì có một bản VAM trên máy mình, kèm việc ảnh và việc LiDAR để mở thử. Cần Git, Docker Desktop và Python 3.9 trở lên. Các lệnh viết cho PowerShell. Lệnh `docker compose` chạy trong `code/vam`, lệnh Python chạy từ gốc repo.
+Sau năm bước, bạn chạy được VAM trên máy mình và mở được một việc ảnh, một việc LiDAR mẫu. Cần Git, Docker Desktop và Python 3.9 trở lên. Các lệnh viết cho PowerShell. Lệnh `docker compose` chạy trong `code/vam`, lệnh Python chạy từ gốc repo.
 
 Chỉ dùng thử, không sửa mã, thì xin Lead gói Docker chạy sẵn và làm theo tệp `HUONG_DAN.md` trong gói. Gói đó chạy dưới tên `vam` và cũng dùng cổng 8190, nên tắt nó trước khi chạy bản build từ mã.
 
@@ -13,9 +13,11 @@ git clone https://github.com/Pennywise111124/VAM-Tool.git
 Set-Location -LiteralPath ./VAM-Tool
 ```
 
-Mã ứng dụng nằm ở [code/vam](../../code/vam/README.md). Báo cáo và minh chứng nằm ở repo báo cáo riêng của nhóm.
+Mã ứng dụng nằm trong `code/vam/`, xem [cấu trúc mã](../../code/README.md). Báo cáo và minh chứng nằm ở repo báo cáo riêng của nhóm.
 
 ## 2. Đặt mật khẩu
+
+Đã có tệp `.env` thì giữ nguyên, bỏ qua lệnh chép dưới đây.
 
 ```powershell
 Copy-Item -LiteralPath ./code/vam/.env.example -Destination ./code/vam/.env
@@ -35,15 +37,18 @@ Git bỏ qua tệp `.env`. Không gửi tệp này cho ai. Đã chạy một l�
 
 ```powershell
 Set-Location -LiteralPath ./code/vam
+docker compose -p vamdev config --quiet
 docker compose -p vamdev build backend frontend
 docker compose -p vamdev up -d
 docker compose -p vamdev ps
 Set-Location -LiteralPath ../..
 ```
 
+Lệnh `config --quiet` không in gì là cấu hình đủ. Nếu `.env` thiếu mật khẩu, lệnh báo tên dòng còn thiếu. Hai image được build là `vam-backend:dev` và `vam-frontend:dev`.
+
 Lần đầu Docker phải tải và build nên lâu, các lần sau nhanh hơn. Khi `backend` và `mysql` báo `healthy` thì mở `http://127.0.0.1:8190`. Mặc định chỉ máy này mở được.
 
-Tên sau `-p` quyết định bản nào dùng dữ liệu nào. Chạy lại `vamdev` từ một thư mục khác vẫn dùng dữ liệu `vamdev` cũ. Muốn có bản tách riêng thì đặt tên khác, ví dụ `vamdev2`, dừng bản cũ hoặc đổi các cổng 8190–8295 bị trùng, rồi thay tên đó trong mọi lệnh bên dưới, kể cả `vamdev-mysql-1`. Cấu hình riêng của máy đặt trong `code/vam/docker-compose.override.yml`. Docker Compose tự đọc tệp này và Git bỏ qua nó.
+Tham số `-p` đặt tên dự án Compose, và mỗi tên có vùng dữ liệu riêng. Chạy lại `vamdev` từ một thư mục khác vẫn dùng dữ liệu `vamdev` cũ. Muốn có bản tách riêng thì đặt tên khác, ví dụ `vamdev2`, dừng bản cũ hoặc đổi các cổng 8190–8295 bị trùng, rồi thay tên đó trong mọi lệnh bên dưới, kể cả `vamdev-mysql-1`. Cấu hình riêng của máy đặt trong `code/vam/docker-compose.override.yml`. Docker Compose tự đọc tệp này và Git bỏ qua nó.
 
 ## 4. Tạo tài khoản Lead
 
@@ -71,7 +76,7 @@ Mở `C:/vam-thu/tai-khoan.md`. Tệp này có tài khoản người gán, ngư�
 
 ## Khi sửa mã
 
-Tạo nhánh theo [mục 18](18_Quy_uoc.md) trước khi sửa. Sau khi sửa, build lại đúng phần đã đổi, chạy trong `code/vam`:
+Tạo nhánh theo [AGENTS.md](../../AGENTS.md) trước khi sửa. Sau khi sửa, build lại đúng phần đã đổi, chạy trong `code/vam`:
 
 ```powershell
 docker compose -p vamdev build frontend
@@ -112,4 +117,4 @@ git rev-list -n 1 v0.9.3
 git diff --stat "v0.9.3^{tree}" HEAD:code/vam
 ```
 
-Tên hiển thị đã đổi thành **VAM**. Tên kỹ thuật mới dùng `vam`. Giữ gói Java `ai.basic.x1`, tên cơ sở dữ liệu, bucket và giá trị API `XTREME1`, vì dữ liệu cũ còn dùng.
+Các tên phải giữ nguyên từ Xtreme1 ghi ở [code/README.md](../../code/README.md#ten-giu-nguyen).

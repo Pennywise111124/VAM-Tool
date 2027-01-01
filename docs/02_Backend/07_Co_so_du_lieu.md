@@ -1,6 +1,6 @@
 # 07 · Mô hình dữ liệu và ràng buộc
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Sơ đồ logic
 
@@ -83,7 +83,9 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 
 ## Migration trên Xtreme1
 
-[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V15, số kế tiếp là **V16**. Không sửa tệp đã gộp. V13 thêm cột `must_change_password` vào bảng `user`, bằng 1 khi mật khẩu còn là mật khẩu tạm Lead đặt. Lead cấp số lúc gộp, người khác để tên tệp không có số theo [mục 18](../00_Dung_chung/18_Quy_uoc.md). Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
+[Quy tắc migration của tag](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/resources/db/migration/README.md) phân biệt hai bước. MySQL khởi tạo V1 và V2 từ `deploy/mysql/migration`. Flyway áp dụng phần tiếp theo từ `backend/src/main/resources/db/migration`. VAM đang dùng V3 đến V15, số kế tiếp là **V16**. Không sửa tệp đã gộp. V13 thêm cột `must_change_password` vào bảng `user`, bằng 1 khi mật khẩu còn là mật khẩu tạm Lead đặt. Chỉ Lead tạo tệp migration và đặt số khi gộp, người khác dán câu lệnh SQL vào mô tả PR. Tệp gộp sau mà số nhỏ hơn tệp đã chạy sẽ làm máy chủ không khởi động.
+
+`V16` là số kế tiếp tại thời điểm viết trang này. Số đúng luôn là số lớn nhất trong thư mục migration của `main` cộng một.
 
 Kiểm tra cả cơ sở dữ liệu vừa khởi tạo và bản sao đã có dữ liệu. So số dataset, người dùng, object trước và sau. Thử lặp khởi động, không tạo bảng hay seed lần hai. MySQL có thể đã áp dụng một phần DDL khi lỗi. Dừng ghi, kiểm tra lịch sử Flyway và phục hồi bản sao nhất quán trước khi chạy lại. Không sửa tệp đã phát hành.
 

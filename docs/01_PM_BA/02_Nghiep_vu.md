@@ -1,6 +1,6 @@
 # 02 · Quy tắc nghiệp vụ và phân quyền
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Ai được làm gì?
 
@@ -16,6 +16,8 @@ Một người có thể kiêm vai ở các dự án khác nhau. Với từng vi
 | Vòng 2 → Nghiệm thu | Người duyệt 2 | Đóng hết lỗi cả hai vòng. Tạo bản bất biến cùng số phiên bản, thời gian và người duyệt |
 | Vòng 1 → Nghiệm thu | Người duyệt 1 | Chỉ khi Lead đã bốc mẫu và việc này không được chọn vào vòng 2. Đóng hết lỗi. Lịch sử ghi rõ nghiệm thu không qua vòng 2, lần bốc và lý do |
 | Nghiệm thu → Cần sửa | Quản lý | Bắt buộc nhập lý do. Tạo phiên bản làm việc mới từ bản đã duyệt, giữ bản cũ |
+
+<a id="lay-mau-vong-2"></a>
 
 ## Lấy mẫu vòng duyệt 2
 

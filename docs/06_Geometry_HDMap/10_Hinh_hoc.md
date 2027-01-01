@@ -1,6 +1,6 @@
 # 10 · Hình học và hệ tọa độ
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Quy ước trước khi viết mã
 

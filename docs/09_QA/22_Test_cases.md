@@ -1,16 +1,12 @@
 # 22 · Bộ ca kiểm thử và biên bản
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Cách lập biên bản
 
 Dùng [phiếu CSV 50 ca](Mau_nghiem_thu.csv) và [quy tắc tính kết quả](21_Test_plan.md). Mỗi ca chỉ có một kết luận, kể cả khi phải chạy nhiều lần.
 
-Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, không chấm thêm dòng TC-18. Mỗi lượt dùng bản sao dữ liệu có thể khôi phục. Ghi mã lần chạy, ngày, người kiểm tra, commit, cấu hình, mã mẫu và kết quả. Với ca có nhiều nhánh, mọi nhánh phải đạt. Sau thử, đối chiếu dữ liệu gốc, đóng phiên thử và tách log theo mã ca. Khi bị chặn ghi phụ thuộc thiếu. Không điền Đạt từ số liệu Phase 1.
-
-| Lần chạy | Mã ca | Môi trường | Kỳ vọng | Thực tế | Kết luận | Minh chứng | Lỗi, người xử lý và ngày thử lại |
-|---|---|---|---|---|---|---|---|
-| — | — | — | Theo ca dưới | Chưa đo | Chưa chạy | — | — |
+Mỗi lượt dùng bản sao dữ liệu có thể khôi phục. Ghi mã lần chạy, ngày, người kiểm tra, commit, cấu hình, mã mẫu và kết quả. Với ca có nhiều nhánh, mọi nhánh phải đạt. Sau thử, đối chiếu dữ liệu gốc, đóng phiên thử và tách log theo mã ca. Khi bị chặn ghi phụ thuộc thiếu. Không điền Đạt từ số liệu Phase 1.
 
 ## Mốc v0.5
 
@@ -108,7 +104,7 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 
 ### TC-10 · FR-12 · Mức A
 
-1. **Chuẩn bị** — Một đoạn Waymo v1 được phép sử dụng và bản sao thử thiếu hiệu chuẩn FRONT. Nếu chỉ có cảnh giả lập, kiểm tra được luồng nhưng ghi ca dữ liệu thật là bị chặn.
+1. **Chuẩn bị** — Một đoạn Waymo được phép sử dụng, hình và nhãn từ bản v2, bản đồ từ bản v1 cùng mã đoạn, và bản sao thử thiếu hiệu chuẩn FRONT. Nếu chỉ có cảnh giả lập, kiểm tra được luồng nhưng ghi ca dữ liệu thật là bị chặn.
 2. **Thực hiện** — Nạp đoạn đủ. Thử nạp bản thiếu hiệu chuẩn dưới mã nguồn thử riêng để tránh bỏ qua bước kiểm tra do phát hiện trùng.
 3. **Đối chiếu** — So số khung với nguồn và tên cảm biến báo lỗi, kiểm tra không chiếu sai.
 
@@ -129,7 +125,7 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 ### TC-12 · FR-14, FR-38 · Mức A
 
 1. **Chuẩn bị** — Dự án thử có đủ 5 loại và bản sao độc lập. Dùng [mẫu khung 40–43](../03_Data/09_Du_lieu.md) cho hộp 2D và 3D.
-2. **Thực hiện** — Xuất gói VAM từ bản nghiệm thu và nhập vào dự án thử trống có cùng nguồn. So từng nhãn. Với bản sao khác, đặt cả hai cờ true ở mốc 43 rồi nhập. Gửi cùng cặp qua PATCH trên một việc đang gán còn khóa.
+2. **Thực hiện** — Xuất gói VAM từ bản nghiệm thu và nhập vào dự án thử trống có cùng nguồn. So từng nhãn. Với bản sao khác, đặt cả hai cờ true ở mốc 43 rồi nhập. Gửi cùng cặp qua PATCH trên một việc đang gán còn khóa. Kiểm chế độ gán tay qua API hoặc bằng phiên chỉ xem, vì trình vẽ tự bật nội suy khi người gán có khóa sửa.
 3. **Đối chiếu** — So theo khóa nguồn, từng quan hệ và báo cáo chênh lệch. Không sửa bản nghiệm thu nguồn.
 
 **Đạt khi** — 100% nhãn hợp lệ, track và quan hệ làn giữ nguyên. Cờ cùng đúng được nhập thành outside=true, occluded=false kèm cảnh báo ghi giá trị cũ, mã vật và khung. PATCH trực tiếp bị từ chối với 422, không tăng phiên bản. Cả hai track giữ đúng các mốc 40, 42, 43, đủ hai cờ ở mỗi mốc. Ở chế độ gán tay, khung 41 báo “Chưa gán”, không vẽ hộp và không tự tạo mốc khi mở lại.

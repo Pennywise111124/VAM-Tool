@@ -1,6 +1,6 @@
 # 20 · Quản lý truy cập, dữ liệu và giấy phép
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Phân loại trước khi chia sẻ
 

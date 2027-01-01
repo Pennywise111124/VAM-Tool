@@ -1,12 +1,12 @@
 # 05 · Kiến trúc hệ thống
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Nền tảng đã chốt
 
-Sửa trực tiếp mã nguồn [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3). Dùng lại đăng nhập, dataset, ontology, trình vẽ ảnh và công cụ LiDAR kết hợp camera. Phát triển luồng VAM trong cùng frontend Vue và backend Spring Boot. Mọi đường dẫn mã bên dưới tính từ thư mục nguồn Xtreme1. [Mục 17](../00_Dung_chung/17_Moi_truong.md) hướng dẫn lấy đúng phiên bản và build.
+Sửa trực tiếp mã nguồn [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3). Dùng lại đăng nhập, dataset, ontology, trình vẽ ảnh và công cụ LiDAR kết hợp camera. Phát triển luồng VAM trong cùng frontend Vue và backend Spring Boot. Mọi đường dẫn mã bên dưới tính từ `code/vam/`. [Mục 17](../00_Dung_chung/17_Moi_truong.md) hướng dẫn lấy đúng phiên bản và build.
 
-**Việc đầu tiên cần chạy được** là mở một nhiệm vụ hộp ảnh từ danh sách việc, sửa một xe, lưu rồi đọc lại trên máy thứ hai. Sau đó ghép khóa, hai vòng duyệt, bản nghiệm thu và xuất. Chạy song song việc xác minh ánh xạ khung của công cụ 3D. Giữ nguyên kiểu dữ liệu và quy tắc ở [09](../03_Data/09_Du_lieu.md) và [10](../06_Geometry_HDMap/10_Hinh_hoc.md) qua mọi trình vẽ.
+Giữ nguyên kiểu dữ liệu và quy tắc ở [09](../03_Data/09_Du_lieu.md) và [10](../06_Geometry_HDMap/10_Hinh_hoc.md) qua mọi trình vẽ.
 
 ```mermaid
 flowchart TD
@@ -25,11 +25,11 @@ flowchart TD
   S --> R["Redis · dữ liệu tạm"]
 ```
 
-## Ai sửa ở đâu?
+## Các thành phần và phần mở rộng của VAM
 
-Bảng này cho biết phần nào của VAM nằm ở đâu. Việc còn lại xem ở [hiện trạng](#hien-trang), người giữ tệp xem ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
+Phần đã có và còn thiếu xem ở [mục 03](../01_PM_BA/03_Chuc_nang.md#hien-trang), người giữ tệp xem ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
 
-| Nhóm | Giữ từ v0.9.3 | Phần của VAM |
+| Phần | Giữ từ v0.9.3 | Phần của VAM |
 |---|---|---|
 | Frontend 2D | `frontend/main`, `frontend/image-tool` | Thêm danh sách việc, vai hiện hành, thanh duyệt, trạng thái lưu và kết nối nhiệm vụ. Kiểm tra mặt nạ có lỗ ở TC-14 |
 | Frontend 3D | `frontend/pc-tool`, góc nhìn phụ và công cụ căn hộp | Gắn track vào hộp và khung, giữ hướng 3D đầy đủ. Bổ sung chọn điểm theo chỉ số nguồn, lớp và cá thể |
@@ -44,17 +44,6 @@ Bảng này cho biết phần nào của VAM nằm ở đâu. Việc còn lại 
 - Với nhiệm vụ VAM, bảng `vam_*` trong cùng MySQL giữ trạng thái, nhãn, track, phiên bản và lịch sử. Tệp mask, chỉ số điểm lớn và gói xuất đặt ở MinIO, MySQL lưu khóa phiên bản và mã băm. Đọc, duyệt, xuất đều lấy cùng nguồn này. Redis chỉ hỗ trợ dữ liệu tạm. Quyền, khóa và phiên bản cuối cùng do giao dịch MySQL quyết định.
 - Nhãn gốc cần dùng làm đầu vào được nhập một lần có đối chiếu. Không ghi song song nhãn đang làm vào hai kho. Dự án gốc nằm ngoài phạm vi VAM tiếp tục dùng chức năng gốc. Trong phạm vi đã liên kết, chặn đường ghi gốc lên dữ liệu đã giao và kiểm quyền cả khi đọc, sao chép, tải tệp hoặc xuất. [Mục 06](06_Tich_hop_Xtreme1.md) giải thích lý do.
 - Khi mở lại một việc đã duyệt, giữ bản cũ, lập bản làm việc mới và ghi lý do. Mọi tác vụ nền mang phiên bản đầu vào. Nếu phiên bản thay đổi, trả gợi ý về trạng thái cần kiểm tra.
-
-<a id="hien-trang"></a>
-
-## Hiện trạng ngày 31/12/2026
-
-| Phần | Đã chạy | Chưa có |
-|---|---|---|
-| main | Dự án, tài khoản, thành viên, tạo và theo dõi việc, việc của tôi, duyệt, xuất gói | Trang nhập gói, thống kê thời gian |
-| image-tool | Hộp và các hình 2D, mặt nạ, Tag, track, nội suy hộp | Nội suy hình khác, gợi ý AI |
-| pc-tool | Hộp 3D tự khít, ba góc nhìn, track, nội suy, chiếu lên ảnh | Nhãn điểm, lớp bản đồ, chiếu bù chuyển động |
-| Backend `vam` | Quyền, khóa, phiên bản, hai vòng duyệt, bản nghiệm thu, gói xuất và nhập của hộp 2D, mặt nạ, hộp 3D, QC của hộp, lấy mẫu vòng 2, nối track giữa hai việc | Lưu điểm và làn, AI, thống kê thời gian |
 
 ## Tích hợp phần thiếu từ CVAT
 

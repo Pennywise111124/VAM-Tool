@@ -34,10 +34,12 @@ def cases():
 
 class DocumentationTests(unittest.TestCase):
     def test_index_and_local_links(self):
-        self.assertEqual(len(list(DOCS.glob("*/[0-9][0-9]_*.md"))), 26)
-        for i in range(1, 27):
+        # Mục 25 đã gộp vào mục 23, số 25 để trống.
+        numbers = [i for i in range(1, 27) if i != 25]
+        self.assertEqual(len(list(DOCS.glob("*/[0-9][0-9]_*.md"))), len(numbers))
+        for i in numbers:
             self.assertTrue(document(i).startswith(f"# {i:02} "), i)
-        for page in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "code/README.md", ROOT / "code/tests/api/README.md", ROOT / "code/vam/README.md", *DOCS.rglob("*.md")]:
+        for page in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "code/README.md", ROOT / "code/tests/api/README.md", *DOCS.rglob("*.md")]:
             body = read(page)
             self.assertEqual(body.count("```") % 2, 0, page)
             for link in re.findall(r"\]\(([^)]+)\)", re.sub(r"`[^`\n]*`", "", body)):
@@ -46,7 +48,7 @@ class DocumentationTests(unittest.TestCase):
                 name, _, anchor = link.partition("#")
                 target = page.parent / name if name else page
                 self.assertTrue(target.exists(), (page, link))
-                if anchor.startswith("tc-") or anchor == "xe-17":
+                if anchor:
                     self.assertIn(f'id="{anchor}"', read(target), (page, link))
 
     def test_xtreme1_integration_references(self):
@@ -56,7 +58,6 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("/api/vam/v1/tasks/12/annotations", document(8))
         self.assertIn("/vam/v1/tasks/12/annotations", document(8))
         self.assertIn("a18", document(22).split("### TC-11")[1].split("### TC-12")[0])
-        self.assertTrue((DOCS / "04_Frontend_2D/mockup/VAM_mockup.html").is_file())
 
     def test_requirements_in_both_directions(self):
         mapping = {}

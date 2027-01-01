@@ -1,6 +1,6 @@
-# 23 · Đo hiệu năng, năng suất và chất lượng
+# 23 · Đo hiệu năng, năng suất, chất lượng và khảo sát
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 ## Thiết kế phép đo
 
@@ -31,12 +31,42 @@ Năng suất = số đơn vị đạt × 3.600 / tổng giây công. Hệ số t
 
 ## Tải và tính nhất quán
 
-Theo [19 · Triển khai và vận hành](../08_DevOps/19_Van_hanh.md), thử lần lượt 5 người thật, 10, 50 và 100 phiên giả lập. Mỗi phiên có việc riêng, chạy thêm tình huống tranh chấp có chủ đích tách khỏi luồng thường. Ghi thời gian làm nóng, thời lượng, số yêu cầu, độ trễ và byte truyền. Chạy ba lượt mỗi mức giả lập với cùng cấu hình. Mỗi phiên lưu 10 giây/lần và chuyển khung 5 giây/lần. Đo thêm mức đỉnh chuyển mỗi giây, ghi riêng. Mỗi lượt 10 phút sau làm nóng. Xếp n thời gian tăng dần, lấy vị trí làm tròn lên của 0,95 × n, đếm từ 1. Với 100 mẫu lấy mẫu thứ 95. Không lấy trung bình các p95 để kết luận.
+Theo [19 · Triển khai và vận hành](../08_DevOps/19_Van_hanh.md), thử lần lượt 5 người thật, 10, 50 và 100 phiên giả lập. Mỗi phiên có việc riêng, chạy thêm tình huống tranh chấp có chủ đích tách khỏi luồng thường. Ghi thời gian làm nóng, thời lượng, số yêu cầu, độ trễ và byte truyền. Chạy ba lượt mỗi mức giả lập với cùng cấu hình. Tần suất lưu, chuyển khung và thời lượng theo [TC-45](22_Test_cases.md#tc-45). Xếp n thời gian tăng dần, lấy vị trí làm tròn lên của 0,95 × n, đếm từ 1. Với 100 mẫu lấy mẫu thứ 95. Không lấy trung bình các p95 để kết luận.
 
-TC-20 đo khả năng làm việc cùng lúc của 5 người trong 30 phút. TC-45 đo riêng 5 người thật trong 10 phút và tải giả lập với tài khoản độc lập. TC-45 yêu cầu p95 lưu dưới 500 ms và 0 lỗi ở luồng thường. Đếm riêng yêu cầu xung đột phải bị chặn. Đọc lại nhãn, so mã nhiệm vụ, số event và phiên bản để phát hiện ghi sai dù phản hồi thành công. Tách độ trễ API khỏi thời gian giao diện hiển thị.
+Đếm riêng yêu cầu xung đột phải bị chặn. Đọc lại nhãn, so mã nhiệm vụ, số event và phiên bản để phát hiện ghi sai dù phản hồi thành công. Tách độ trễ API khỏi thời gian giao diện hiển thị.
 
 **Ví dụ kiểm tra cách tính.** Trong 100 lần lưu giả định, 95 lần mất 420 ms và 5 lần mất 800 ms. p95 là 420 ms. Nếu một lần ghi sai nhãn thì lượt này vẫn trượt. Với TC-33, chỉ cần một trong 50 lần bấm mất đúng 1.000 ms thì trượt dù p95 dưới ngưỡng.
 
 | Mã lượt | Người hoặc phiên | Loại, chế độ | Mẫu, phiên bản | Giây công | Đạt, lỗi | Chất lượng | Số đo hệ thống | Minh chứng |
 |---|---|---|---|---|---|---|---|---|
 | — | — | — | — | — | Chưa đo | — | — | — |
+
+<a id="khao-sat"></a>
+
+## Khảo sát người dùng
+
+Mời 5–8 người nếu có thể, ghi mức kinh nghiệm và vai. Xin đồng ý trước khi quan sát hoặc ghi màn hình. Dùng mã người thử, dữ liệu được cấp quyền hoặc mẫu tự tạo. Tránh ghi tên và màn hình chứa bí mật. Tách phần hướng dẫn khỏi phần đo thời gian.
+
+| Phút | Hoạt động trong một buổi 45 phút |
+|---|---|
+| 0–5 | Giới thiệu mục tiêu, xin phép, xác nhận quyền sử dụng mẫu |
+| 5–10 | Làm quen với dữ liệu và công cụ trên việc khác |
+| 10–25 | Mở việc, tạo hoặc sửa một loại nhãn, lưu, tìm lại và nộp |
+| 25–35 | Nhận góp ý hoặc duyệt theo vai, tìm vị trí lỗi và xử lý |
+| 35–45 | Trao đổi, xếp hạng khó khăn, xác nhận lại điều quan sát được |
+
+Phân bổ năm loại tác vụ giữa các buổi. Không bắt một người làm đủ năm nếu không đủ thời gian. Mốc 45 phút dành cho quan sát. Đo năng suất trong buổi riêng theo phần trên để tránh nhiễu từ trao đổi.
+
+### Phiếu ghi
+
+| Mã người | Vai, kinh nghiệm | Việc | Bước dừng trên 10 giây | Số lần cần trợ giúp | Kết quả | Nhận xét nguyên văn đã ẩn danh |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | Chưa khảo sát | — |
+
+Hỏi người dùng dấu hiệu nào cho thấy đã lưu, thao tác nào mất nhiều công, khi nào họ phải sửa gợi ý, và một thay đổi họ mong muốn nhất. Ghi điều quan sát được riêng với giả thuyết nguyên nhân. Không kết luận mức phổ biến chỉ từ vài người.
+
+### Chọn cải tiến
+
+Ưu tiên sai quyền, mất dữ liệu và lỗi chặn luồng trước. Với vấn đề khác, đếm số người gặp trên số đã thử cùng việc, thời gian mất thêm và công sức sửa. Chọn tối đa 5 việc cho một đợt theo kế hoạch nhóm. Mỗi việc gắn FR, TC, vai phụ trách và tiêu chí đo lại. Chỉ báo cáo hiệu quả khi có số đo trước và sau ở cùng điều kiện, ghi cả kết quả xấu hơn.
+
+Ví dụ, nhiều người không biết việc đã lưu hay chưa thì thử hiện phiên bản và giờ lưu. Đo lại với cùng nhóm và mẫu tương đương: số lần bấm lưu lặp, số người phải hỏi và tỷ lệ tìm đúng bản sau khi mở lại.

@@ -1,6 +1,6 @@
 # 03 · Đặc tả chức năng và truy vết yêu cầu
 
-[Tất cả vai trò](../README.md) · [Thư mục này](README.md)
+[Mục lục](../README.md)
 
 Mở từ một mã yêu cầu để tìm người thao tác, đầu vào, kết quả và bài kiểm tra. Bảng dưới dùng mã gốc để nhóm đang làm việc không phải đổi tên. FR-16 chia thành năm loại. FR-17 là yêu cầu tổng hợp, đánh giá qua từng chức năng con.
 
@@ -17,7 +17,7 @@ Mở từ một mã yêu cầu để tìm người thao tác, đầu vào, kết
 
 ## Tra cứu yêu cầu
 
-Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là v0.5, 2 là v1.0. Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi tình trạng thực hiện theo mẫu tại [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md).
+Cột **Tuần** của FR là mốc kiểm thử dự kiến, số 1 ứng với v0.5, số 2 ứng với v1.0. Cột căn cứ của NFR giải thích cách chọn ngưỡng. Đây là tiêu chí thiết kế. Ghi kết quả thử vào [phiếu nghiệm thu](../09_QA/Mau_nghiem_thu.csv) theo hướng dẫn ở [mục 22](../09_QA/22_Test_cases.md).
 
 | Mã | Hành vi hoặc thuộc tính | Tiêu chí | Tuần | Kiểm tra |
 |---|---|---|---|---|
@@ -77,9 +77,11 @@ Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là
 | NFR-09 | Tải 100 phiên độc lập | Mỗi phiên lưu 10 giây/lần và đổi khung 5 giây/lần. p95 lưu dưới 500 ms, 0 lỗi, đọc lại đúng | Mức đỉnh đổi khung mỗi giây báo riêng | [TC-45](../09_QA/22_Test_cases.md#tc-45) |
 | NFR-10 | Truyền đám mây điểm | Thử PCD binary_compressed theo mục 14. Tối đa 800.000 byte mỗi khung 160.000 điểm, giữ thứ tự gốc | Dự toán 128 Mbps ở mức chuẩn và 640 Mbps ở mức đỉnh, chỉ tính dữ liệu điểm | [TC-43](../09_QA/22_Test_cases.md#tc-43) |
 
+<a id="hien-trang"></a>
+
 ## Hiện trạng ngày 31/12/2026
 
-Đọc từ mã và minh chứng. “Có” nghĩa là chức năng đã chạy, chưa có nghĩa ca thử chính thức đã đạt.
+Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩa là chức năng chạy được, chưa có nghĩa ca thử chính thức đã đạt. Chỉ Lead cập nhật bảng, sau mỗi lần gộp. Các trang khác dẫn về đây, không chép lại.
 
 | Nhóm | Đã có | Còn thiếu |
 |---|---|---|
@@ -95,11 +97,11 @@ Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
 | Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, đã thử 79/79. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên |
 
-FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead sẽ chốt cách chạy.
+Các điểm của yêu cầu còn chờ quyết định nằm ở [mục 01](01_Yeu_cau.md#cho-chot).
 
 ## Danh sách ý tưởng
 
-Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: làm tất cả. Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR.
+Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức năng nhóm H thấy thiếu khi so với CVAT, Xtreme1 và các công cụ khác. Lead chốt ngày 31/12/2026: làm tất cả. Ý tưởng không có mã FR hoặc TC thì người làm viết bài thử trong cùng PR. Chữ cái đầu của mã ý tưởng chỉ nhóm chức năng, không phải khu A–F ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
 
 | Mã | Ý tưởng | Tình trạng |
 |---|---|---|
@@ -167,4 +169,4 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 
 - FR-17 là mục tổng hợp. Trong 52 dòng yêu cầu có 51 dòng đối chiếu trực tiếp với ca thử. Báo riêng tiến độ 15 yêu cầu con của FR-17, không tính lại thành một ca thứ 51.
 - FR-28 yêu cầu từng lần bấm dưới 1 giây. TC-33 báo cả thời gian lớn nhất và p95. Chỉ một lần từ 1 giây trở lên cũng khiến ca này không đạt.
-- FR-11 về duyệt theo tỷ lệ chỉ được thử trong dự án tách biệt. Mặc định mọi việc đều phải qua hai vòng. Đã viết theo [quy tắc đề xuất](02_Nghiep_vu.md#lấy-mẫu-vòng-duyệt-2), đã qua bài thử máy chủ, chờ Lead duyệt quy tắc.
+- FR-11 về duyệt theo tỷ lệ chỉ được thử trong dự án tách biệt. Mặc định mọi việc đều phải qua hai vòng. Đã viết theo [quy tắc đề xuất](02_Nghiep_vu.md#lay-mau-vong-2), đã qua bài thử máy chủ, chờ Lead duyệt quy tắc.
