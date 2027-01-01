@@ -8,7 +8,7 @@ name: vam
 # On your own machine nothing has to be set: only this machine can open the ports, and the values below are
 # for local use. Once VAM_BIND opens VAM to other machines, Compose refuses to start without a full .env.
 x-shared-check:
-  secrets: "${VAM_BIND:+${VAM_MYSQL_ROOT_PASSWORD:?Set it in .env, see .env.example}${VAM_MYSQL_PASSWORD:?Set it in .env, see .env.example}${VAM_MINIO_PASSWORD:-vam-local}${VAM_JWT_SECRET:-vam-local-only-not-for-a-shared-server-0123456789abcdef0123456789abcdef}${VAM_LEADS:?Set it in .env, see .env.example}${VAM_REGISTER_ENABLED:?Set it in .env, see .env.example}}"
+  secrets: "${VAM_BIND:+${VAM_MYSQL_ROOT_PASSWORD:?Set it in .env, see .env.example}${VAM_MYSQL_PASSWORD:?Set it in .env, see .env.example}${VAM_MINIO_PASSWORD:?Set it in .env, see .env.example}${VAM_JWT_SECRET:?Set it in .env, see .env.example}${VAM_LEADS:?Set it in .env, see .env.example}${VAM_REGISTER_ENABLED:?Set it in .env, see .env.example}}"
 
 services:
   nginx:

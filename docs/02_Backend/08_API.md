@@ -207,7 +207,7 @@ Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16
 
 ### Việc 15 · Tệp điểm của khung và mã cá thể
 
-Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, cùng mã khóa như việc 13. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Lúc tải lên, máy chủ kiểm tra khung thuộc việc, giải nén được và độ dài chia hết cho 4, rồi trả `upload_id` và `content_type`. Tệp nén tối đa 20 MB, sau giải nén tối đa 5 triệu điểm. Lúc gắn tệp vào nhãn mới so độ dài với số điểm của khung và so khung đã ghi lúc tải lên. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
+Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, `X-VAM-Lease-Id: l-15`. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Lúc tải lên, máy chủ kiểm tra khung thuộc việc, giải nén được và độ dài chia hết cho 4, rồi trả `upload_id` và `content_type`. Tệp nén tối đa 20 MB, sau giải nén tối đa 5 triệu điểm. Lúc gắn tệp vào nhãn mới so độ dài với số điểm của khung và so khung đã ghi lúc tải lên. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
 
 ```json
 {"client_op":"create-15","lease_id":"l-15","task_rev":2,"ops":[{"op":"create","base_rev":0,"id":"p17","kind":"points3d","frame":42,"class":"vehicle","track":"xe-17","source":"manual","data":{"cloud":"c42","instance":17,"point_count":3}}],"point_files":[{"frame":42,"upload_id":"up-15-42"}]}
