@@ -104,5 +104,6 @@ Repo này công khai. Không đưa lên mật khẩu, khóa API, email, địa c
 | Ảnh hưởng tới khu khác | Khu F gọi thêm một hàm khi có thay đổi |
 | Câu lệnh SQL | Không có. Nếu có thì dán vào đây, Lead đặt số migration |
 | Còn thiếu | Trang mặt nạ và 3D |
+| Góp ý được xử lý | `Closes #12` nếu sửa xong, `Refs #12` nếu mới sửa một phần. Xem [Góp ý](../Gop_y.md) |
 
 Người xem lại chạy đúng các bước trong **Cách thử**, thử thêm trường hợp sai quyền và mất mạng nếu có lưu dữ liệu. Thay đổi vùng vẽ thì kèm ảnh từ dữ liệu giả lập. Phép tính hình học thì ghi sai số lớn nhất.

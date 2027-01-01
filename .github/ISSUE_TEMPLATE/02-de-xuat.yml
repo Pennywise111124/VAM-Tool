@@ -1,0 +1,68 @@
+name: Đề xuất
+description: Muốn thêm chức năng hoặc đổi cách dùng cho nhanh hơn, dễ hơn.
+title: "[Đề xuất] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Repo này công khai, ai cũng xem được.** Không đưa lên mật khẩu, email, địa chỉ máy chung hoặc ảnh có dữ liệu Waymo.
+        Lỗi lộ dữ liệu, xem hoặc sửa được việc của người khác thì nhắn riêng Lead, không gửi ở đây.
+        Viết tiếng Việt bình thường. Mỗi mục chỉ ghi một ý. Xem thêm [hướng dẫn](https://github.com/Pennywise111124/VAM-Tool/blob/main/docs/Gop_y.md).
+  - type: dropdown
+    id: trang
+    attributes:
+      label: Ở trang nào
+      options:
+        - 2D, hộp và hình vẽ trên ảnh
+        - 2D Segmentation, mặt nạ
+        - 3D, hộp trên đám mây điểm
+        - 3D Segmentation, nhãn điểm
+        - HD Map
+        - My tasks
+        - Datasets
+        - Projects, tạo việc và giao việc
+        - Duyệt, góp ý và cảnh báo QC
+        - Export, xuất gói
+        - Đăng nhập, Accounts
+        - Cài đặt và chạy VAM
+        - Khác
+    validations:
+      required: true
+  - type: textarea
+    id: kho_khan
+    attributes:
+      label: Đang vướng ở đâu
+      description: Ghi việc đang làm và chỗ mất thời gian.
+      placeholder: |
+        Đổi lớp cho 20 hộp phải bấm từng hộp một.
+    validations:
+      required: true
+  - type: textarea
+    id: mong_muon
+    attributes:
+      label: Mong muốn thế nào
+      description: Đã thấy ở CVAT, Xtreme1 hay công cụ khác thì ghi tên công cụ và tên nút.
+      placeholder: |
+        Chọn nhiều hộp rồi đổi lớp một lần.
+    validations:
+      required: true
+  - type: dropdown
+    id: muc_do
+    attributes:
+      label: Mức cần thiết
+      options:
+        - Rất cần, gặp ở hầu hết các khung
+        - Nên có, gặp thường xuyên
+        - Có thì tốt
+    validations:
+      required: true
+  - type: checkboxes
+    id: cam_ket
+    attributes:
+      label: Trước khi gửi
+      options:
+        - label: Nội dung và ảnh không có mật khẩu, email, địa chỉ máy chung hay dữ liệu Waymo.
+          required: true
+        - label: Tôi đã tìm trong danh sách Issues và chưa thấy mục nào giống.
+          required: true

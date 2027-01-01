@@ -79,4 +79,4 @@ Soát sai lớp nhanh hơn bằng nút **Labels by class** ở trang chi tiết 
 - Mất mạng thì giữ tab, chờ kết nối rồi bấm lưu lại. Đóng hoặc tải lại tab trước khi báo đã lưu thì mất phần chưa lưu, vì phần mềm chưa giữ nháp trên máy.
 - Nếu có người lưu xen, trang chuyển sang chỉ xem và nêu lý do. Ghi lại phần của mình rồi tải lại trang. Chưa có màn hình so hai bản.
 - Khung không tải được thì trang ở lại khung cũ. Kiểm tra mạng rồi chuyển khung lại.
-- Khi báo lỗi, cung cấp mã việc, khung, thời điểm, thao tác cuối và thông báo. Không gửi mật khẩu hoặc ảnh thật ra ngoài phạm vi được phép.
+- Gặp lỗi hoặc muốn đổi cách dùng thì gửi theo [hướng dẫn góp ý](../Gop_y.md): mã việc, khung, thời điểm, thao tác cuối và thông báo. Không gửi mật khẩu, ảnh có dữ liệu Waymo hoặc địa chỉ máy chung.

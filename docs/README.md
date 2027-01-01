@@ -23,6 +23,7 @@ Mỗi nội dung có một trang quyết định. Thấy trang khác ghi lệch 
 | Vai, quyền, các bước duyệt | [02](01_PM_BA/02_Nghiep_vu.md) |
 | Yêu cầu FR, NFR và danh sách ý tưởng | [03](01_PM_BA/03_Chuc_nang.md) |
 | Phạm vi và cách ghép | [04](01_PM_BA/04_Ke_hoach.md) |
+| Gửi và xử lý góp ý khi dùng thử | [Góp ý](Gop_y.md) |
 | Bảng dữ liệu | [07](02_Backend/07_Co_so_du_lieu.md) |
 | API và mã lỗi | [08](02_Backend/08_API.md) |
 | Dạng lưu nhãn và gói xuất | [09](03_Data/09_Du_lieu.md), riêng bản đồ ở [15](06_Geometry_HDMap/15_HDMap.md) |
