@@ -1,0 +1,99 @@
+name: Báo lỗi
+description: VAM chạy sai, báo lỗi hoặc không làm được việc đáng ra làm được.
+title: "[Lỗi] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Repo này công khai, ai cũng xem được.** Không đưa lên mật khẩu, email, địa chỉ máy chung hoặc ảnh có dữ liệu Waymo.
+        Lỗi lộ dữ liệu, xem hoặc sửa được việc của người khác thì nhắn riêng Lead, không gửi ở đây.
+        Viết tiếng Việt bình thường. Mỗi mục chỉ ghi một ý. Xem thêm [hướng dẫn](https://github.com/Pennywise111124/VAM-Tool/blob/main/docs/Gop_y.md).
+  - type: dropdown
+    id: trang
+    attributes:
+      label: Ở trang nào
+      options:
+        - 2D, hộp và hình vẽ trên ảnh
+        - 2D Segmentation, mặt nạ
+        - 3D, hộp trên đám mây điểm
+        - 3D Segmentation, nhãn điểm
+        - HD Map
+        - My tasks
+        - Datasets
+        - Projects, tạo việc và giao việc
+        - Duyệt, góp ý và cảnh báo QC
+        - Export, xuất gói
+        - Đăng nhập, Accounts
+        - Cài đặt và chạy VAM
+        - Khác
+    validations:
+      required: true
+  - type: textarea
+    id: cac_buoc
+    attributes:
+      label: Các bước gặp lại
+      description: Ghi lần lượt từng thao tác để người khác làm theo là gặp lại lỗi.
+      placeholder: |
+        1. Mở việc hộp 2D, khung 12
+        2. Vẽ một hộp, bấm Ctrl+S
+        3. Bấm mũi tên phải sang khung 13
+    validations:
+      required: true
+  - type: textarea
+    id: thuc_te
+    attributes:
+      label: Điều đã xảy ra
+      description: Chép lại thông báo lỗi nếu có. Ảnh thì kéo thả vào ô này, chỉ dùng ảnh từ dữ liệu tự tạo.
+      placeholder: |
+        Hộp vừa vẽ biến mất, trang báo ...
+    validations:
+      required: true
+  - type: textarea
+    id: mong_muon
+    attributes:
+      label: Đáng ra phải thế nào
+      description: Một câu là đủ.
+      placeholder: |
+        Hộp ở khung 12 vẫn còn khi quay lại.
+    validations:
+      required: true
+  - type: dropdown
+    id: muc_do
+    attributes:
+      label: Mức độ
+      options:
+        - Nghiêm trọng, mất nhãn hoặc nhãn bị sai sau khi lưu
+        - Lớn, không làm tiếp được việc chính
+        - Vừa, vẫn làm được bằng cách khác
+        - Nhỏ, chữ, màu, vị trí nút
+    validations:
+      required: true
+  - type: dropdown
+    id: tan_suat
+    attributes:
+      label: Có gặp lại không
+      options:
+        - Lần nào làm cũng gặp
+        - Lúc gặp lúc không
+        - Mới gặp một lần
+        - Chưa thử lại
+    validations:
+      required: true
+  - type: input
+    id: moi_truong
+    attributes:
+      label: Mã việc, thời điểm, trình duyệt
+      description: Ghi cả nơi đang dùng là máy chung hay máy của mình. Không ghi địa chỉ máy chung.
+      placeholder: Việc 123, khung 12, 14:20 ngày 02/01, Chrome, máy chung
+    validations:
+      required: false
+  - type: checkboxes
+    id: cam_ket
+    attributes:
+      label: Trước khi gửi
+      options:
+        - label: Nội dung và ảnh không có mật khẩu, email, địa chỉ máy chung hay dữ liệu Waymo.
+          required: true
+        - label: Tôi đã tìm trong danh sách Issues và chưa thấy mục nào giống.
+          required: true
