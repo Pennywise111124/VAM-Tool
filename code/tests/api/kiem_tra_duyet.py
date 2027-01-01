@@ -91,6 +91,17 @@ t = new_task(seq, "box2d", M, team); submit(t); step(t, "approve", R1); report(t
 act(t, issues(t)[0]["issue_id"], "answer", A, lease_id=lease(t)); submit(t); expect("Người khác duyệt vòng 1", step(t, "approve", T["ngoai"]), 200, "OK"); act(t, issues(t)[0]["issue_id"], "close", R1); r = expect("Lượt mới có hai người khác nhau nên nghiệm thu được", step(t, "approve", R1), 200, "OK"); check("Đã nghiệm thu", state(t) == "accepted")
 for who, name in extra: role(who, name, False)
 
+print("-- Người duyệt bị thu vai")
+for who, name in (("duyet1", "review1"), ("duyet2", "review2")):
+    t = new_task(seq, "box2d", M, team); role(who, name, False)
+    try: expect(f"{who} mất vai thì chưa nộp được", submit(t), 409, "INVALID_STATE"); check("Việc vẫn ở người gán", state(t) == "annotating")
+    finally: role(who, name, True)
+    expect("Có vai lại thì nộp được", submit(t), 200, "OK")
+role("duyet2", "review2", False)
+try: expect("Người duyệt 2 mất vai sau khi nộp thì vòng 1 chưa chuyển tiếp", step(t, "approve", R1), 409, "INVALID_STATE"); check("Việc vẫn ở vòng 1", state(t) == "review1")
+finally: role("duyet2", "review2", True)
+expect("Có vai lại thì chuyển được", step(t, "approve", R1), 200, "OK")
+
 print("-- TC-04, 20 việc đủ năm loại")
 # Một đoạn chỉ có một việc bản đồ, kể cả việc đã hủy. Chạy lại bài này thì dùng việc hộp thay cho việc bản đồ.
 has_map = sql(f"SELECT COUNT(*) FROM vam_task WHERE sequence_id={seq} AND kind='lane';") != "0"

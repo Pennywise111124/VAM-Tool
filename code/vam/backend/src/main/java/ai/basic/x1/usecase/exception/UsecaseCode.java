@@ -25,6 +25,7 @@ public enum UsecaseCode {
     // User
     USERNAME_AND_PASSWORD_NOT_MATCH("USERNAME_AND_PASSWORD_NOT_MATCH", "Username and password not match"),
 
+    PASSWORD_CHANGE_REQUIRED("PASSWORD_CHANGE_REQUIRED", "Choose your own password before you log in"),
     LOGIN_STATUS_TIMEOUT("LOGIN_STATUS_TIMEOUT", "User login status timeout"),
 
     USER_EXIST("USER_EXIST", "User already existed"),

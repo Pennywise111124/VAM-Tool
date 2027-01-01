@@ -45,6 +45,14 @@ export function loginApi(params: LoginParams, mode: ErrorMessageMode = 'modal') 
   );
 }
 
+/** Replaces the temporary password from a lead and logs in */
+export function firstPasswordApi(params: LoginParams & { newPassword: string }) {
+  return defHttp.post<LoginResultModel>(
+    { url: `${Api.AUTH}/first-password`, params },
+    { errorMessageMode: 'none' },
+  );
+}
+
 /**
  * @description: getUserInfo
  */

@@ -17,4 +17,5 @@ export function init(App: DefineComponent<{}, {}, any>) {
     app.mount('#app');
 }
 
-init(App);
+// VAM has no tasks for text, so nothing is drawn here.
+location.replace('/#/datasets/list');

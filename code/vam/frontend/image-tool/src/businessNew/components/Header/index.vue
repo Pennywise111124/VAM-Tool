@@ -1,7 +1,8 @@
 <template>
   <div class="tool-header" :class="{ 'vam-header': bsState.vam }">
     <div class="header-left">
-      <Close :label="bsState.vam ? 'Close' : editor.lang('Close')"  @onClose="onFlowAction(FlowAction.close)" />
+      <button v-if="bsState.vam" type="button" class="vam-act" :disabled="bsState.doing.saving" @click="onFlowAction(FlowAction.close)"><CloseOutlined /> Close</button>
+      <Close v-else :label="editor.lang('Close')" @onClose="onFlowAction(FlowAction.close)" />
       <InfoData v-if="!bsState.vam" v-bind="{ dataInfo }" />
       <VamStatus><InfoData :data-info="{ ...dataInfo, name: 'Frame ' + (editor.getCurrentFrame()?.vamFrame ?? '') }" /></VamStatus>
     </div>
@@ -77,6 +78,7 @@
 <script setup lang="ts">
   import { useFullscreen } from '@vueuse/core';
   import { Tooltip } from 'ant-design-vue';
+  import { CloseOutlined } from '@ant-design/icons-vue';
   import { useInjectBSEditor } from '../../context';
   import { FlowAction } from '../../types';
   import { Event as EditorEvent } from 'image-editor';
@@ -142,7 +144,8 @@
       color: #fff;
       background: #1e1f22;
       .header-left { flex: 1; min-width: 0; gap: 12px; }
-      .close-btn { font-size: 20px; color: #bec1ca; }
+      .vam-act { margin: 0; }
+      .header-left > .vam-act { position: relative; z-index: 999; }
     }
     .header-right {
       display: flex;

@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-10px">
     <div class="related__select">
       <div class="related__select-ontology">
-        <span>Ontology</span>
+        <span>Class set</span>
         <Select :value="props.ontologyId" @change="handleChangeOntology">
           <Select.Option v-for="item in ontologyList" :key="item.id" :value="item.id">
             <Tooltip :title="item.name">

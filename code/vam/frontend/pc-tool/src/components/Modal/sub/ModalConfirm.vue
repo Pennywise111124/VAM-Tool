@@ -4,30 +4,25 @@
         <div style="font-size: 14px; line-height: 24px"> {{ data.subContent }}</div>
 
         <div style="text-align: right; margin-top: 20px">
-            <a-button
-                v-if="iConfig.btns.includes('ok')"
-                type="primary"
-                style="width: 100px; margin-left: 10px"
-                @click="onOk"
-            >
-                {{ vamDialog ? 'OK' : iConfig.okText }}
+            <a-button v-if="iConfig.btns.includes('discard')" @click="onCancel">
+                {{ vamDialog ? 'Cancel' : iConfig.cancelText }}
             </a-button>
             <a-button
                 v-if="iConfig.btns.includes('discard')"
                 danger
                 ghost
+                style="margin-left: 10px"
                 @click="onDiscard"
-                style="width: 100px; margin-left: 10px"
             >
                 {{ vamDialog ? 'Discard changes' : iConfig.discardText }}
             </a-button>
             <a-button
-                v-if="iConfig.btns.includes('discard')"
-                type="default"
-                @click="onCancel"
-                style="width: 100px; margin-left: 10px"
+                v-if="iConfig.btns.includes('ok')"
+                type="primary"
+                style="min-width: 80px; margin-left: 10px"
+                @click="onOk"
             >
-                {{ vamDialog ? 'Cancel' : iConfig.cancelText }}
+                {{ iConfig.okText }}
             </a-button>
         </div>
     </div>

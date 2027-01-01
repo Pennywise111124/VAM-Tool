@@ -1,8 +1,10 @@
 <template>
     <div class="pc-flow">
         <div class="item-wrap">
-            <span :class="blocking ? 'close disable' : 'close'" @click="blocking ? null : onClose()"
-                ><CloseOutlined /><span style="margin-left: 4px">{{ bsState.vamMessage ? 'Close' : $$('btn-close') }}</span></span
+            <!-- A task that is slow to load, or that plays, can still be left. -->
+            <button v-if="bsState.query.vamTaskId" type="button" class="vam-act" :disabled="bsState.saving" @click="onClose"><CloseOutlined /> Close</button>
+            <span v-else :class="blocking ? 'close disable' : 'close'" @click="blocking ? null : onClose()"
+                ><CloseOutlined /><span style="margin-left: 4px">{{ $$('btn-close') }}</span></span
             >
             <template v-if="bsState.vamMessage && editor.vam">
                 <a class="vam-act" href="/#/vam-tasks/mine">My tasks</a>

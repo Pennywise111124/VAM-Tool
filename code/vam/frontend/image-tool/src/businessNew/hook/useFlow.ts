@@ -1,4 +1,5 @@
 import * as pageHandler from '../pages';
+import { FlowAction } from '../types';
 import { useInjectBSEditor } from '../context';
 import Event from '../configs/event';
 import useQuery from './useQuery';
@@ -41,7 +42,8 @@ export default function UseFlow() {
   }
   function initFlowEvent() {
     editor.on(Event.FLOW_ACTION, async (action, data) => {
-      if (bsState.blocking) return;
+      // A task that is slow to load can still be left. The button itself waits for a save.
+      if (bsState.blocking && !(bsState.vam && action === FlowAction.close)) return;
       console.log('action', action);
       handler.onAction(action, data);
     });

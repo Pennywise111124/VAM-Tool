@@ -56,7 +56,7 @@ public class VamAccountController {
     }
 
     /**
-     * Gives someone an account while open registration stays off.
+     * Gives someone an account while open registration stays off. The password is temporary, see POST /user/first-password.
      */
     @PostMapping("/accounts")
     @ResponseStatus(HttpStatus.CREATED)
@@ -64,7 +64,7 @@ public class VamAccountController {
         access.requireLead(user.getId());
         UserBO created;
         try {
-            created = users.create(request.getUsername(), request.getPassword());
+            created = users.create(request.getUsername(), request.getPassword(), true);
         } catch (UsecaseException | DuplicateKeyException e) {
             throw VamErrors.state("The account already exists", Map.of("username", request.getUsername()));
         }

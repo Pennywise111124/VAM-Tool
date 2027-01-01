@@ -12,6 +12,7 @@
         <div class="editor-wrap">
           <MainView>
             <ObjectText />
+            <VamIssues v-if="editor.bsState.vam?.kind === 'box2d'" />
             <EditClass v-if="!vamRoute"/>
             <MouseHelp />
           </MainView>
@@ -22,8 +23,8 @@
           <FrameLine />
         </div>
       </div>
-      <template #operation><VamPanel :mask="maskRef" v-if="editor.bsState.vam?.kind" /><Operation v-else /></template>
-      <template #mask><Loading /></template>
+      <template #operation><VamPanel :mask="maskRef" v-if="editor.bsState.vam?.kind" /><Operation v-else-if="!vamRoute" /></template>
+      <template #mask><Loading /><OpenFailure v-if="vamRoute" /></template>
     </Layout>
     <Mask v-show="false"></Mask>
     <Modal />
@@ -32,6 +33,7 @@
 
 <script setup lang="ts">
   import VamRail from '../../../shared/VamRail.vue';
+  import OpenFailure from '../../../shared/OpenFailure.vue';
   import VamSettings from '../../../shared/VamSettings.vue';
   import { ref, nextTick, onMounted, watch } from 'vue';
   import { useProvideBSEditor } from './context';
@@ -42,6 +44,7 @@
   import Mask from './components/Mask/index.vue';
   import VamFrames from './vam/VamFrames.vue';
   import VamPanel from './vam/VamPanel.vue';
+  import VamIssues from './vam/VamIssues.vue';
   import VamMask from './vam/VamMask.vue';
   import VamDisplay from './vam/VamDisplay.vue';
   import { useDisplay } from './vam/display';

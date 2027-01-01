@@ -115,20 +115,6 @@
           Items
           <span class="data">{{ calcCount(props.data.itemCount) }} </span>
         </div>
-        <div class="type-count">
-          <div class="type-item" :title="'Annotated: ' + (props.data.annotatedCount ?? 0)">
-            <SvgIcon name="annotated" />
-            <span class="data">{{ calcCount(props.data.annotatedCount) }}</span>
-          </div>
-          <div class="type-item" :title="'Not annotated: ' + (props.data.notAnnotatedCount ?? 0)">
-            <SvgIcon name="notAnnotated" />
-            <span class="data">{{ calcCount(props.data.notAnnotatedCount) }}</span>
-          </div>
-          <div class="type-item" :title="'Invalid: ' + (props.data.invalidCount ?? 0)">
-            <SvgIcon name="invalid" />
-            <span class="data">{{ calcCount(props.data.invalidCount) }}</span>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -153,7 +139,7 @@
   import imageEmpty from '/@/assets/images/dataset/imageEmpty.png';
   import textEmpty from '/@/assets/images/dataset/textEmpty.png';
   import textImg from '/@/assets/images/dataset/textImg.png';
-  import Icon, { SvgIcon } from '/@/components/Icon';
+  import Icon from '/@/components/Icon';
   import { setDatasetBreadcrumb } from '/@/utils/business';
   const [renameRegister, { openModal: openRenameModal }] = useModal();
   const [deleteRegister, { openModal: openDeleteModal }] = useModal();

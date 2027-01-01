@@ -2,7 +2,7 @@
   <BasicModal
     v-bind="$attrs"
     @register="registerModal"
-    title="Copy from Ontology Center"
+    title="Copy from class library"
     centered
     destroyOnClose
     @cancel="handleCancel"
@@ -15,7 +15,7 @@
     <div class="copy__modal">
       <div class="flex items-center mb-15px justify-end">
         <Button type="primary" @click="handleCopyAll" :disabled="isDisabled">
-          <span>Copy Entire Ontology</span>
+          <span>Copy the entire class set</span>
         </Button>
       </div>
       <div class="ontology__list wrapper-outer">
@@ -33,7 +33,7 @@
             <img src="../../../../../assets/images/class/empty-ontology.png" alt="" />
             <div class="tip">
               There is ontology of this Dataset type available. You can go to
-              <span class="high_light" @click="handleToOntology"> Ontology Center</span>
+              <span class="high_light" @click="handleToOntology"> class library</span>
               to create a new one.
             </div>
           </div>

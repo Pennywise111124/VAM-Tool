@@ -2,7 +2,7 @@
 
 VAM phát triển từ Xtreme1 v0.9.3, sửa trực tiếp frontend Vue 3 và backend Spring Boot. Mã E trong các trang là số liệu đo ở Phase 1, mã K là các bước dựng khung. Minh chứng của hai loại mã này nằm ở repo báo cáo của nhóm.
 
-**Hiện trạng ngày 31/12/2026.** Hình 2D, mặt nạ 2D và hộp 3D đã đi hết luồng: giao việc, gán, hai vòng duyệt, nghiệm thu, xuất và nhập lại. Nhãn điểm 3D, HD Map, QC tự động và AI trong việc VAM chưa có. Đích là đủ mọi chức năng ở [mục 03](01_PM_BA/03_Chuc_nang.md).
+**Hiện trạng ngày 31/12/2026.** Hình 2D, mặt nạ 2D và hộp 3D đã đi hết luồng: giao việc, gán, hai vòng duyệt, nghiệm thu, xuất và nhập lại. QC tự động cho hộp 2D và 3D đã đo trên ba đoạn Waymo và đã qua bài thử máy chủ, chưa đo trên nhãn do nhóm gán. Việc 3D Segmentation và HD Map mới mở được để xem, chưa vẽ và lưu. AI trong việc VAM chưa có. Đích là đủ mọi chức năng ở [mục 03](01_PM_BA/03_Chuc_nang.md).
 
 ## Người mới đọc theo thứ tự này
 

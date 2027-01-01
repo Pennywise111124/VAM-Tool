@@ -66,13 +66,29 @@ public class VamTaskUseCase {
         } else if (request.getBoxMode() != null) {
             throw VamErrors.param("box_mode is only for box tasks");
         }
+        var id = insert(planOf(request), request.getSequenceId(), request.getKind(), first, last, boxMode, userId);
+        return result("task_id", id, "state", "unassigned", "task_rev", 1);
+    }
+
+    /**
+     * A task for the person who opened the data. It has no reviewers yet. For callers that have checked who may do this.
+     */
+    long start(long sequenceId, String kind, int first, int last, long userId) {
+        var id = insert(planOf(new ChangePlan()), sequenceId, kind, first, last, BOX_KINDS.contains(kind) ? "interpolate" : null, userId);
+        jdbc.update("INSERT INTO vam_assignment (task_id, user_id, role, from_at) VALUES (:t, :u, 'annotator', UTC_TIMESTAMP(6))", Map.of("t", id, "u", userId));
+        jdbc.update("UPDATE vam_task SET state = 'annotating', rev = 2 WHERE id = :t", Map.of("t", id));
+        event(id, userId, "assign", "unassigned", "annotating", null, 2, null);
+        return id;
+    }
+
+    private long insert(MapSqlParameterSource plan, long sequenceId, String kind, int first, int last, String boxMode, long userId) {
         var key = new GeneratedKeyHolder();
         jdbc.update("INSERT INTO vam_task (sequence_id, kind, first_idx, last_idx, box_mode, due_on, priority, note, created_at) VALUES (:s, :k, :f, :l, :b, :d, :p, :n, UTC_TIMESTAMP(6))",
-                planOf(request).addValue("s", request.getSequenceId()).addValue("k", request.getKind())
+                plan.addValue("s", sequenceId).addValue("k", kind)
                         .addValue("f", first).addValue("l", last).addValue("b", boxMode), key);
         var id = key.getKey().longValue();
         event(id, userId, "create", null, "unassigned", null, 1, null);
-        return result("task_id", id, "state", "unassigned", "task_rev", 1);
+        return id;
     }
 
     /**
@@ -134,13 +150,15 @@ public class VamTaskUseCase {
             throw VamErrors.state("User " + request.getReviewer2() + " passed round 1 and cannot do round 2 as well", about);
         }
         var first = "unassigned".equals(task.getState());
-        if (!first && StrUtil.isBlank(request.getReason())) {
-            throw VamErrors.param("reason is required when changing people");
-        }
         // Only rows that change are touched, by key. Searching for missing rows with a write would lock the gaps that other tasks insert into.
         var held = new LinkedHashMap<String, Map<String, Object>>();
         jdbc.queryForList("SELECT id, role, user_id FROM vam_assignment WHERE task_id = :t AND is_current = 1", Map.of("t", taskId))
                 .forEach(row -> held.put((String) row.get("role"), row));
+        // Giving a task its first reviewers changes nobody.
+        var replaced = held.entrySet().stream().anyMatch(entry -> !entry.getValue().get("user_id").equals(wanted.get(entry.getKey())));
+        if (replaced && StrUtil.isBlank(request.getReason())) {
+            throw VamErrors.param("reason is required when changing people");
+        }
         var changing = new LinkedHashMap<>(wanted);
         changing.entrySet().removeIf(entry -> held.containsKey(entry.getKey()) && entry.getValue().equals(held.get(entry.getKey()).get("user_id")));
         // Close every row that changes before adding new ones, so that two people can swap roles.
@@ -149,10 +167,16 @@ public class VamTaskUseCase {
         changing.forEach((role, person) -> jdbc.update("INSERT INTO vam_assignment (task_id, user_id, role, from_at) VALUES (:t, :u, :r, UTC_TIMESTAMP(6))",
                 Map.of("t", taskId, "r", role, "u", person)));
         var state = first ? "annotating" : task.getState();
-        var rev = task.getRev() + 1;
-        jdbc.update("UPDATE vam_task SET state = :s, rev = :v, lease_owner = NULL, lease_until = NULL, lease_id = NULL, session_ref = NULL, tab_id = NULL WHERE id = :t",
-                Map.of("s", state, "v", rev, "t", taskId));
-        event(taskId, userId, first ? "assign" : "reassign", task.getState(), state, request.getReason(), rev, request.getClientOp());
+        // The annotator of a task without reviewers may be drawing now, and can go on.
+        var rev = first || replaced ? task.getRev() + 1 : task.getRev();
+        if (first || replaced) {
+            jdbc.update("UPDATE vam_task SET state = :s, rev = :v, lease_owner = NULL, lease_until = NULL, lease_id = NULL, session_ref = NULL, tab_id = NULL WHERE id = :t",
+                    Map.of("s", state, "v", rev, "t", taskId));
+        }
+        // The history only tells what happened: the same people again leaves no line.
+        if (first || !changing.isEmpty()) {
+            event(taskId, userId, first || !replaced ? "assign" : "reassign", task.getState(), state, request.getReason(), rev, request.getClientOp());
+        }
         var result = result("task_id", taskId, "task_rev", rev, "client_op", request.getClientOp(), "state", state,
                 "annotator", request.getAnnotator(), "reviewer1", request.getReviewer1(), "reviewer2", request.getReviewer2());
         operations.save(taskId, userId, request.getClientOp(), "assign", request, result);

@@ -7,6 +7,7 @@ import * as locale from './lang';
 import screenFull from 'screenfull';
 import { Modal } from 'ant-design-vue';
 import { SideRenderView } from 'pc-render';
+import { leaveEditor } from '../../../../shared/work';
 
 export default function useHeader() {
     let editor = useInjectEditor();
@@ -113,7 +114,8 @@ export default function useHeader() {
 
     async function unlockData() {
         if (editor.vam) {
-            await editor.vam.close();
+            await leaveEditor(editor.vam.lease);
+            return;
         } else if (editor.state.modeConfig.name !== 'view') {
             await api.unlockRecord(editor.bsState.recordId);
         }

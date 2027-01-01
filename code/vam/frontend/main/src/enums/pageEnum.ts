@@ -1,8 +1,6 @@
 export enum PageEnum {
   // basic login path
   BASE_LOGIN = '/login',
-  // google redirect
-  GOOGLE_REDIRECT = '/google',
   //
   RESET_PAGE = '/reset',
   // basic home path

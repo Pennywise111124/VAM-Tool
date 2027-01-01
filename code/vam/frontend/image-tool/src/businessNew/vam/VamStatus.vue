@@ -25,9 +25,10 @@
   import { useFullscreen } from '@vueuse/core';
   import { v4 as uuid } from 'uuid';
   import { vam as request, vamMessage } from '../../../../shared/vam';
-  import { atFrame, listTasks, myTurn, tools, editorUrl } from '../../../../shared/work';
+  import { requireReviewers, atFrame, listTasks, myTurn, tools, editorUrl } from '../../../../shared/work';
   import { icons } from '../../../../shared/icons';
   import { settingsOpen } from '../../../../shared/settings';
+  import { askBeforeSubmit } from '../../../../shared/quality';
   import { useInjectBSEditor } from '../context';
   import { refreshTab } from '../utils';
 
@@ -42,7 +43,7 @@
   });
 
   const busy = ref(false);
-  const pending = ref<{task_rev:number; client_op:string; lease_id:string}>();
+  const pending = ref<{task_rev:number; client_op:string; lease_id:string; reason?:string}>();
   const message = ref('');
   const showHelp = () => window.dispatchEvent(new Event('vam-help'));
   async function submit() {
@@ -57,16 +58,19 @@
         if (!session.state.editing || !session.lease.leaseId || editor.needSave()) {
           throw new Error('The drawing just changed or you lost the edit lock. Check it and save again.');
         }
+        await requireReviewers(session.taskId);
         const path = '/tasks/' + session.taskId;
         const [data, feedback] = await Promise.all([request('GET',path+'/annotations?interpolated=true'), request('GET',path+'/issues')]);
         if (feedback.issues.some((i:any) => i.state === 'open')) throw new Error('Answer the open issues before you submit. Open Issues in the top bar.');
+        const qc = await askBeforeSubmit(session.taskId,session.task.kind,session.taskRev);
+        if (!qc.go) return;
         if (data.task_rev !== session.taskRev || editor.needSave() || !session.state.editing || session.maskInProgress)
           throw new Error('The data has changed. Check it before you submit.');
         const blank = session.task.frames.map((f:any) => f.frame)
           .filter((n:number) => !data.labels.some((l:any) => atFrame(l,n)));
         if (!window.confirm((blank.length ? 'Frames without labels: ' + blank.join(', ') + '.\n' : '') +
           'Submit the saved version and go to the next task?')) return;
-        pending.value = {task_rev:session.taskRev,lease_id:session.lease.leaseId,client_op:uuid()};
+        pending.value = {task_rev:session.taskRev,lease_id:session.lease.leaseId,client_op:uuid(),...(qc.reason ? {reason:qc.reason} : {})};
         session.readOnly('Submitting',false);
       }
       try {

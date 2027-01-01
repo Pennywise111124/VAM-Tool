@@ -1,5 +1,5 @@
 ﻿Mốc đầu tiên,Mã ca,Mức,Yêu cầu,Tiêu chí đạt,Kết quả,Lần chạy,Ngày giờ,Người kiểm tra,Commit,Môi trường,Dữ liệu thử,Số lượt đạt / tổng,Thực tế,Minh chứng,Mã lỗi hoặc lý do bị chặn,Người xử lý,Ngày thử lại
-v0.5,TC-01,A,"FR-01, FR-03","Đăng nhập đúng thành công. Sai mật khẩu hoặc phiên hết hạn bị chặn. Sau đăng xuất, nút Back không làm lộ dữ liệu và yêu cầu dùng phiên cũ bị từ chối. Không thấy mật khẩu gốc.",Chưa chạy,,,,,,,,,,,,
+v0.5,TC-01,A,"FR-01, FR-03","Đăng nhập đúng thành công. Sai mật khẩu hoặc phiên hết hạn bị chặn. Sau đăng xuất, nút Back không làm lộ dữ liệu và yêu cầu dùng phiên cũ bị từ chối. Không thấy mật khẩu gốc. Mật khẩu tạm không cấp phiên nào và hết tác dụng sau khi đổi.",Chưa chạy,,,,,,,,,,,,
 v0.5,TC-02,A,"FR-02, FR-04","Mọi thao tác ghi ngoài dự án và xóa người dùng sai quyền bị chặn với 403. Không tạo tài khoản khi đã tắt đăng ký. Link cũ không trả byte tệp khi mất quyền. Người có hai vai tạo được góp ý tại B, không sửa được nhãn tại B và vẫn gán được ở A khi giữ khóa.",Chưa chạy,,,,,,,,,,,,
 v0.5,TC-03,A,FR-05,Từng cặp trùng bị từ chối. Ba người hợp lệ được giao đúng vai.,Chưa chạy,,,,,,,,,,,,
 v0.5,TC-04,A,FR-06,"20/20 công việc chuyển đúng bước, đúng người ở mọi lượt.",Chưa chạy,,,,,,,,,,,,

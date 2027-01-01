@@ -2,9 +2,9 @@
 
 [Toàn bộ vai trò](../README.md)
 
-Trong backend Spring Boot, thử sửa một hộp và kiểm tra xe thứ hai cùng khung còn nguyên trước khi tích hợp các công cụ khác.
+Khi sửa phần lưu nhãn, thử sửa một hộp và kiểm tra vật khác cùng khung còn nguyên. Giữ đúng quyền, khóa, phiên bản và việc gửi lại cùng một yêu cầu.
 
-**Xtreme1 v0.9.3.** Đọc `backend/src/main/java/ai/basic/x1`, bắt đầu từ controller và use case lưu nhãn.
+**Xtreme1 v0.9.3.** Mã VAM nằm trong `code/vam/backend/src/main/java/ai/basic/x1`. Đọc lần lượt `adapter/api/controller/vam`, `adapter/dto/vam`, `usecase/vam`. Bài thử Java đặt trong `backend/src/test/java/ai/basic/x1/usecase/vam` và chạy khi build.
 
 ## Tài liệu chính
 

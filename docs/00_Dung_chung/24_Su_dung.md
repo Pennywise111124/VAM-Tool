@@ -2,28 +2,32 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-**Luồng cần kiểm tra trên Xtreme1 đã tích hợp VAM.** Mở “My tasks” trên trang chính. Từ đó chọn nhiệm vụ để vào trình vẽ ảnh hoặc LiDAR theo phân công. Chuẩn bị tài khoản được Lead cấp và đúng mạng dự án. Tên nút dưới đây lấy từ bản ngày 31/12/2026. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Điểm 3D và làn chưa mở được.
+**Luồng cần kiểm tra trên Xtreme1 đã tích hợp VAM.** Mở “My tasks” trên trang chính. Từ đó chọn nhiệm vụ để vào trình vẽ ảnh hoặc LiDAR theo phân công. Chuẩn bị tài khoản được Lead cấp và đúng mạng dự án. Tên nút dưới đây lấy từ bản ngày 31/12/2026. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Việc 3D Segmentation và HD Map mở được để xem, chưa vẽ và lưu được.
 
 ## Quản lý
 
-1. Lead vào **Projects**, tạo dự án rồi giao vai quản lý. Lead cấp tài khoản ở trang **Accounts**.
+1. Lead vào **Projects**, tạo dự án rồi giao vai quản lý. Lead cấp tài khoản ở trang **Accounts** với một mật khẩu tạm. Lần đăng nhập đầu, trang **Choose your password** yêu cầu người nhận đặt mật khẩu riêng.
 2. Trong dự án, mục **Members**, bấm **Add member** để thêm người gán, người duyệt 1 và người duyệt 2. Với từng việc, ba người phải khác nhau.
 3. Mục **Attach datasets**: chọn dataset của mình rồi bấm **Attach to project**. Mục **Register a sequence**: kiểm tra số khung, camera rồi bấm **Register sequence**. Thiếu hiệu chuẩn thì trang báo đúng khung và camera.
+   Bộ đã có người gán từ trang Datasets nằm trong dự án cùng tên. Chưa ai bắt đầu làm thì vẫn đưa sang dự án khác được. Có người đang mở để sửa, đã có nhãn, người duyệt hoặc thiết lập riêng thì làm tiếp trong dự án đó.
 4. Trang tạo việc có bốn phần. **Labels** khai báo lớp, thuộc tính và Tag, sửa bằng biểu mẫu hoặc JSON. **Frames** chọn đoạn và chia khung. **Label types and people** chọn một hoặc nhiều loại nhãn và người làm. **Due date, priority and note** đặt hạn, ưu tiên và lời dặn. Thử một việc hộp ảnh trước.
 5. Danh sách **Tasks** lọc được theo trạng thái. Chọn một hoặc nhiều việc để đổi người, đổi hạn, hủy hoặc khôi phục. Hủy việc không xóa nhãn.
-6. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
+6. Đoạn dài chia thành nhiều việc thì cùng một xe có mã khác nhau ở mỗi việc. Mục **Track links** gợi ý cặp vật ở chỗ chia, xem lại rồi bấm **Link selected**. Nhãn không đổi, gói xuất có kèm liên kết.
+7. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
 
 ## Người gán
 
 Mở My tasks, ưu tiên bài bị trả. Xem đúng đoạn, khung và lớp đang chọn. Kiểm tra có quyền sửa trước khi thao tác.
+
+Muốn gán ngay một bộ dữ liệu thì mở **Datasets**, bấm vào ảnh hoặc bấm **Annotate**. Với ảnh, chọn 2D hoặc 2D Segmentation. VAM tạo việc cho bạn trong dự án riêng của bộ đó, lần sau bấm lại thì vào việc đang làm. Việc cũ đã hủy hoặc giao cho người khác thì VAM tạo việc mới. Trước khi nộp, nhờ quản lý của dự án chọn hai người duyệt.
 
 | Việc | Thao tác mẫu | Tự kiểm |
 |---|---|---|
 | Hộp 2D | Nhấn B, kéo quanh xe, đặt mã xe-17 | Lật qua khung kế, giữ đúng mã |
 | Mặt nạ | N tạo mặt nạ mới, P tô, E tẩy, L đặt đỉnh | Phóng to kiểm tra nền và lỗ |
 | Hộp 3D | Nhấn F, kéo quanh cụm điểm để hộp tự khít, chỉnh ba góc | Kiểm tra đáy và mũi xe |
-| Điểm, chưa có trên bản web | Khoanh cụm, xoay lại, bỏ phần nền | Xem số điểm, lớp và cá thể |
-| Làn, chưa có trên bản web | Đặt đỉnh theo chiều chạy, chọn đầu nối | Kiểm tra mũi tên và quan hệ |
+| Điểm, chưa vẽ được | Khoanh cụm, xoay lại, bỏ phần nền | Xem số điểm, lớp và cá thể |
+| Làn, chưa vẽ được | Đặt đỉnh theo chiều chạy, chọn đầu nối | Kiểm tra mũi tên và quan hệ |
 
 Phím chính trên bản web, xem đủ bằng phím **?** trong trình vẽ:
 
@@ -57,11 +61,13 @@ Cả ba trang xếp vật dưới lớp của nó, kèm số vật. Bấm tên l
 
 **Khóa vật.** Vật bị khóa vẫn chọn và xem được nhưng không dời, sửa, đổi lớp hay xóa được. Khóa chỉ để tránh sửa nhầm trong tab đang mở, không lưu vào nhãn và mất khi tải lại trang, giống CVAT.
 
-Trước khi nộp, nhấn Ctrl+S và chờ báo đã lưu. Nếu có lỗi bị trả, bấm từng góp ý, sửa, trả lời cách sửa và nộp lại qua vòng 1. Không tự đóng lỗi. Khi có AI gợi ý, chỉ nhận phần đã kiểm tra.
+Trước khi nộp, nhấn Ctrl+S và chờ báo đã lưu. Còn cảnh báo QC thì sửa, hoặc ghi lý do giữ nguyên. Việc chưa có đủ hai người duyệt thì chưa nộp được. Nếu có lỗi bị trả, bấm từng góp ý, sửa, trả lời cách sửa và nộp lại qua vòng 1. Không tự đóng lỗi. Khi có AI gợi ý, chỉ nhận phần đã kiểm tra.
 
 ## Người duyệt 1
 
 Mở từng việc chờ duyệt. Kiểm tra thiếu vật, lớp, biên, kích thước. Chọn vị trí rồi tạo lỗi có khung và lý do cụ thể. Ví dụ “Khung 42, cạnh phải hộp xe-17 cắt vào thân xe”. Trả bài nếu cần sửa. Khi nhận lại, xác nhận từng lỗi của vòng 1. Nếu vòng 2 còn lỗi đã trả lời, chuyển sang vòng 2 để kiểm tra.
+
+Soát sai lớp nhanh hơn bằng nút **Labels by class** ở trang chi tiết việc. Trang này xếp ảnh nhỏ của các vật cùng lớp cạnh nhau, bấm vào ảnh để mở đúng khung trong trình vẽ. Hiện có cho hộp 2D và mặt nạ.
 
 ## Người duyệt 2
 

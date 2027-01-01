@@ -2,9 +2,9 @@
 
 [Toàn bộ vai trò](../README.md)
 
-Dựng khung giao diện dùng chung, đăng nhập, chọn việc, đồng bộ khung và vùng vẽ ảnh.
+Các trang quản lý, trang việc và trình vẽ ảnh.
 
-**Xtreme1 v0.9.3.** Sửa `frontend/main` và `frontend/image-tool`. [Mở mockup](mockup/VAM_mockup.html) để đối chiếu sáu màn hình.
+**Xtreme1 v0.9.3.** Trong `code/vam/frontend`: trang quản lý ở `main/src/views/vam`, trình vẽ ảnh ở `image-tool/src/businessNew/vam`, phần dùng chung ba ứng dụng ở `shared`. Người giữ từng thư mục xem [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu). [Mở mockup](mockup/VAM_mockup.html) để đối chiếu sáu màn hình.
 
 ## Tài liệu chính
 

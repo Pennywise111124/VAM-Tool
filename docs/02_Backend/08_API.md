@@ -36,9 +36,9 @@ Thử bằng tài khoản được giao việc qua cùng cổng Nginx mà nhóm 
 | Hình học, cờ hoặc tham chiếu không hợp lệ | 422 INVALID_LABEL | trường sai, mã nhãn, khung nếu có |
 | Khóa không hợp lệ hoặc nhiệm vụ đã nghiệm thu | 423 LEASE_INVALID hoặc TASK_ACCEPTED | task_id, request_id |
 
-**Backend.** [CustomExceptionHandler](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/java/ai/basic/x1/adapter/api/controller/CustomExceptionHandler.java) trả HTTP 200 cho UsecaseException thông thường. Với VAM, ánh xạ lỗi nghiệp vụ tại biên HTTP sang `ApiException(status, code, message, data)` có status tường minh. Constructor chỉ nhận code cũng mặc định 200. Bổ sung các mã còn thiếu trong UsecaseCode, gồm FORBIDDEN và sáu mã của các dòng 409–423. Xử lý riêng lỗi DTO sai cấu trúc (400 PARAM_ERROR), lỗi xác thực và phân quyền tại filter. Không đổi hành vi của API gốc ngoài phạm vi VAM.
+**Backend.** [CustomExceptionHandler](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/backend/src/main/java/ai/basic/x1/adapter/api/controller/CustomExceptionHandler.java) trả HTTP 200 cho UsecaseException thông thường. Với VAM, ánh xạ lỗi nghiệp vụ tại biên HTTP sang `ApiException(status, code, message, data)` có status tường minh. Constructor chỉ nhận code cũng mặc định 200. Các mã đã có trong `UsecaseCode`, đổi sang HTTP ở `VamExceptionHandler`. Thêm lỗi mới thì dùng `VamErrors` và viết bài thử cho mã HTTP. Xử lý riêng lỗi DTO sai cấu trúc (400 PARAM_ERROR), lỗi xác thực và phân quyền tại filter. Không đổi hành vi của API gốc ngoài phạm vi VAM.
 
-**Frontend.** Tạo hàm gọi VAM riêng cho main, image-tool và pc-tool. Không đi qua interceptor cũ của `base.ts`. Đọc HTTP status trước, giữ cả code, message, data và request_id. Chấp nhận 200, 201, 202 khi code là OK. Với 202, theo dõi job đến khi hoàn tất. Với 204, kết thúc ngay. Nếu nhận 200 kèm code khác OK, báo lỗi nghiệp vụ, không đánh dấu đã lưu. Chỉ báo mất mạng khi không nhận phản hồi. Với phản hồi ngoài JSON từ gateway, giữ mã HTTP và hiện lỗi dịch vụ. Thử riêng từng mã trên cả hai trình vẽ.
+**Frontend.** Cả ba ứng dụng gọi qua `frontend/shared/vam.ts`: `vam()` cho JSON, `vamUpload()` để tải lên, `vamFile()` để tải tệp, `VamLease` cho khóa. Không viết hàm gọi riêng, không đi qua interceptor cũ của `base.ts`. Đọc HTTP status trước, giữ cả code, message, data và request_id. Chấp nhận 200, 201, 202 khi code là OK. Với 202, theo dõi job đến khi hoàn tất. Với 204, kết thúc ngay. Nếu nhận 200 kèm code khác OK, báo lỗi nghiệp vụ, không đánh dấu đã lưu. Chỉ báo mất mạng khi không nhận phản hồi. Với phản hồi ngoài JSON từ gateway, giữ mã HTTP và hiện lỗi dịch vụ. Thử riêng từng mã trên cả hai trình vẽ.
 
 ## Danh mục gọi
 
@@ -47,31 +47,38 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | Cách gọi | Dữ liệu gửi | Kết quả thành công |
 |---|---|---|
 | GET /me, POST /auth/logout | Dùng phiên Xtreme1 hiện tại. Đăng nhập qua `POST /api/user/login` ngoài tiền tố VAM | 200 hồ sơ, is_lead và vai theo dự án. Đăng xuất trả 204, thu hồi phiên và khóa của phiên đó |
-| GET hoặc POST /projects, POST /projects/{p}/members | Chỉ Lead được tạo, gửi name, class_version. Lead thành quản lý của dự án và có thể giao vai đó cho người khác. Khi thêm thành viên gửi user_id, role | Danh sách được xem hoặc 201 đối tượng mới |
-| POST /accounts | Chỉ Lead. username là email, password có chữ và số, dài 8 đến 64 | 201 user_id và username. Email đã có thì trả 409 |
+| GET hoặc POST /projects, GET hoặc POST /projects/{p}/members | Chỉ Lead được tạo, gửi name, class_version. Lead thành quản lý của dự án và có thể giao vai đó cho người khác. Khi thêm thành viên gửi user_id, role. Gửi lại với active=false để thu hồi vai. Dự án luôn phải còn một quản lý | Danh sách được xem hoặc 201 đối tượng mới |
+| POST /accounts | Chỉ Lead. username là email, password có chữ và số, dài 8 đến 64. Đây là mật khẩu tạm | 201 user_id và username. Email đã có thì trả 409 |
+| POST /api/user/first-password, ngoài tiền tố VAM | Không cần token. username, password là mật khẩu tạm, newPassword theo cùng quy tắc và phải khác mật khẩu tạm | 200 token và user như khi đăng nhập. Với tài khoản chưa đổi, `POST /api/user/login` trả mã PASSWORD_CHANGE_REQUIRED và không cấp token. Hai đường này báo lỗi bằng HTTP 200 kèm mã: USERNAME_AND_PASSWORD_NOT_MATCH, PARAM_ERROR, INVALID_STATE khi tài khoản đã có mật khẩu riêng |
 | GET /projects/{p}/classes?class_version={v} | Phiên bản danh mục được giao trong nhiệm vụ | 200 trả class_version, classes gồm key, name, kinds và ánh xạ classId theo dataset. Lớp của tệp điểm có thêm code và counted |
 | PUT /projects/{p}/classes/{lớp}/attributes | attributes là danh sách đầy đủ, mỗi phần tử gồm key, name, type, mutable, options, default và active nếu cần. `base` nếu có là danh sách lúc bắt đầu sửa. Chỉ quản lý | 200 danh sách của lớp, 409 nếu danh sách đã khác `base` và không ghi gì, cũng có trong `attributes` khi đọc danh mục lớp |
 | PUT /projects/{p}/tags | tags là danh sách đầy đủ theo thứ tự, mỗi phần tử gồm key, name và active nếu cần. `base` như dòng trên. Chỉ quản lý | 200 trả tags. GET /projects/{p}/classes cũng trả tags, tách khỏi classes. Tag vắng mặt bị ẩn, nhãn cũ vẫn giữ. Trùng mã lớp, trùng tên hoặc sai dạng trả 400 PARAM_ERROR. Thuộc tính của Tag gửi qua đường attributes ở trên với mã của Tag |
-| POST /projects/{p}/sequences, GET /jobs/{j} | source_key, dataset_version, format là xtreme1 và frames theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap). Mẫu đầy đủ ở `code/tests/api/kiem_tra_du_an.py` | Quản lý nhận 202 và job_id. Khung có điểm và ảnh mà thiếu hiệu chuẩn camera thì trả 400, nêu số khung và tên camera. Chủ tiến trình xem state, progress, errors |
+| POST /projects/{p}/sequences, GET /jobs/{j} | source_key, dataset_version, format là xtreme1 và frames theo [mục 09](../03_Data/09_Du_lieu.md#khung-nap). Mẫu đầy đủ ở `code/tests/api/kiem_tra_du_an.py` | Quản lý nhận 202 và job_id. Khung có điểm và ảnh mà thiếu hiệu chuẩn camera thì trả 400, nêu số khung và tên camera. Trùng dự án, source_key và dataset_version thì trả lại đoạn cũ kèm reused=true, không cập nhật khung. Chủ tiến trình hoặc quản lý xem state, progress, errors |
 | GET /sequences/{s}/meta, GET /sequences/{s}/files/{key} | Mã tài nguyên thuộc phần đã giao | 200 thông tin đoạn hoặc tệp, kiểm tra lại quyền trước tải. Đường dẫn kho tệp đã ký của dataset thuộc dự án VAM bị từ chối 403 |
-| POST /tasks, POST /tasks/{t}/assign | sequence_id, kind, first_idx, last_idx khi tạo, thêm due_on, priority, note nếu có. annotator, reviewer1, reviewer2, task_rev và client_op khi giao | Quản lý nhận 201 nhiệm vụ hoặc 200 trạng thái mới. Mỗi đoạn chỉ có một việc `lane`, tạo thêm trả 409 INVALID_STATE, kể cả khi việc đó đã hủy |
-| GET /tasks?mine=1, GET /tasks/{t}, GET /tasks/{t}/events | cursor và limit cho danh sách | Chi tiết trả project_id, kind, task_rev, class_version, quyền, chủ khóa, box_mode nếu là hộp và frames gồm frame, timestamp_us, cảm biến, data_id và khóa tệp theo phân công. Danh sách của quản lý (không có mine=1) kèm people là người đang giữ từng vai, events kèm actor_name. Danh sách và chi tiết trả due_on, priority, note và progress gồm edited_frames (số khung đã có sửa), objects, saved_at. Chi tiết kèm project_name và source_key |
-| POST /tasks/{t}/plan | due_on (YYYY-MM-DD), priority (low, normal, high), note tối đa 2000 ký tự. `only` nêu tên các trường cần ghi, trường khác giữ nguyên. Không có `only` thì ghi cả ba, bỏ trống là xóa | Quản lý nhận 200. Không tăng task_rev nên người đang gán vẫn lưu được |
+| POST /tasks, POST /tasks/{t}/assign | sequence_id, kind, first_idx, last_idx khi tạo, thêm due_on, priority, note nếu có. annotator, reviewer1, reviewer2, task_rev và client_op khi giao, thêm reason khi đổi người đang giữ việc | Quản lý nhận 201 nhiệm vụ hoặc 200 trạng thái mới. Ba người phải khác nhau và đúng vai. Người đã sửa nhãn không được duyệt việc đó, người đã duyệt vòng 1 không được duyệt vòng 2. Mỗi đoạn chỉ có một việc `lane`, tạo thêm trả 409 INVALID_STATE, kể cả khi việc đó đã hủy |
+| GET /tasks?mine=1, GET /tasks/{t}, GET /tasks/{t}/events | cursor và limit cho danh sách, mặc định 50, tối đa 100. Gọi tiếp bằng next_cursor tới khi null | Chi tiết trả project_id, kind, task_rev, class_version, quyền, chủ khóa, box_mode nếu là hộp và frames gồm frame, timestamp_us, cảm biến, data_id và khóa tệp theo phân công. Danh sách của quản lý (không có mine=1) kèm people là người đang giữ từng vai, events kèm actor_name. Danh sách và chi tiết trả due_on, priority, note và progress gồm edited_frames (số khung đã có sửa), objects, saved_at. Chi tiết kèm project_name và source_key |
+| POST /tasks/{t}/plan | due_on (YYYY-MM-DD), priority (low, normal, high), note tối đa 2000 ký tự. `only` nêu tên các trường cần ghi, trường khác giữ nguyên. Không có `only` thì ghi cả ba. Bỏ trống due_on hoặc note là xóa, bỏ trống priority là về normal | Quản lý nhận 200. Không tăng task_rev nên người đang gán vẫn lưu được |
 | POST /tasks/{t}/cancel, /restore | task_rev, client_op, reason bắt buộc | Quản lý nhận 200 state, task_rev, assignee. Hủy được mọi việc chưa nghiệm thu, nhãn giữ nguyên, người gán và người duyệt không còn thấy trong việc của mình. Khôi phục đưa việc về đúng trạng thái và người giữ trước khi hủy |
 | POST hoặc DELETE /tasks/{t}/lock | Gửi tab_id khi xin khóa, thêm lease_id khi gia hạn hoặc nhả | Người gán nhận 200 lease_id, expires_at hoặc 204 |
-| GET hoặc PATCH /tasks/{t}/annotations | Đọc theo frame, ghi theo ví dụ dưới | Nhãn và phiên bản. Mọi thay đổi trong gói cùng thành công hoặc cùng hủy |
+| GET hoặc PATCH /tasks/{t}/annotations | Không có tham số thì đọc mọi mốc đã lưu. `frame=42` đọc một khung, `interpolated=true` kèm hộp được tính. Ghi theo ví dụ dưới | Nhãn và phiên bản. Mọi thay đổi trong gói cùng thành công hoặc cùng hủy |
 | PUT /tasks/{t}/uploads/{key} | Tệp nhị phân và mã khóa | 201 mã tệp tạm. Gắn tệp bằng PATCH sau kiểm tra |
 | GET /tasks/{t}/annotations/{mã nhãn}/mask | Thêm rev để đọc bản cũ | 200 tệp PNG của mặt nạ cho người đọc được nhiệm vụ |
-| POST /tasks/{t}/submit, /approve, /return, /reopen | Các hậu tố cùng dưới nhiệm vụ. task_rev, client_op. Thêm lease_id khi nộp, reason khi trả hoặc mở lại | 200 state, task_rev, assignee. Quyền theo [02 · Quy tắc nghiệp vụ và phân quyền](../01_PM_BA/02_Nghiep_vu.md) |
-| GET hoặc POST /tasks/{t}/issues | task_rev, client_op, frame, label_id hoặc vị trí, body khi tạo | Danh sách hoặc 201 lỗi thuộc vòng hiện tại |
+| POST /tasks/{t}/submit, /approve, /return, /reopen | Các hậu tố cùng dưới nhiệm vụ. task_rev, client_op. Thêm lease_id khi nộp, reason khi trả, mở lại, hoặc nộp mà còn cảnh báo QC hay khung chưa kiểm được. Trả bài cần ít nhất một lỗi đang mở của vòng đó. Nộp lại cần trả lời hết lỗi đang mở | 200 state, task_rev, assignee. Quyền theo [02 · Quy tắc nghiệp vụ và phân quyền](../01_PM_BA/02_Nghiep_vu.md) |
+| GET, POST /projects/{p}/samples | POST gửi percent từ 1 đến 99, task_ids tối đa 1.000, reason bắt buộc | Quản lý xem được mọi lần bốc: sample_id, percent, reason, người và lúc bốc, lúc dừng, tasks gồm task_id, picked, state. Lead đồng thời là quản lý dự án mới bốc được, nhận 201. Trả 409 kèm task_ids nếu có việc của dự án khác, đã tới vòng 2, đã nghiệm thu, đã hủy hoặc từng được bốc, kể cả khi lần bốc đó đã dừng |
+| POST /projects/{p}/samples/{s}/stop | Không có | Lead đồng thời là quản lý dự án nhận 200. Việc chưa nghiệm thu của lần bốc đó trở lại hai vòng |
+| GET hoặc POST /tasks/{t}/issues | task_rev, client_op, frame, label_id hoặc vị trí, body khi tạo | Danh sách lỗi của mọi vòng kèm round và state, hoặc 201 lỗi mới thuộc vòng hiện tại |
 | POST /issues/{i}/answer, /close, /reopen | body, task_rev, client_op. Người gán gửi thêm lease_id khi trả lời | 200 lỗi cập nhật cùng phiên bản nhiệm vụ |
 | GET /tasks/{t}/snapshots, GET /tasks/{t}/snapshots/{rev} | Không có | Danh sách bản nghiệm thu gồm rev, thời điểm, băm. Bản cụ thể trả nguyên tệp đã đóng băng |
-| **Chưa có.** POST /tasks/{t}/qc, GET /projects/{p}/stats | Phiên bản cần kiểm tra hoặc phạm vi thống kê | errors, warnings hoặc số việc và thời gian theo nguồn |
+| GET /tasks/{t}/qc | Không có. Kiểm bản đã lưu, không ghi gì | 200 task_rev đã kiểm, findings gồm code, label_id, track, camera, frame, value, limit, message, và unchecked_frames là các khung thiếu tư thế xe. Luật ở [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) |
+| **Chưa có.** GET /projects/{p}/stats | Phạm vi thống kê | Số việc và thời gian theo nguồn |
 | **Chưa có.** POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có. Vòng đời của nháp ở [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
-| POST /projects/{p}/exports | snapshot_ids, format là vam | 202 job_id kèm báo cáo. Xem lại tại /jobs/{j}, tải gói tại GET /jobs/{j}/file |
-| POST /projects/{p}/imports | Thân là tệp zip, kiểu application/zip, tối đa 200 MB. Dự án phải chưa có nhiệm vụ ở đoạn đó | Mặc định chỉ kiểm tra và trả 200 báo cáo. Thêm confirm=true mới ghi, trả 202 job_id |
+| GET /projects/{p}/track-links, GET /projects/{p}/track-links/pair?left={t}&right={t} | Hai việc cùng loại nhãn, cùng đoạn, việc sau bắt đầu ngay sau khung cuối của việc trước. Chỉ quản lý | 200 danh sách cặp kề nhau, hoặc một cặp gồm vật hai bên, liên kết đã có và gợi ý. Hộp 3D gợi ý khi cách nhau tối đa 2 m sau khi tính bước đi cuối, hình 2D khi độ chồng từ 0,3. Mặt nạ và điểm 3D nối tay |
+| POST /projects/{p}/track-links, POST /projects/{p}/track-links/{mã}/remove | left_task, right_task, links gồm left_track và right_track. Gỡ thì không gửi gì | 201 hoặc 200 trả lại cả cặp. Khác lớp, vật không có hoặc đã nối thì trả 409 và không ghi cặp nào. Người gán tách hoặc gộp một vật đã nối thì liên kết theo mã đang giữ phần ở khung sát mép |
+| POST /projects/{p}/exports | snapshot_ids cùng một đoạn, mỗi nhiệm vụ một bản. format là vam | Chỉ quản lý. 202 job_id kèm báo cáo. Xem lại tại /jobs/{j}, tải gói tại GET /jobs/{j}/file |
+| POST /projects/{p}/imports | Thân là tệp zip, kiểu application/zip, tối đa 200 MB cả trước và sau giải nén, 20.000 tệp. Dự án phải chưa có nhiệm vụ ở đoạn đó | Chỉ quản lý. Mặc định chỉ kiểm tra và trả 200 báo cáo. Đọc cả `errors` và `unsupported`: việc điểm và bản đồ nằm ở `unsupported`, bị bỏ qua mà `valid` vẫn đúng. Thêm confirm=true mới ghi, trả 202 job_id |
 | POST /projects/{p}/datasets | dataset_id, source_version, classes gồm class_id của dataset và key của VAM. Lớp không ánh xạ thì không lưu được nhãn | 201, gắn dataset của chính người gọi vào dự án |
 | GET /projects/{p}/datasets | Không có | Chỉ quản lý. 200 gồm datasets (lớp, khung, mã tệp, tên tệp, không có liên kết tải) và sequences đã đăng ký. Dùng để lập lại bản kê khung khi trình duyệt đã mất |
+| POST /datasets/{d}/open | kind (box2d, mask2d, box3d), bỏ được khi bộ chỉ có một loại; data_id là dữ liệu hoặc series vừa bấm | Ai đăng nhập cũng gọi được với bộ ở trang Datasets. 200 task_id, kind, project_id, frame. Lần đầu máy chủ tạo dự án riêng cho bộ (source_version `datasets-page`), đoạn và việc của người gọi, chưa có người duyệt. Bộ quản lý đã đưa vào dự án: 403. Bộ trống: 409. Bấm một ảnh thì mở việc của người gọi có chứa ảnh đó, chưa có thì tạo việc mới. Nộp khi chưa đủ hai người duyệt: 409 |
 
 ## Danh mục lớp cho trình vẽ
 
@@ -162,7 +169,7 @@ Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. 
 
 - `scope=frame` cần số khung hợp lệ và hộp đang hiện. Máy chủ áp [quy tắc xóa và bảo toàn mốc](../03_Data/09_Du_lieu.md). `preserved_frames` liệt kê những khung lân cận vừa được chốt thêm. Toàn bộ thay đổi tăng phiên bản một lần, lưu bản trước để hoàn tác. Gửi lại cùng client_op trả kết quả cũ.
 - `scope=track` không nhận frame và chỉ thực hiện khi người gán xác nhận. Trả 422 nếu thiếu phạm vi, khung trống, đang ở mốc outside hoặc cố xóa mốc có hộp cuối cùng bằng scope=frame.
-- `op=remove_keyframe` chỉ bỏ mốc theo quy tắc K, không đánh dấu xóa. `op=restore_frame` cần frame và dữ liệu mốc mới được xác nhận, hoặc mã thao tác để hoàn tác khi bản đó vẫn mới nhất. Từ chối update thông thường vào khung bị loại. Không cho tự khôi phục khi chạy AI hay sửa theo lô.
+- `op=remove_keyframe` chỉ bỏ mốc theo quy tắc K, không đánh dấu xóa. `op=restore_frame` gửi `data.keyframes` gồm đúng một mốc mới tại khung đang bị loại. Từ chối update thông thường vào khung bị loại. Không cho tự khôi phục khi chạy AI hay sửa theo lô.
 - Khi đọc theo frame, trả `box_mode` và trạng thái `keyframe`, `interpolated`, `unlabeled`, `excluded` hoặc `outside` cho track đang xem. Ba trạng thái cuối không có hộp. Khi đọc trọn track, trả cả các mốc và danh sách loại. Giao diện phải xóa bộ nhớ đệm của khoảng bị ảnh hưởng sau thay đổi.
 - Khung `unlabeled` ở chế độ interpolate có thể kèm `reason`: `no_keyframe` khi khung đứng trước mốc đầu, `kind` khi loại hình không được tính, ví dụ thẻ khung. Sau mốc cuối, track giữ hình của mốc đó cho tới mốc outside. Khung thiếu tư thế xe vẫn có hộp 3D, tính trong hệ xe. Thêm `interpolated=true` khi đọc trọn track để nhận thêm danh sách hộp được tính, các hộp này không phải mốc.
 
@@ -174,7 +181,7 @@ Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16
 
 ### Việc 13 · Tải mặt nạ rồi gắn vào nhãn
 
-1. Gửi `PUT /tasks/13/uploads/m17.png`, `Content-Type: image/png`, `X-VAM-Lease-Id: l-13` và thân là byte PNG nhị phân. Backend xác minh phiên, quyền, khóa và kích thước giải mã, phải bằng ảnh nguồn. Ví dụ dùng ảnh Waymo, còn đoạn thử tạo bằng `tao_doan_mau.py` là 640×400. HTTP 201 trả data bên dưới. Tải tệp tạm chưa tăng task_rev. Tệp không gắn vào nhãn nào bị xóa sau 24 giờ, đổi được bằng `vam.upload.keep-hours`.
+1. Gửi `PUT /tasks/13/uploads/m17.png`, `Content-Type: image/png`, `X-VAM-Lease-Id: l-13` và thân là byte PNG nhị phân. Backend kiểm tra phiên, quyền, khóa và tệp PNG một kênh, tối đa 20 MB. Kích thước chỉ được so với ảnh nguồn ở bước PATCH, nên tải lên được chưa chắc đã gắn được. Ví dụ dùng ảnh Waymo, còn đoạn thử tạo bằng `tao_doan_mau.py` là 640×400. HTTP 201 trả data bên dưới. Tải tệp tạm chưa tăng task_rev. Tệp không gắn vào nhãn nào bị xóa sau 24 giờ, đổi được bằng `vam.upload.keep-hours`.
 
 ```json
 {"upload_id":"up-13-m17","width":1920,"height":1080,"content_type":"image/png"}
@@ -194,7 +201,7 @@ Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16
 
 ### Việc 15 · Tệp điểm của khung và mã cá thể
 
-Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, cùng mã khóa như việc 13. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Lúc tải lên, máy chủ kiểm tra khung thuộc việc, giải nén được và độ dài chia hết cho 4, rồi trả `upload_id` và `content_type`. Tệp nén tối đa 20 MB. Lúc gắn tệp vào nhãn mới so độ dài với số điểm của khung và so khung đã ghi lúc tải lên. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
+Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: application/gzip`, cùng mã khóa như việc 13. Định dạng tệp ở [mục 09](../03_Data/09_Du_lieu.md#tep-diem). Lúc tải lên, máy chủ kiểm tra khung thuộc việc, giải nén được và độ dài chia hết cho 4, rồi trả `upload_id` và `content_type`. Tệp nén tối đa 20 MB, sau giải nén tối đa 5 triệu điểm. Lúc gắn tệp vào nhãn mới so độ dài với số điểm của khung và so khung đã ghi lúc tải lên. Sau đó gửi PATCH, mỗi khung một phần tử trong `point_files`.
 
 ```json
 {"client_op":"create-15","lease_id":"l-15","task_rev":2,"ops":[{"op":"create","base_rev":0,"id":"p17","kind":"points3d","frame":42,"class":"vehicle","track":"xe-17","source":"manual","data":{"cloud":"c42","instance":17,"point_count":3}}],"point_files":[{"frame":42,"upload_id":"up-15-42"}]}
@@ -249,11 +256,11 @@ Giả định quản lý đã tạo nhiệm vụ 12 với task_rev bằng 1. Ba 
 
 | Lần gọi | Nội dung JSON rút gọn | Phản hồi cần kiểm tra |
 |---|---|---|
-| POST /tasks/12/assign | `{"task_rev":1,"client_op":"as1","annotator":31,"reviewer1":32,"reviewer2":33}` | 200, Annotating, người nhận 31, task_rev bằng 2 |
-| POST /tasks/12/submit sau khi sửa 42 | `{"task_rev":9,"client_op":"s1","lease_id":"l-4"}` | 200, Review1, người nhận 32, task_rev bằng 10 |
-| POST /tasks/12/approve của người 32 khi không có lỗi | `{"task_rev":10,"client_op":"r1"}` | 200, Review2, người nhận 33, task_rev bằng 11 |
-| POST /tasks/12/issues của người 33 | `{"task_rev":11,"client_op":"i7","frame":42,"label_id":"a17","body":"Cạnh phải hộp cắt vào thân xe"}` | 201, lỗi I7 thuộc vòng 2 ở trạng thái Open, task_rev bằng 12 |
-| POST /tasks/12/return | `{"task_rev":12,"client_op":"r2","reason":"Hộp xe quá hẹp ở khung 42"}` | 200, Rework, người nhận 31, task_rev bằng 13 |
+| POST /tasks/12/assign | `{"task_rev":1,"client_op":"as1","annotator":31,"reviewer1":32,"reviewer2":33}` | 200, `annotating`, `annotator` 31, hai người duyệt 32 và 33, task_rev bằng 2 |
+| POST /tasks/12/submit sau khi sửa 42 | `{"task_rev":9,"client_op":"s1","lease_id":"l-4"}` | 200, `review1`, người nhận 32, task_rev bằng 10 |
+| POST /tasks/12/approve của người 32 khi không có lỗi | `{"task_rev":10,"client_op":"r1"}` | 200, `review2`, người nhận 33, task_rev bằng 11 |
+| POST /tasks/12/issues của người 33 | `{"task_rev":11,"client_op":"i7","frame":42,"label_id":"a17","body":"Cạnh phải hộp cắt vào thân xe"}` | 201, lỗi I7 thuộc vòng 2 ở trạng thái `open`, task_rev bằng 12 |
+| POST /tasks/12/return | `{"task_rev":12,"client_op":"r2","reason":"Hộp xe quá hẹp ở khung 42"}` | 200, `rework`, người nhận 31, task_rev bằng 13 |
 
 ### Theo dõi một lần trả bài tới nghiệm thu
 
@@ -261,12 +268,12 @@ Tiếp tục đúng nhánh trả bài phía trên. Ví dụ này giả định m
 
 | Người thao tác | Hành động | Phiên bản nhiệm vụ | Kết quả |
 |---|---|---|---|
-| 31 | Xin khóa mới, sửa chiều rộng ở 42 từ 80 lên 84 px | 13 → 14 | Rework, a17 tăng từ rev 6 lên 7 |
-| 31 | Trả lời I7 với khóa mới | 14 → 15 | I7 chuyển thành Answered |
-| 31 | Nộp lại | 15 → 16 | Review1, thu hồi khóa |
-| 32 | Chuyển vòng | 16 → 17 | Review2, I7 vẫn là Answered |
+| 31 | Xin khóa mới, sửa chiều rộng ở 42 từ 80 lên 84 px | 13 → 14 | `rework`, a17 tăng từ rev 6 lên 7 |
+| 31 | Trả lời I7 với khóa mới | 14 → 15 | I7 chuyển thành `answered` |
+| 31 | Nộp lại | 15 → 16 | `review1`, thu hồi khóa |
+| 32 | Chuyển vòng | 16 → 17 | `review2`, I7 vẫn là `answered` |
 | 33 | Thử nghiệm thu ngay | 17 → 17 | Từ chối 409 INVALID_STATE, chưa có bản nghiệm thu |
-| 33 | Đóng I7 | 17 → 18 | I7 chuyển thành Closed |
-| 33 | Nghiệm thu | 18 → 19 | Accepted, đóng băng bản 19 đúng một lần |
+| 33 | Đóng I7 | 17 → 18 | I7 chuyển thành `closed` |
+| 33 | Nghiệm thu | 18 → 19 | `accepted`, đóng băng bản 19 đúng một lần |
 
 Đổi người 33 thành người 31 khi phân công phải bị từ chối trước khi tạo sự kiện. Khi thử mất phản hồi, tách hai tình huống. Gửi lại yêu cầu trả bài với `client_op=r2` ngay sau khi máy chủ ghi bản 13. Với bước nghiệm thu, dùng mã riêng `accept19` và gửi lại đúng yêu cầu đó sau khi ghi bản 19. Mỗi lần gửi lại trả kết quả cũ, không tạo thêm sự kiện hay bản nghiệm thu.

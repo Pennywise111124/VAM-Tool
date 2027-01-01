@@ -10,6 +10,7 @@
           ref="paint"
           :width="width"
           :height="height"
+          :style="{ imageRendering: smooth ? 'auto' : 'pixelated' }"
           @pointerdown="onDown"
           @pointermove="onMove"
           @pointerup="onUp" @pointercancel="onUp"
@@ -32,6 +33,7 @@
             </template>
           </g>
         </svg>
+        <IssuePin v-for="i in spots" :key="i.issue_id" :id="i.issue_id" :x="(i.anchor.position.x + 0.5) * scale" :y="(i.anchor.position.y + 0.5) * scale" />
         <template v-if="config.showClassTitle">
           <span v-for="t in tags" :key="t.id" class="tag" :class="{ on: t.id === active?.track }" :style="{ left: `${t.x * scale}px`, top: `${t.y * scale}px`, background: t.color, color: textOn(t.color), fontSize: `${settings.textSize}px` }">{{ t.text }}</span>
         </template>
@@ -50,6 +52,8 @@
   import type { Notes } from '../../../../shared/attributes';
   import { objectColor, textOn } from '../../../../shared/colors';
   import { deletion } from '../../../../shared/tracks';
+  import IssuePin from '../../../../shared/IssuePin.vue';
+  import { spotsOn } from '../../../../shared/issues';
   import { settings, textOf } from '../../../../shared/settings';
 
   const TOOLS = { brush: 'Brush', eraser: 'Eraser', polygon: 'Polygon', cut: 'Polygon eraser' };
@@ -84,6 +88,8 @@
     filter: `brightness(${1 + config.brightness / 100}) contrast(${1 + config.contrast / 100}) saturate(${1 + settings.saturation / 100})`,
     imageRendering: (config.imageSmoothing ? 'auto' : 'pixelated') as any,
   }));
+  /** A picture that is made smaller leaves out rows and columns when it is not smooth, so a small round spot looks square. */
+  const smooth = computed(() => scale.value * window.devicePixelRatio < 1);
   const line = (list: number[][]) => list.map((e) => e.join(',')).join(' ');
   /** The pixels under the brush, at the place where they will be painted */
   const dab = computed(() => {
@@ -91,6 +97,8 @@
     const now = Math.max(1, Math.round(Number(size.value) || 1));
     return { size: now, x: Math.round(tip.value[0] - now / 2), y: Math.round(tip.value[1] - now / 2) };
   });
+  const shown = ref<number>();
+  const spots = computed(() => spotsOn(shown.value, editor.vam?.camera));
   const nameOf = (key: string) => editor.state.classTypes.find((e) => e.label === key)?.name || key;
   const colorOf = ({ classKey: key, track }: IMask) => {
     const own = config.colorByObject && [...new Set(editor.vam!.masks.list.map((e) => e.track))].indexOf(track) + 1;
@@ -114,6 +122,7 @@
     frame = editor.getCurrentFrame();
     const image = frame?.imageData?.image;
     if (!image) return;
+    shown.value = frame.vamFrame;
     const [w, h] = [image.naturalWidth || image.width, image.naturalHeight || image.height];
     const same = visible.value && w === width.value && h === height.value;
     [width.value, height.value] = [w, h];
@@ -295,7 +304,7 @@
   }
   /** For the tool column, which has no state of its own */
   defineExpose({
-    join, slice, focus, veil, isVeiled, locks, lock, sift, notesOf, restore, choose, add, remove, fit, finish, setClass, pickClass, colorOf,
+    join, slice, lookAt, focus, veil, isVeiled, locks, lock, sift, notesOf, restore, choose, add, remove, fit, finish, setClass, pickClass, colorOf,
     tool, size, square, cover, idle, points, classKey, items, active, steps, frozen, scale, notes, maskAt,
   });
   function pickMask(e:any) {
@@ -374,6 +383,14 @@
   }
   const space = ref(false);
   let pan: number[] | undefined;
+  /** Moves a pixel of the image to the middle */
+  function lookAt(x: number, y: number) {
+    const el = stage.value;
+    const box = paint.value?.getBoundingClientRect();
+    if (!el || !box) return;
+    const view = el.getBoundingClientRect();
+    el.scrollBy(box.left + x * scale.value - view.left - view.width / 2, box.top + y * scale.value - view.top - view.height / 2);
+  }
   function fit() {
     // The outer size, because scroll bars of a zoomed picture take room that is free once it fits.
     if (stage.value) scale.value = Math.min(stage.value.offsetWidth/width.value,stage.value.offsetHeight/height.value);

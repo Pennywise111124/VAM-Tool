@@ -36,15 +36,6 @@ export const LoginRoute: AppRouteRecordRaw = {
   },
 };
 
-export const GoogleRedirectRoute: AppRouteRecordRaw = {
-  path: '/google',
-  name: 'GoogleRedirect',
-  component: () => import('/@/views/sys/login/GoogleRedirect.vue'),
-  meta: {
-    title: t('routes.basic.login'),
-  },
-};
-
 export const ResetRoute: AppRouteRecordRaw = {
   path: '/reset',
   name: 'Reset',
@@ -57,7 +48,6 @@ export const ResetRoute: AppRouteRecordRaw = {
 // Basic routing without permission
 export const basicRoutes = [
   LoginRoute,
-  GoogleRedirectRoute,
   RootRoute,
   ...mainOutRoutes,
   REDIRECT_ROUTE,

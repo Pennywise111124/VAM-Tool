@@ -9,7 +9,7 @@ Dùng đúng hai image frontend và backend đã build từ mã nhóm theo [mụ
 | Bước | Thực hiện | Bằng chứng trước khi mở cho nhóm |
 |---|---|---|
 | 1. Tách môi trường | Đặt tên dự án Compose và vùng lưu riêng cho phát triển, thử nghiệm và máy nhóm. Kiểm tra bản sao có thể phục hồi | Tên DB, bucket, volume và máy đích không trùng môi trường khác |
-| 2. Mạng | Chỉ cho thiết bị được cấp quyền truy cập Nginx qua HTTPS trên mạng riêng. Bỏ cổng công khai của MySQL, Redis, MinIO, backend, frontend và dịch vụ mô hình | Hai máy được phép truy cập. Người ngoài phạm vi bị từ chối ở TC-47 |
+| 2. Mạng | Chỉ cho thiết bị được cấp quyền truy cập Nginx qua HTTPS trên mạng riêng. Compose trong repo mới phục vụ HTTP, nên phải thêm HTTPS trước khi dùng dữ liệu thật. Đổi `VAM_BIND` chỉ mở cổng, không tạo HTTPS. Bỏ cổng công khai của MySQL, Redis, MinIO, backend, frontend và dịch vụ mô hình | Hai máy được phép truy cập. Người ngoài phạm vi bị từ chối ở TC-47 |
 | 3. Khởi động | Kiểm tra DB, Flyway, Redis, kho tệp, backend, frontend và Nginx. Xác minh đường dẫn `/`, `/tool/image`, `/tool/pc` và `/api/`. Kiểm soát cả tải tệp qua `/minio/` | Mã build đang phục vụ đúng phiên bản. Người không có quyền không lấy được tệp qua đường dẫn cũ |
 | 4. Kiểm tra dữ liệu | Nạp cảnh được phép dùng, mở khung từ hai thiết bị, ghi một hộp, thử lưu bản cũ, duyệt và xuất | Ảnh, LiDAR và nhãn đúng khung, không lẫn dự án. Đọc lại sau khởi động lại |
 | 5. Phát hành | Giữ bản tốt gần nhất cùng schema tương thích, thời điểm triển khai và người phụ trách | Biên bản có [phiếu QA](../09_QA/Mau_nghiem_thu.csv), lỗi còn mở và đường quay về bản trước |
@@ -35,6 +35,21 @@ Tính với 800.000 byte/khung, nhân số khung/giây và 8 bit/byte. Chưa g�
 ## Phục hồi
 
 Dừng ghi và tác vụ nền khi tạo mốc sao lưu nếu hệ thống chưa có cơ chế chụp nhất quán. Sao lưu MySQL cùng các phiên bản đối tượng MinIO được tham chiếu. Khôi phục vào môi trường tách biệt, làm mới cache và buộc đăng nhập lại để không khôi phục khóa sửa đã hết hiệu lực. Kiểm tra 5 loại nhãn, lịch sử và quyền rồi mới mở ghi.
+
+[sao_luu.py](../../code/tools/sao_luu.py) làm việc này cho một bản chạy bằng Docker Compose. Máy chạy lệnh cần Python và Docker, không cần cài thêm thư viện.
+
+| Việc | Lệnh, chạy tại gốc repo |
+|---|---|
+| Sao lưu | `python code/tools/sao_luu.py sao-luu <dự án Compose> <thư mục ngoài repo>` |
+| Xem số lượng và kiểm tra bản sao lưu còn nguyên | `python code/tools/sao_luu.py kiem-tra <bản sao lưu>` |
+| Khôi phục vào máy trống | `python code/tools/sao_luu.py khoi-phuc <bản sao lưu> <dự án Compose đích>` |
+
+- **Sao lưu** không cần dừng máy chủ. Cơ sở dữ liệu được đọc tại một thời điểm, kho tệp đọc ngay sau đó. Tệp đã gắn vào nhãn không bị ghi đè hay xóa nên luôn có trong bản sao lưu. Tránh lúc đang nạp hoặc xuất dữ liệu, vì việc dở dang được chụp nguyên trạng thái dở dang.
+- **Mỗi bản** là một thư mục, có `manifest.json` ghi thời điểm, image máy chủ, phiên bản migration, số dòng từng bảng, số tệp và mã SHA-256.
+- **Khôi phục** nạp xong thì đọc lại toàn bộ, so số dòng, nội dung từng bảng và từng tệp với bản sao lưu. Sau đó xóa phiên đăng nhập, khóa sửa và Redis. Mọi người đăng nhập lại.
+- **Máy đích** phải đang chạy mysql, redis, minio và dùng cùng image máy chủ, hoặc bản mới hơn. Lệnh từ chối khi thấy máy đích đã có tài khoản, dự án hoặc dataset, nhưng không nhận ra mọi loại dữ liệu, nên vẫn phải tự kiểm tra máy đích trống. Thêm `--ghi-de` sẽ xóa hết dữ liệu ở máy đích, chỉ dùng sau khi `kiem-tra` đạt.
+- **Trước khi nâng cấp** máy chung, dừng backend rồi sao lưu. Muốn quay lại thì dùng image cũ cùng bản sao lưu đó với `--ghi-de`.
+- **Nơi giữ** là ổ đĩa khác, chỉ người vận hành mở được, vì trong bản có mật khẩu dạng băm và dữ liệu gốc. Tệp `.env` không nằm trong bản sao lưu, cần giữ riêng.
 
 ## Trực vận hành
 

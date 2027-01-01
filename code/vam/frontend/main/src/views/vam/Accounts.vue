@@ -10,7 +10,7 @@
       <div v-if="lead" class="directory">
         <form v-if="creating" class="panel form-grid lead-fields" @submit.prevent="create">
           <label>Email<input v-model.trim="email" type="email" required autocomplete="off" /></label>
-          <label>Password (8–64 characters, with letters and numbers)
+          <label>Temporary password (8–64 characters, with letters and numbers)
             <input v-model="password" type="password" minlength="8" maxlength="64" required pattern="(?=.*[a-zA-Z])(?=.*[0-9]).*" autocomplete="new-password" />
           </label>
           <button class="primary" :disabled="busy">{{ busy ? 'Working…' : 'Create account' }}</button>
@@ -61,9 +61,9 @@
   const create = () => guarded(async () => {
     const username = email.value;
     try {
-      await vam('POST', '/accounts', { username, password: password.value });
+      await vam('POST', '/accounts', { username, password: password.value.trim() });
     } finally { password.value = ''; }
-    message.value = 'Account created for ' + username + '.';
+    message.value = 'Account created for ' + username + '. They choose their own password at the first login.';
     if (email.value === username) email.value = '';
     // The account exists even when the list cannot be read again.
     try { users.value = await pages('user/list'); }

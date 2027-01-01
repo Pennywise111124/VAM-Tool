@@ -11,8 +11,10 @@ code/
 │   ├── test_docs.py          Kiểm tra tài liệu và các ví dụ
 │   ├── test_vam.py           Kiểm tra tên và nhận diện VAM trong mã
 │   ├── api/                  Kiểm tra API trên bản đang chạy
-│   └── giao_dien/            Kiểm tra phần tính toán của giao diện, không cần trình duyệt
+│   ├── giao_dien/            Kiểm tra phần tính toán của giao diện, không cần trình duyệt
+│   └── qc/                   Đo độ bắt lỗi và báo nhầm của QC
 ├── tools/
+│   ├── sao_luu.py            Sao lưu, kiểm tra và khôi phục cơ sở dữ liệu cùng kho tệp
 │   └── waymo_sang_xtreme1.py Đổi một đoạn Waymo v2 sang gói nạp, đo sai số chiếu hộp lên ảnh
 └── vam/                      Ứng dụng VAM từ Xtreme1 v0.9.3
     ├── backend/              Spring Boot, API và kiểm thử backend
@@ -44,7 +46,7 @@ Mã VAM đặt trong thư mục `vam` riêng, tách khỏi mã Xtreme1. Phần c
 
 | Cần sửa | Thư mục |
 |---|---|
-| Địa chỉ API `/vam/v1` | `adapter/api/controller/vam/`, mỗi mảng một controller: Account, Project, Sequence, Task, Label, Review, Package |
+| Địa chỉ API `/vam/v1` | `adapter/api/controller/vam/`, mỗi mảng một controller |
 | Dữ liệu gửi lên | `adapter/dto/vam/VamRequests.java` |
 | Quy tắc nghiệp vụ, quyền, khóa, lưu nhãn | `usecase/vam/` |
 | Bảng dữ liệu | `vam/backend/src/main/resources/db/migration/`, từ V3 trở đi |

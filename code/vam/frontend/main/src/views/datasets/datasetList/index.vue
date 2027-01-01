@@ -104,7 +104,6 @@
   import { useLoading } from '/@/components/Loading';
   import Icon, { SvgIcon } from '/@/components/Icon';
   import { useFlowLayout } from '/@/hooks/web/useFlowLayout';
-  const annotationStatus = ref<any>();
   const start = ref<Nullable<Dayjs>>(null);
   const type = ref<Nullable<string>>(null);
   const end = ref<Nullable<Dayjs>>(null);
@@ -125,7 +124,6 @@
     { label: 'Lidar Fusion', value: datasetTypeEnum.LIDAR_FUSION },
     { label: 'Lidar Basic', value: datasetTypeEnum.LIDAR_BASIC },
     { label: 'Image', value: datasetTypeEnum.IMAGE },
-    { label: 'Text', value: datasetTypeEnum.TEXT },
   ];
   const [openFullLoading, closeFullLoading] = useLoading({
     target: listPage,
@@ -159,7 +157,6 @@
     createEndTime: end,
     ascOrDesc: sortType,
     type,
-    annotationStatus: annotationStatus,
   });
   // Answers to an older search are left out. They may arrive after the new ones.
   let asked = 0;
@@ -249,7 +246,6 @@
     filterForm.createEndTime = null;
     filterForm.ascOrDesc = SortTypeEnum.ASC;
     filterForm.type = null;
-    filterForm.annotationStatus = undefined;
   };
 
   provide('fetchList', () => {

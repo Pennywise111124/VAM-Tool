@@ -9,7 +9,7 @@
 | Màn hình | Thao tác chính | Trạng thái phụ cần thiết |
 |---|---|---|
 | Đăng nhập và chọn dự án | Xác nhận tài khoản, chọn dự án có quyền | Phiên hết hạn quay lại đăng nhập, khôi phục đúng trang nếu còn quyền |
-| Việc của tôi (My tasks) | Lọc theo vai, bước, mã đoạn. Đưa bài bị trả lên đầu | Chưa có việc hiển thị người liên hệ. Mở bài lỗi tới đúng vật trong tối đa hai lần bấm |
+| Việc của tôi (My tasks) | Lọc theo nhóm việc, loại, trạng thái, vòng chờ duyệt. Tìm theo mã việc, dự án, đoạn. Đưa bài bị trả lên đầu | Chưa có việc thì báo chờ quản lý giao. Mở bài lỗi tới đúng vật trong tối đa hai lần bấm |
 | Ảnh 2D | Chọn camera, hộp, vùng, cọ, tẩy. Đổi lớp và track ở bên phải | Không có ảnh thì báo khung và cảm biến. Vẫn xem được phần dữ liệu khác |
 | Không gian 3D | Góc nhìn chính cùng mặt trên, bên và trước. Chọn điểm hoặc hộp | Hiện số điểm được chọn trên tổng số. Báo rõ khi hiển thị bản giảm điểm |
 | Bản đồ | Đổi góc nhìn từ trên, chọn tim làn, chỉnh đỉnh, nối làn | Trước xóa hiển thị số liên kết bị ảnh hưởng. Cảnh báo thiếu biên |

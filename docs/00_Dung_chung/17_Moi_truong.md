@@ -2,7 +2,9 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-Làm lần lượt bước 1 đến 5 thì có một bản VAM trên máy mình, kèm việc ảnh và việc LiDAR để mở thử. Cần Git, Docker Desktop và Python 3.9 trở lên. Các lệnh viết cho PowerShell.
+Làm lần lượt bước 1 đến 5 thì có một bản VAM trên máy mình, kèm việc ảnh và việc LiDAR để mở thử. Cần Git, Docker Desktop và Python 3.9 trở lên. Các lệnh viết cho PowerShell. Lệnh `docker compose` chạy trong `code/vam`, lệnh Python chạy từ gốc repo.
+
+Chỉ dùng thử, không sửa mã, thì xin Lead gói Docker chạy sẵn và làm theo tệp `HUONG_DAN.md` trong gói. Gói đó chạy dưới tên `vam` và cũng dùng cổng 8190, nên tắt nó trước khi chạy bản build từ mã.
 
 ## 1. Lấy mã
 
@@ -41,12 +43,12 @@ Set-Location -LiteralPath ../..
 
 Lần đầu Docker phải tải và build nên lâu, các lần sau nhanh hơn. Khi `backend` và `mysql` báo `healthy` thì mở `http://127.0.0.1:8190`. Mặc định chỉ máy này mở được.
 
-Máy đã có một bản `vamdev` khác đang chạy thì dừng bản đó trước, hoặc dùng tên khác sau `-p` và đổi các cổng 8190–8295 bị trùng. Cấu hình riêng của máy đặt trong `code/vam/docker-compose.override.yml`. Docker Compose tự đọc tệp này và Git bỏ qua nó.
+Tên sau `-p` quyết định bản nào dùng dữ liệu nào. Chạy lại `vamdev` từ một thư mục khác vẫn dùng dữ liệu `vamdev` cũ. Muốn có bản tách riêng thì đặt tên khác, ví dụ `vamdev2`, dừng bản cũ hoặc đổi các cổng 8190–8295 bị trùng, rồi thay tên đó trong mọi lệnh bên dưới, kể cả `vamdev-mysql-1`. Cấu hình riêng của máy đặt trong `code/vam/docker-compose.override.yml`. Docker Compose tự đọc tệp này và Git bỏ qua nó.
 
 ## 4. Tạo tài khoản Lead
 
 1. Trên trang web, đăng ký bằng đúng email đã ghi ở `VAM_LEADS`.
-2. Đổi `.env` thành `VAM_REGISTER_ENABLED=false`, rồi chạy lại `docker compose -p vamdev up -d backend` trong `code/vam`.
+2. Đổi `.env` thành `VAM_REGISTER_ENABLED=false`, rồi trong `code/vam` chạy `docker compose -p vamdev up -d backend`. Đợi `backend` báo `healthy` thì chạy `docker compose -p vamdev restart nginx`.
 3. Đăng nhập lại và mở trang **Projects**. Có nút tạo dự án là đúng.
 
 Từ đây mọi tài khoản khác do Lead cấp ở trang **Accounts**.
@@ -65,11 +67,11 @@ python -B code/tests/api/kiem_tra_du_an.py http://127.0.0.1:8190 vamdev-mysql-1 
 python -B code/tests/api/chuan_bi_nhom.py http://127.0.0.1:8190 vamdev-mysql-1 C:/vam-thu/state.json C:/vam-thu/doan-mau http://127.0.0.1:8190 C:/vam-thu/tai-khoan.md
 ```
 
-Mở `C:/vam-thu/tai-khoan.md`. Tệp này có tài khoản người gán, người duyệt, quản lý và đường mở từng việc. **Dựng xong khi** mở được một việc ảnh và một việc LiDAR, sửa một hộp, lưu, tải lại trang và thấy đúng hộp vừa sửa.
+Mở `C:/vam-thu/tai-khoan.md`. Tệp này có tài khoản người gán, người duyệt, quản lý và đường mở từng việc. Dùng `gan1` cho việc ảnh và `gan2` cho việc LiDAR, mỗi tài khoản một cửa sổ trình duyệt riêng. **Dựng xong khi** cả hai việc đều vẽ được một hộp, lưu, tải lại trang và thấy đúng hộp đó.
 
 ## Khi sửa mã
 
-Tạo nhánh theo [mục 18](18_Quy_uoc.md) trước khi sửa. Sau khi sửa, build lại đúng phần đã đổi:
+Tạo nhánh theo [mục 18](18_Quy_uoc.md) trước khi sửa. Sau khi sửa, build lại đúng phần đã đổi, chạy trong `code/vam`:
 
 ```powershell
 docker compose -p vamdev build frontend

@@ -54,7 +54,8 @@ def sql(q):
 
 def person(name):
     u = {"username": f"k07_{name}_{run}@example.com", "password": "K" + secrets.token_hex(8) + "1a"}
-    good("POST", "/vam/v1/accounts", u, LEAD["token"]); t = good("POST", "/user/login", u)["token"]
+    good("POST", "/vam/v1/accounts", u, LEAD["token"]); own = u["password"] + "x"
+    t = good("POST", "/user/first-password", u | {"newPassword": own})["token"]; u["password"] = own
     return {**u, "token": t, "id": good("GET", "/user/logged", tok=t)["id"]}
 
 
@@ -89,7 +90,7 @@ print(f"== K07, lần chạy {run}\n-- Chuẩn bị")
 LEAD = lead()
 with ThreadPoolExecutor(3) as ex: P = dict(zip(("quanly", "gan", "duyet1", "duyet2", "quanlyB", "ngoai"), ex.map(person, ("quanly", "gan", "duyet1", "duyet2", "quanlyB", "ngoai"))))
 T = {k: v["token"] for k, v in P.items()}; U = {k: v["id"] for k, v in P.items()}; M = T["quanly"]
-if int(sql("SELECT MAX(id) FROM data;")) < 804: sql("ALTER TABLE data AUTO_INCREMENT = 804;")
+if int(sql("SELECT COALESCE(MAX(id),0) FROM data;")) < 804: sql("ALTER TABLE data AUTO_INCREMENT = 804;")
 if int(sql("SELECT COALESCE(MAX(id),0) FROM vam_task;")) < 12: sql("ALTER TABLE vam_task AUTO_INCREMENT = 12;")
 imgDs, img = upload("k07-front", "IMAGE", "seg-s01-front", M)
 fusDs, fus = upload("k07-fusion", "LIDAR_FUSION", "seg-s01-fusion", M)
@@ -115,7 +116,7 @@ expect("Lead đã rút khỏi dự án thì không đọc được dự án", ca
 expect("Quản lý dự án vẫn không tạo được dự án mới", make("x", M), 403, "FORBIDDEN")
 acc = lambda tok, **k: call("POST", "/vam/v1/accounts", {"username": f"k07_moi_{run}@example.com", "password": "K" + run + "matkhau1"} | k, tok)
 before = count("user"); expect("Quản lý dự án không cấp được tài khoản", acc(M), 403, "FORBIDDEN"); check("Chưa đăng nhập không cấp được tài khoản", acc(None)[0] == 401); expect("Mật khẩu yếu bị từ chối", acc(L, password="ngan"), 400, "PARAM_ERROR"); expect("Sai dạng email bị từ chối", acc(L, username="khong-phai-email"), 400, "PARAM_ERROR"); check("Không tài khoản nào được ghi", count("user") == before)
-r = acc(L); expect("Lead cấp tài khoản", r, 201, "OK"); check("Câu trả lời không có mật khẩu", set(r[1]["data"]) == {"user_id", "username"}); check("Tài khoản mới đăng nhập được", call("POST", "/user/login", {"username": f"k07_moi_{run}@example.com", "password": "K" + run + "matkhau1"})[1].get("code") == "OK")
+r = acc(L); expect("Lead cấp tài khoản", r, 201, "OK"); check("Câu trả lời không có mật khẩu", set(r[1]["data"]) == {"user_id", "username"}); check("Tài khoản mới phải đổi mật khẩu trước", call("POST", "/user/login", {"username": f"k07_moi_{run}@example.com", "password": "K" + run + "matkhau1"})[1].get("code") == "PASSWORD_CHANGE_REQUIRED")
 expect("Cấp trùng tài khoản, kể cả khác chữ hoa", acc(L, username=f"K07_MOI_{run}@example.com"), 409, "INVALID_STATE")
 check("Hồ sơ ghi đúng ai là Lead", (good("GET", "/vam/v1/me", tok=L)["is_lead"], good("GET", "/vam/v1/me", tok=M)["is_lead"]) == (True, False))
 expect("Phiên bản lớp lạ bị từ chối", make("x", L, "classes-v9"), 400, "PARAM_ERROR")
@@ -222,7 +223,9 @@ check("Gửi lặp 6 lần đồng thời cho một kết quả", all(s[0] == 20
 check("Gửi lặp chỉ ghi một lần giao", sql(f"SELECT COUNT(*) FROM vam_event WHERE task_id={t12} AND action='assign';") == "1")
 expect("Dùng lại client_op cho nội dung khác", asg(t12, 1, "giao-12", reviewer1=U["duyet2"], reviewer2=U["duyet1"]), 409, "OP_REUSED")
 for t in (t13, t14): expect(f"Giao việc {t}", asg(t, 1, f"giao-{t}"), 200, "OK")
-expect("Đổi người mà thiếu lý do bị từ chối", asg(t14, 2, "doi-1"), 400, "PARAM_ERROR")
+su_kien = lambda t: sql(f"SELECT COUNT(*),MAX(id) FROM vam_event WHERE task_id={t};"); truoc = su_kien(t14)
+r = expect("Gửi lại đúng ba người cũ thì không cần lý do", asg(t14, 2, "nhu-cu"), 200, "OK")
+check("Không ai đổi thì phiên bản giữ nguyên, lịch sử không thêm dòng", (r["task_rev"], su_kien(t14)) == (2, truoc), (r["task_rev"], su_kien(t14)))
 d = expect("Người gán mở việc 2D", call("GET", f"/vam/v1/tasks/{t12}", tok=T["gan"]), 200, "OK")
 check("Người gán được sửa, thấy đủ 4 khung và đúng vai", d["permission"] == {"role": "annotator", "manager": False, "can_edit": True} and len(d["frames"]) == 4 and d["box_mode"] == "manual")
 d1 = call("GET", f"/vam/v1/tasks/{t12}", tok=T["duyet1"])[1]["data"]; check("Người duyệt 1 chỉ đọc", d1["permission"] == {"role": "review1", "manager": False, "can_edit": False})
@@ -251,6 +254,7 @@ for w in ("quanlyB", "ngoai"): check(f"{w} không tải được tệp", get(k, 
 check("Khóa tệp bịa bị từ chối", get("99999999", M)[0] == 403 and get("abc", M)[0] == 403)
 good("POST", f"/vam/v1/projects/{A}/members", {"user_id": U["ngoai"], "role": "annotator"}, M)
 check("Thành viên chưa được giao việc không tải được", get(k, T["ngoai"])[0] == 403)
+expect("Đổi người mà thiếu lý do bị từ chối", asg(t13, 2, "doi-1", annotator=U["ngoai"]), 400, "PARAM_ERROR")
 r = expect("Chuyển việc phân đoạn cho người khác", asg(t13, 2, "doi-13", annotator=U["ngoai"], reason="Thử đổi người"), 200, "OK")
 check("Người mới tải được ảnh khung 42", get(k, T["ngoai"])[0] == 200)
 check("Người mới không tải được khung ngoài việc", get(keys[(41, "image")], T["ngoai"])[0] == 403)

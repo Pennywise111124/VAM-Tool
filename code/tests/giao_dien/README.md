@@ -8,6 +8,8 @@
 
 `kiem_tra_tu_luu.ts` kiểm tra hàm tự lưu dùng chung ở `frontend/shared/autosave.ts` với đồng hồ giả: đúng hạn mới lưu, đang vẽ hoặc đang gõ thì chờ, lưu hỏng không gửi liên tục. Bài này cũng cần `vue@3.2`.
 
+`kiem_tra_luoi.ts` kiểm tra phần tính của trang lưới ảnh nhỏ theo lớp: mã việc trên đường dẫn, mốc được chọn và vùng cắt.
+
 Chạy từ thư mục `code`, cần Docker:
 
 ```powershell

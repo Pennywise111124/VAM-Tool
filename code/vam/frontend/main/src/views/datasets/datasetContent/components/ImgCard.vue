@@ -6,11 +6,6 @@
     :style="info?.type !== datasetTypeEnum.LIDAR_FUSION ? 'margin-bottom: 20px' : ''"
   >
     <div class="lockInfo">
-      <div v-if="data?.splitType && data.splitType !== 'NOT_SPLIT'" class="splitType"
-        ><span :style="getSplitColor(data.splitType)"
-          >{{ translateSplit(data.splitType) }}
-        </span></div
-      >
       <div v-if="data.lockedBy"> <Icon icon="bx:bxs-lock" /> Editing by {{ data.lockedBy }} </div>
     </div>
     <div class="img">
@@ -19,8 +14,8 @@
       </div>
       <div
         :class="getMaskClass"
-        v-if="!data.lockedBy && type !== PageTypeEnum.frame"
-        @click="handleCheck"
+        v-if="!data.lockedBy"
+        @click="emits('label', data.id)"
       >
         <div class="frameWrapper" v-if="isFrame()">
           <div class="openBtn">
@@ -34,22 +29,7 @@
               @click="
                 (e) => {
                   e.stopPropagation();
-                  handleView(data.id, isFrame());
-                }
-              "
-            >
-              View
-            </Button>
-          </div>
-          <div class="openBtn">
-            <Button
-              type="primary"
-              block
-              border
-              @click="
-                (e) => {
-                  e.stopPropagation();
-                  emits('handleAnotateFrame', data.id);
+                  emits('label', data.id);
                 }
               "
             >
@@ -82,14 +62,14 @@
                 @click="
                   (e) => {
                     e.stopPropagation();
-                    handleView(data.id, isFrame());
+                    emits('label', data.id);
                   }
                 "
               >
-                View
+                Annotate
               </Button>
             </div>
-            <div class="openBtn">
+            <div class="openBtn" v-if="type !== PageTypeEnum.frame">
               <Button
                 type="danger"
                 block
@@ -102,23 +82,6 @@
                 "
               >
                 Delete
-              </Button>
-            </div>
-          </div>
-          <div class="wrapper-line">
-            <div class="openBtn" v-if="props.type != PageTypeEnum.frame">
-              <Button
-                type="primary"
-                block
-                border
-                @click="
-                  (e) => {
-                    e.stopPropagation();
-                    handleAnnotate(data);
-                  }
-                "
-              >
-                Annotate
               </Button>
             </div>
           </div>
@@ -219,10 +182,6 @@
   import { PageTypeEnum } from './data';
   import { useImgCard, NodeImage, NodePcImage, NodePc } from './useCardObject';
   import { Icon } from '/@/components/Icon';
-  import { goToTool } from '/@/utils/business';
-  import { useRoute } from 'vue-router';
-  const { query } = useRoute();
-  const { id } = query;
   type Props = {
     data: DatasetItem;
     isSelected: boolean;
@@ -233,16 +192,11 @@
     selectedSourceIds?: any;
   };
   const emits = defineEmits([
+    'label',
     'handleSelected',
     'handleDelete',
-    'handleSingleAnnotate',
-    'handleAnotateFrame',
     'handleChangeType',
   ]);
-  const translateSplit = (type) => {
-    let LowerCase = type.toLowerCase();
-    return type.slice(0, 1) + LowerCase.slice(1, LowerCase.length);
-  };
   const props = defineProps<Props>();
   const {
     iState,
@@ -260,7 +214,6 @@
   const { prefixCls } = useDesign('img-card');
   // const go = useGo();
   const hover = ref<boolean>(false);
-  const checked = ref<boolean>(false);
   const { t } = useI18n();
   const convaersationData: any = ref({});
 
@@ -291,13 +244,6 @@
     handleTrigger(false);
   };
 
-  const handleCheck = () => {
-    if (!props.data.lockedBy) {
-      checked.value = !unref(checked);
-      emits('handleSelected', unref(checked), dataId);
-    }
-  };
-
   // const getPlaceImg = () => {
   //   const placeImgType = props.info?.type === datasetTypeEnum.LIDAR_BASIC ? placeImgFull : placeImg;
   //   const pc = props.data.content.filter((item) => item.name === 'pointCloud')[0];
@@ -314,16 +260,6 @@
 
   const isFrame = () => {
     return props.data.type && props.data?.type === dataTypeEnum.FRAME_SERIES;
-  };
-
-  const getSplitColor = (type) => {
-    let color = type === 'TRAINING' ? '#32D583' : type === 'TEST' ? '#FDB022' : '#3E8BE9';
-    return `background:${color}`;
-  };
-
-  const handleAnnotate = (data) => {
-    console.log('handleAnnotate', data);
-    emits('handleSingleAnnotate', data);
   };
 
   const handleDel = (e) => {
@@ -346,18 +282,6 @@
       // eslint-disable-next-line @typescript-eslint/no-empty-function
       onCancel() {},
     });
-  };
-
-  const handleView = (dataId, isFrame) => {
-    let params: any = {
-      datasetId: id,
-      dataId,
-      type: 'readOnly',
-    };
-    if (isFrame) {
-      params.dataType = 'frame';
-    }
-    goToTool(params, props.info?.type);
   };
 
   const handleOpen = (e) => {

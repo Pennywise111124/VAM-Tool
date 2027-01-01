@@ -48,5 +48,5 @@ export default {
   hasDeleted: 'has been deleted!',
 
   // SYNC
-  hasSync: ' has been saved to Ontology Center!',
+  hasSync: ' has been saved to the class library!',
 };

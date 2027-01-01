@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { Box } from 'pc-render';
 import { IFrame, IUserData } from 'pc-editor';
 import type Editor from '../common/Editor';
@@ -233,6 +234,10 @@ export default class VamTools implements Notes {
         if (!object) return;
         const { x, y, z } = object.scale;
         (this.editor.viewManager.getMainView() as any).focusNear(object.position.clone(), Math.max(9, Math.max(x, y, z) * 4));
+    }
+    /** Brings a point of the point cloud close */
+    lookAt({ x, y, z }: { x: number; y: number; z: number }) {
+        (this.editor.viewManager.getMainView() as any).focusNear(new THREE.Vector3(x, y, z), 15);
     }
     /** Takes every box of the object other into the chosen object, which keeps its class. */
     merge(other: string) {

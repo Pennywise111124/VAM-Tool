@@ -1,3 +1,4 @@
+import { pageBefore } from './flow';
 import { vam } from './vam';
 
 export const tools: Record<string, string> = { box2d: 'image', mask2d: 'image', box3d: 'pc', points3d: 'pc', lane: 'pc' };
@@ -30,6 +31,12 @@ export async function listTasks(manager = false) {
   return tasks.sort(byUrgency);
 }
 
+/** A task opened from the Datasets page has no reviewers at first. Asked before submitting, so the editor stays open for more work. */
+export async function requireReviewers(taskId: any) {
+  const { people } = await vam('GET', '/tasks/' + taskId);
+  if (!people.review1 || !people.review2) throw new Error('Your work is saved. This task has no reviewers yet, so ask a manager to choose them before you submit.');
+}
+
 export function editorUrl(t: any) {
   return '/tool/' + tools[t.kind] + '?vamTaskId=' + t.task_id;
 }
@@ -38,6 +45,25 @@ export function editorUrl(t: any) {
 export function toLogin(taskId: any) {
   const task = /^\d{1,18}$/.test(String(taskId)) ? '/' + taskId : '';
   location.assign('/#/login?redirect=' + encodeURIComponent('/vam-tasks' + (task || '/mine')));
+}
+
+/** The page of the main app this tab showed last. The main app keeps it on every change of page. */
+export const LAST_PAGE = 'vam-last-page';
+
+/** Leaves the editor. A tab may only close itself when a script opened it, so it goes back to a page instead. */
+let leaving = false;
+export async function leaveEditor(lease: { release: () => Promise<void> }) {
+  if (leaving) return;
+  leaving = true;
+  // The lock also ends by itself, so a lost network does not keep the person here.
+  await Promise.race([lease.release(), new Promise((done) => setTimeout(done, 2000))]);
+  let kept: string | null = null;
+  try {
+    kept = sessionStorage.getItem(LAST_PAGE);
+  } catch {
+    // Storage is switched off
+  }
+  location.assign(pageBefore(kept));
 }
 
 /** Kinds of the labels of a map task. They belong to the whole sequence. */

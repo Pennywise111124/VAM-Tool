@@ -36,7 +36,7 @@
       </article>
       <p v-if="comment">Send or cancel the issue you are writing before you approve.</p>
       <p v-else-if="unfinished">Close the issues before you approve.</p>
-      <button class="accent" :disabled="unfinished || !!comment" @click="decide('approve')">{{ round===1?'Approve, send to review 2':'Accept' }}</button>
+      <button class="accent" :disabled="unfinished || !!comment" @click="decide('approve')">{{ round===1?'Approve review 1':'Accept' }}</button>
       <p v-if="!canReturn">To return the task, report an issue in this round.</p>
       <textarea v-else v-model.trim="reason" placeholder="Reason for returning"></textarea>
       <button :disabled="!canReturn || !reason || !!comment" @click="decide('return')">Return task</button>
@@ -47,9 +47,10 @@
 <script setup lang="ts">
   import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue';
   import { vam, vamMessage } from './vam';
+  import { aboutIssue } from './issues';
   import { keepDraft } from './draft';
   import { editorUrl, listTasks, myTurn, tools } from './work';
-  const props = defineProps<{session:any}>();
+  const props = defineProps<{session:any; nameOf?:(labelId:string)=>string}>();
   defineEmits(['jump']);
   const session = props.session, task = session.task;
   const path = '/tasks/' + session.taskId;
@@ -71,16 +72,13 @@
   const reload = () => location.reload();
   /** Common findings, so a reviewer does not type the same text again and again */
   const quick = ['Wrong class', 'Loose or cut-off edges', 'Missing object', 'Not a real object', 'Wrong object number',
-    ...(task.kind === 'mask2d' ? ['Mask spills over'] : []), ...(round3d ? ['Wrong heading'] : []), 'Check the attributes'];
+    ...(task.kind === 'mask2d' ? ['Mask spills over'] : []), ...(round3d ? ['Wrong heading'] : []), 'Wrong attribute', 'Missing attribute'];
   function fill(text: string) {
     const said = comment.value.split('. ');
     if (!said.includes(text)) comment.value = comment.value ? comment.value + '. ' + text : text;
     input.value?.focus();
   }
-  function describe(a:any) {
-    if (a.label_id) return 'Label ' + a.label_id;
-    return a.position ? '(' + Object.values(a.position).map(v=>Number(v).toFixed(2)).join(', ') + ')' : '';
-  }
+  const describe = (a:any) => aboutIssue(a, props.nameOf);
   async function pick(e:Event) {
     if (blocked.value) return;
     const point = (e as CustomEvent).detail;

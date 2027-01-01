@@ -43,7 +43,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                         .accessDeniedHandler(new JSONAuthenticationEntryPoint(new ApiResult(UsecaseCode.FORBIDDEN,
                                 UsecaseCode.FORBIDDEN.getMessage()), HttpStatus.FORBIDDEN)))
                 .authorizeRequests(authConfigurer -> authConfigurer.
-                        antMatchers("/actuator/**", "/user/register", "/user/login", "/ontology/exportAsJson", "/vam/v1/storage-access")
+                        antMatchers("/actuator/**", "/user/register", "/user/login", "/user/first-password", "/ontology/exportAsJson", "/vam/v1/storage-access")
                         .permitAll()
                         // No system administrator role exists yet, so nobody may delete accounts.
                         .antMatchers("/user/delete/**").denyAll()

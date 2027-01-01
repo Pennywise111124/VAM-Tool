@@ -576,6 +576,15 @@ export default class VamSession {
         this.homes = new Map(this.boxes().map((e) => [e.uuid, ids.get(e.userData.trackId) as string]));
     }
 
+    /** Number and class of a label of the server, empty when it is gone */
+    nameOf(id: string) {
+        const label = this.labels.find((e) => e.id === id);
+        if (!label) return '';
+        const box = this.boxes().find((e) => e.userData.trackId === label.track);
+        const name = this.editor.state.classTypes.find((e) => e.label === label.classKey)?.name || label.classKey;
+        return `${box ? `#${box.userData.trackName || label.track} ` : ''}${name}`;
+    }
+
     async retake() {
         if (!this.task.permission.can_edit || !this.locked || this.lease.leaseId) return;
         try {

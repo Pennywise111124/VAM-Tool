@@ -54,18 +54,6 @@ const dataset: AppRouteModule = {
         currentActiveMenu: `${RouteEnum.ONTOLOGY}/center`,
       },
     },
-    {
-      path: 'scenario',
-      name: 'OntologyScenario',
-      component: () => import('/@/views/ontology/scenario/index.vue'),
-      meta: {
-        title: t('routes.ontology.scenario'),
-        sessionTitle: 'breadcrumbTitle',
-        // affix: true,
-        hideMenu: true,
-        currentActiveMenu: `${RouteEnum.ONTOLOGY}/center`,
-      },
-    },
   ],
 };
 

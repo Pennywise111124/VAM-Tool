@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -60,6 +61,8 @@ public class VamPackageUseCase {
     private VamAttributeUseCase attributes;
     @Autowired
     private VamTagUseCase tags;
+    @Autowired
+    private VamTrackLinkUseCase trackLinks;
 
     @Transactional(rollbackFor = Throwable.class)
     public Map<String, Object> export(long projectId, Export request, long userId) throws Exception {
@@ -82,6 +85,7 @@ public class VamPackageUseCase {
         var historyLines = new StringBuilder();
         var taskList = new ArrayList<Object>();
         var versions = new ArrayList<Object>();
+        var objects = new LinkedHashMap<Long, Map<String, Object>>();
         int count = 0;
         Map<String, Object> first = null;
         // Attributes are only ever added, so the version frozen last knows all of them.
@@ -108,6 +112,9 @@ public class VamPackageUseCase {
             }
             var part = labels.part(task.get("kind"));
             var frozenLabels = maps(frozen.get("labels"));
+            var known = new HashMap<String, Object>();
+            frozenLabels.stream().filter(label -> label.get("track") != null).forEach(label -> known.putIfAbsent((String) label.get("track"), label.get("class")));
+            objects.put((Long) row.get("task_id"), known);
             var records = new ArrayList<Map<String, Object>>();
             for (var label : frozenLabels) {
                 var data = new LinkedHashMap<>(map(label.get("data")));
@@ -146,7 +153,7 @@ public class VamPackageUseCase {
         var manifest = result("schema_version", 1, "sequence", first.get("sequence"), "class_version", first.get("class_version"), "classes", classes,
                 "coordinates", result("box2d", "pixels of the original image, top left corner", "polygon2d, polyline2d, points2d, ellipse2d, cuboid2d", "pixels of the original image", "mask2d", "pixels of the original image, nonzero is the object", "box3d", "ego, meters, quaternion w x y z",
                         "points3d", "order of the points in the original point cloud", "lane, boundary, map_area, map_point", "world, meters"),
-                "tasks", taskList, "snapshots", versions, "files", list, "not_included", notIncluded);
+                "tasks", taskList, "track_links", trackLinks.among(objects), "snapshots", versions, "files", list, "not_included", notIncluded);
         var zip = new ByteArrayOutputStream();
         try (var out = new ZipOutputStream(zip)) {
             add(out, "manifest.json", VamOperations.write(manifest).getBytes(StandardCharsets.UTF_8));
@@ -262,6 +269,19 @@ public class VamPackageUseCase {
                         errors.add(result("task", batch.getKey(), "id", e.getData() == null ? null : e.getData().get("label_id"),
                                 "message", e.getMessage(), "detail", e.getData()));
                     }
+                }
+            }
+            // Links need the objects of both tasks, so they come last.
+            for (var link : manifest.get("track_links") == null || !errors.isEmpty() ? List.<Map<String, Object>>of() : maps(manifest.get("track_links"))) {
+                var left = map(link.get("left"));
+                var right = map(link.get("right"));
+                if (skipped.contains(left.get("task")) || skipped.contains(right.get("task"))) {
+                    continue;
+                }
+                try {
+                    trackLinks.restore(created.get(left.get("task")), (String) left.get("track"), created.get(right.get("task")), (String) right.get("track"), userId);
+                } catch (ApiException e) {
+                    errors.add(result("task", left.get("task"), "id", null, "message", e.getMessage(), "detail", e.getData()));
                 }
             }
         } catch (ClassCastException | NullPointerException e) {

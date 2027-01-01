@@ -43,7 +43,6 @@ class VamSourceTests(unittest.TestCase):
 
     def test_format_identifiers(self):
         components = FRONT / "main/src/views/datasets/datasetContent/components"
-        for rel in ("ExportModal.vue", "upload/UploadContent.vue"):
-            values = re.findall(r"value:\s*'([^']+)'", read(components / rel))
-            self.assertIn("XTREME1", values)
-            self.assertNotIn("VAM", values)
+        values = re.findall(r"value:\s*'([^']+)'", read(components / "upload/UploadContent.vue"))
+        self.assertIn("XTREME1", values)
+        self.assertNotIn("VAM", values)

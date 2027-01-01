@@ -7,6 +7,7 @@ import ai.basic.x1.adapter.dto.LoggedUserDTO;
 import ai.basic.x1.adapter.dto.UserDTO;
 import ai.basic.x1.adapter.dto.UserTokenDTO;
 import ai.basic.x1.adapter.dto.request.CreateApiTokenRequestDTO;
+import ai.basic.x1.adapter.dto.request.FirstPasswordRequestDTO;
 import ai.basic.x1.adapter.dto.request.UserAuthRequestDTO;
 import ai.basic.x1.adapter.dto.request.UserDeleteRequestDTO;
 import ai.basic.x1.adapter.dto.request.UserUpdateRequestDTO;
@@ -70,15 +71,45 @@ public class UserController extends BaseController {
 
     @PostMapping("/login")
     public UserLoginResponseDTO login(@Validated @RequestBody UserAuthRequestDTO requestDTO) {
-        var user = userUseCase.findByUsername(requestDTO.getUsername());
+        // Read before the password. If the owner replaces it in between, the temporary one no longer matches.
+        var temporary = userUseCase.hasTemporaryPassword(requestDTO.getUsername());
+        var user = authenticate(requestDTO.getUsername(), requestDTO.getPassword());
+        // No token yet, so nothing can be opened with a password that somebody else knows.
+        if (temporary) {
+            throw new UsecaseException(UsecaseCode.PASSWORD_CHANGE_REQUIRED);
+        }
+        return startSession(user);
+    }
+
+    /**
+     * Replaces the temporary password from a lead and logs in. It needs that password instead of a token.
+     */
+    @PostMapping("/first-password")
+    public UserLoginResponseDTO firstPassword(@Validated @RequestBody FirstPasswordRequestDTO requestDTO) {
+        var user = authenticate(requestDTO.getUsername(), requestDTO.getPassword());
+        // Compared as the encoder does, which reads only the first 72 bytes.
+        if (passwordEncoder.matches(requestDTO.getNewPassword(), user.getPassword())) {
+            throw new UsecaseException(UsecaseCode.PARAM_ERROR, "The new password must differ from the temporary one");
+        }
+        if (!userUseCase.replaceTemporaryPassword(user, requestDTO.getNewPassword())) {
+            throw new UsecaseException(UsecaseCode.INVALID_STATE, "This account has its own password already");
+        }
+        return startSession(user);
+    }
+
+    private UserBO authenticate(String username, String password) {
+        var user = userUseCase.findByUsername(username);
         if (user == null) {
             throw new UsecaseException(UsecaseCode.USER_NOT_REGISTER);
         }
-        if (!passwordEncoder.matches(requestDTO.getPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new UsecaseException(UsecaseCode.USERNAME_AND_PASSWORD_NOT_MATCH);
         }
-        userUseCase.loginSuccessProcess(user);
+        return user;
+    }
 
+    private UserLoginResponseDTO startSession(UserBO user) {
+        userUseCase.loginSuccessProcess(user);
         var token = userTokenUseCase.generateGatewayToken(user.getId()).getToken();
         return UserLoginResponseDTO.builder()
                 .token(token)

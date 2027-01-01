@@ -7,7 +7,7 @@
 ## Cách ghép mỗi ngày
 
 - Mỗi PR qua một người xem chéo, rồi Lead kiểm tra cuối cùng. Đạt thì Lead gộp ngay trong ngày.
-- Sau lần gộp cuối ngày, khu D cập nhật máy chung. Một người chạy trọn luồng gán, nộp, duyệt hai vòng, xuất trên máy đó. Luồng hỏng thì sửa trước mọi việc mới của ngày hôm sau.
+- Sau lần gộp cuối ngày, Lead chạy các bài thử rồi cập nhật máy chung. Một người chạy trọn luồng gán, nộp, duyệt hai vòng, xuất trên máy đó. Luồng hỏng thì sửa trước mọi việc mới của ngày hôm sau.
 - Chạy ca thử ở [mục 22](../09_QA/22_Test_cases.md) ngay ngày chức năng được gộp.
 
 ## Khớp với Work Plan
@@ -44,7 +44,7 @@ Mỗi phép thử phá dữ liệu, đổi chế độ hoặc thử xung đột 
 
 ## Phạm vi 3D segment và HD Map
 
-Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/2026: làm đủ mọi lớp. Tới sáng 31/12, máy chủ còn từ chối lưu cả hai loại.
+Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/2026: làm đủ mọi lớp. Phần nền đã có trong `main`. Việc hai loại này mở được để xem, máy chủ còn từ chối lưu cho tới khi khu A và B viết xong.
 
 | Loại | Phải gán được | Cách lưu |
 |---|---|---|
@@ -53,7 +53,7 @@ Lead chốt cách lưu ngày 30/12/2026 và mở rộng phạm vi ngày 31/12/20
 
 **Việc theo thứ tự**
 
-1. Gộp [PR mở đường](../00_Dung_chung/18_Quy_uoc.md#mo-duong): mã số lớp, lớp bản đồ và chỗ gọi sang tệp của khu A, B.
+1. Đã xong: mã số lớp, lớp bản đồ và [chỗ gọi sang tệp của khu A, B](../00_Dung_chung/18_Quy_uoc.md#mo-duong).
 2. Lưu và đọc tệp điểm, giữ phiên bản và góp ý theo từng vật.
 3. Lưu làn, vạch, mép đường và quan hệ làn, rồi tới ba loại còn lại.
 4. Nạp bản đồ Waymo v1 cho đoạn đã có gói v2 cùng mã đoạn. Lưu `map_pose_offset` của từng khung.

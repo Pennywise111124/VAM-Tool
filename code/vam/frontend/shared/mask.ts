@@ -1,3 +1,9 @@
+/** Two straight lines, each given by its ends, cross or touch */
+function meet(a: number[], b: number[], c: number[], d: number[]) {
+  const side = (p: number[], q: number[], r: number[]) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
+}
+
 /**
  * A mask as one byte for each pixel, 1 for the object and 0 for the background.
  * Pixel (x, y) covers the square from (x, y) to (x + 1, y + 1). It is painted when its centre is inside the shape.
@@ -62,6 +68,7 @@ export class Mask {
   }
   /**
    * Cuts along a line. This mask keeps the largest piece of every part that falls apart, the rest is given back.
+   * A line that passes between parts takes them apart by the side they are on.
    * Pixels under the line go to a neighbour, so none is lost. Gives undefined when nothing falls apart.
    */
   slice(line: number[][]): Mask | undefined {
@@ -77,7 +84,12 @@ export class Mask {
       const best = biggest.get(partOf(piece));
       if (best === undefined || size > pieces.size[best]) biggest.set(partOf(piece), piece);
     });
-    if (pieces.size.length <= biggest.size) return undefined;
+    if (pieces.size.length <= biggest.size) {
+      // Only the middle of the line counts here, so that it fits through a gap of one pixel.
+      const thin = new Mask(width, height);
+      line.forEach((p, i) => i > 0 && thin.stroke(line[i - 1], p, 1, 1));
+      return pixels.some((e, i) => e && thin.pixels[i]) ? undefined : this.divide(whole, line);
+    }
     // Pixels under the line join the piece next to them, step by step.
     const { label } = pieces;
     let waiting: number[] = [];
@@ -98,6 +110,36 @@ export class Mask {
     this.pixels = pixels.slice();
     label.forEach((piece, i) => {
       if (piece < 0 || own.has(piece)) return;
+      rest.pixels[i] = 1;
+      this.pixels[i] = 0;
+    });
+    return rest;
+  }
+
+  /** Gives back the parts on one side of the line through both ends, the side with fewer pixels. */
+  private divide({ label, size }: ReturnType<typeof parts>, line: number[][]): Mask | undefined {
+    const [x1, y1] = line[0];
+    const [x2, y2] = line[line.length - 1];
+    const lean = size.map(() => 0);
+    const middle = size.map(() => [0, 0]);
+    label.forEach((part, i) => {
+      if (part < 0) return;
+      const [x, y] = [(i % this.width) + 0.5, Math.floor(i / this.width) + 0.5];
+      lean[part] += Math.sign((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1));
+      middle[part][0] += x / size[part];
+      middle[part][1] += y / size[part];
+    });
+    const left = lean.map((e) => e > 0);
+    // A line drawn beside the parts takes nothing apart, it has to go between two of them.
+    const between = middle.some((a, m) => middle.some((b, n) => left[m] && !left[n] && line.some((p, i) => i > 0 && meet(a, b, line[i - 1], p))));
+    if (!between) return undefined;
+    const sum = (side: boolean) => size.reduce((all, e, part) => all + (left[part] === side ? e : 0), 0);
+    if (!sum(true) || !sum(false)) return undefined;
+    const goes = sum(true) < sum(false);
+    const rest = new Mask(this.width, this.height);
+    this.pixels = this.pixels.slice();
+    label.forEach((part, i) => {
+      if (part < 0 || left[part] !== goes) return;
       rest.pixels[i] = 1;
       this.pixels[i] = 0;
     });

@@ -46,6 +46,13 @@ public class VamSequenceUseCase {
     @Transactional(rollbackFor = Throwable.class)
     public Map<String, Object> create(long projectId, CreateSequence request, long userId) {
         access.requireManager(projectId, userId);
+        return register(projectId, request, userId);
+    }
+
+    /**
+     * For callers that have checked who may do this. They hold a transaction.
+     */
+    Map<String, Object> register(long projectId, CreateSequence request, long userId) {
         if (!"xtreme1".equals(request.getFormat())) {
             throw VamErrors.param("format must be xtreme1");
         }
@@ -152,10 +159,7 @@ public class VamSequenceUseCase {
         var data = new HashMap<Object, List<Object>>();
         for (var row : jdbc.queryForList("SELECT d.dataset_id, d.id, d.name, d.content FROM `data` d JOIN vam_dataset_binding b ON b.dataset_id = d.dataset_id " +
                 "WHERE b.project_id = :p AND d.is_deleted = 0 AND d.type = 'SINGLE_DATA' ORDER BY d.dataset_id, d.id", project)) {
-            var files = new ArrayList<Map<String, Object>>();
-            if (row.get("content") != null) {
-                listFiles(readTree((String) row.get("content")), "", files);
-            }
+            var files = filesOf((String) row.get("content"));
             data.computeIfAbsent(row.get("dataset_id"), id -> new ArrayList<>()).add(result("data_id", row.get("id"), "name", row.get("name"), "files", files));
         }
         var datasets = new ArrayList<Map<String, Object>>();
@@ -169,6 +173,14 @@ public class VamSequenceUseCase {
         }
         return result("project_id", projectId, "datasets", datasets, "sequences",
                 jdbc.queryForList("SELECT id AS sequence_id, source_key, dataset_version, status FROM vam_sequence WHERE project_id = :p ORDER BY id", project));
+    }
+
+    static List<Map<String, Object>> filesOf(String content) {
+        var files = new ArrayList<Map<String, Object>>();
+        if (content != null) {
+            listFiles(readTree(content), "", files);
+        }
+        return files;
     }
 
     /**

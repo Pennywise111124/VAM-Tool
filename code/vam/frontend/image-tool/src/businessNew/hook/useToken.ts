@@ -8,6 +8,6 @@ let hostname = document.location.hostname || document.location.host;
 
 export default function useToken() {
   let token = Cookies.get(`${hostname} token`);
-  token = token ? `Bearer ${token}` : '';
+  token = token && token !== 'undefined' ? `Bearer ${token}` : '';
   return token;
 }

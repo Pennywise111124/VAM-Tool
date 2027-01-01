@@ -16,7 +16,6 @@ const dataset: AppRouteModule = {
     icon: 'dataset|svg',
     title: 'Datasets',
     orderNo: 6,
-    need: 'prepares',
   },
   children: [
     {
@@ -37,17 +36,6 @@ const dataset: AppRouteModule = {
         sessionTitle: 'breadcrumbTitle',
         sessionInfo: 'breadcrumbType',
         title: t('routes.datasets.data'),
-        // affix: true,
-        hideMenu: true,
-        currentActiveMenu: currentActiveMenu,
-      },
-    },
-    {
-      path: 'detail',
-      name: 'DatasetsDetailPage',
-      component: () => import('/@/views/datasets/datasetDetail/index.vue'),
-      meta: {
-        title: t('routes.datasets.detail'),
         // affix: true,
         hideMenu: true,
         currentActiveMenu: currentActiveMenu,
@@ -74,17 +62,6 @@ const dataset: AppRouteModule = {
     //     currentActiveMenu: currentActiveMenu,
     //   },
     // },
-    {
-      path: 'overview',
-      name: 'DatasetsOverviewPage',
-      component: () => import('/@/views/datasets/datasetOverview/index.vue'),
-      meta: {
-        title: t('routes.datasets.overview'),
-        // affix: true,
-        hideMenu: true,
-        currentActiveMenu: currentActiveMenu,
-      },
-    },
     // ontology 子模块
     {
       path: 'class',
@@ -107,19 +84,6 @@ const dataset: AppRouteModule = {
         sessionTitle: 'breadcrumbTitle',
         sessionInfo: 'breadcrumbType',
         title: t('routes.datasets.ontology'),
-        // affix: true,
-        hideMenu: true,
-        currentActiveMenu: currentActiveMenu,
-      },
-    },
-    {
-      path: 'searchScenario',
-      name: 'searchScenario',
-      component: () => import('/@/views/datasets/datasetSearch/searchScenario.vue'),
-      meta: {
-        sessionTitle: 'breadcrumbTitle',
-        sessionInfo: 'breadcrumbType',
-        title: 'searchScenario',
         // affix: true,
         hideMenu: true,
         currentActiveMenu: currentActiveMenu,

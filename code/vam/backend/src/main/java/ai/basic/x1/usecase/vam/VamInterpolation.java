@@ -211,7 +211,7 @@ final class VamInterpolation {
     /**
      * @return rows of the 4 x 4 matrix world_from_vehicle, null when it is missing or is not a rotation with a shift
      */
-    private static double[][] pose(Object value) {
+    static double[][] pose(Object value) {
         var rows = value instanceof Map ? ((Map<?, ?>) value).get("world_from_vehicle") : null;
         if (!(rows instanceof List) || ((List<?>) rows).size() != 4) {
             return null;
@@ -235,7 +235,7 @@ final class VamInterpolation {
         return pose;
     }
 
-    private static double[] toWorld(double[][] pose, double[] point) {
+    static double[] toWorld(double[][] pose, double[] point) {
         var world = new double[3];
         for (int i = 0; i < 3; i++) {
             world[i] = pose[i][0] * point[0] + pose[i][1] * point[1] + pose[i][2] * point[2] + pose[i][3];
@@ -256,7 +256,7 @@ final class VamInterpolation {
     /**
      * [w, x, y, z] of the rotation, from its largest part so that nothing is divided by a value near 0
      */
-    private static double[] quaternion(double[][] m) {
+    static double[] quaternion(double[][] m) {
         var squares = new double[]{1 + m[0][0] + m[1][1] + m[2][2], 1 + m[0][0] - m[1][1] - m[2][2], 1 - m[0][0] + m[1][1] - m[2][2], 1 - m[0][0] - m[1][1] + m[2][2]};
         int largest = 0;
         for (int i = 1; i < 4; i++) {
@@ -279,7 +279,7 @@ final class VamInterpolation {
         }
     }
 
-    private static double[] times(double[] a, double[] b) {
+    static double[] times(double[] a, double[] b) {
         return new double[]{
                 a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
                 a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -321,7 +321,7 @@ final class VamInterpolation {
     /**
      * Shortest turn from one angle to the other, from -180 to below 180 degrees
      */
-    private static double turn(double from, double to) {
+    static double turn(double from, double to) {
         return ((to - from + 180) % 360 + 360) % 360 - 180;
     }
 
@@ -329,7 +329,7 @@ final class VamInterpolation {
         return from + (to - from) * part;
     }
 
-    private static boolean isOutside(Map<String, Object> keyframe) {
+    static boolean isOutside(Map<String, Object> keyframe) {
         return Boolean.TRUE.equals(keyframe.get("outside"));
     }
 
@@ -337,7 +337,7 @@ final class VamInterpolation {
         return ((Number) value).doubleValue();
     }
 
-    private static double[] vector(Object value) {
+    static double[] vector(Object value) {
         return ((List<?>) value).stream().mapToDouble(VamInterpolation::number).toArray();
     }
 

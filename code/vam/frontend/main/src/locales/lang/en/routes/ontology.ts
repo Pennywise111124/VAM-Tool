@@ -1,6 +1,6 @@
 export default {
-  ontology: 'Ontology',
+  ontology: 'Class set',
   class: 'Class',
   classification: 'Classification',
-  scenario: 'Scenario Search',
+  scenario: 'Search labeled data',
 };

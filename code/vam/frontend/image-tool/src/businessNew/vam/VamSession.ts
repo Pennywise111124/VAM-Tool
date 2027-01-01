@@ -101,6 +101,8 @@ export default class VamSession {
   private trackOfLabel: Map<string, string> = new Map();
   /** Short numbers to show, the server's names are too long to read on a picture */
   private numbers: Map<string, string> = new Map();
+  /** Class and camera of the labels on the other cameras, which are not loaded */
+  private elsewhere: Map<string, string[]> = new Map();
   /** Label that each shape was in at the last save. A shape that was read keeps the label in its own id. */
   private homes: Map<string, string> = new Map();
 
@@ -243,6 +245,7 @@ export default class VamSession {
     this.state.taskRev = answer.task_rev;
     this.labels.clear();
     const labels = answer.labels.filter((e: any) => e.data.camera === this.camera);
+    this.elsewhere = new Map(answer.labels.filter((e: any) => !labels.includes(e)).map((e: any) => [e.id, [e.class, e.data.camera]]));
     if (!this.isBox) return this.masks.load(labels);
     labels.forEach((e: any) => {
       this.labels.set(e.id, {
@@ -269,6 +272,18 @@ export default class VamSession {
   /** The label of a shape, undefined for a new one */
   labelId(object: any) {
     return this.labelOf(object.userData.trackId, kindOf(object.className))?.id;
+  }
+  /** Number and class of a label of the server, empty when it is gone */
+  nameOf(id: string) {
+    const label = this.isBox ? this.labels.get(id) : this.masks.list.find((e) => e.id === id);
+    const className = (key: string) => this.editor.state.classTypes.find((e) => e.label === key)?.name || key;
+    const other = this.elsewhere.get(id);
+    if (other) return `${className(other[0])} on ${other[1]}`;
+    if (!label) return '';
+    const number = this.isBox
+      ? this.numbers.get(this.trackOfLabel.get(id) as string)
+      : this.masks.list.filter((e) => e.frame === (label as any).frame).findIndex((e) => e.id === id) + 1;
+    return `#${number} ${className(label.classKey)}`;
   }
   private labelOf(trackId: string, kind?: ImageKind) {
     return [...this.labels.values()].find((e) => e.kind === kind && this.trackOfLabel.get(e.id) === trackId);

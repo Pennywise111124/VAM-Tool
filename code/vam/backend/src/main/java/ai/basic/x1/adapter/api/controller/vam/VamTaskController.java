@@ -4,6 +4,7 @@ import ai.basic.x1.adapter.api.annotation.user.LoggedUser;
 import ai.basic.x1.adapter.dto.LoggedUserDTO;
 import ai.basic.x1.adapter.dto.vam.VamRequests;
 import ai.basic.x1.usecase.vam.VamLeaseUseCase;
+import ai.basic.x1.usecase.vam.VamOpenDatasetUseCase;
 import ai.basic.x1.usecase.vam.VamTaskUseCase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +36,16 @@ public class VamTaskController {
     private VamTaskUseCase tasks;
     @Autowired
     private VamLeaseUseCase leases;
+    @Autowired
+    private VamOpenDatasetUseCase openDataset;
+
+    /**
+     * The task of this person on the clicked data, made on the first click.
+     */
+    @PostMapping("/datasets/{datasetId}/open")
+    public Map<String, Object> openDataset(@PathVariable Long datasetId, @RequestBody VamRequests.OpenDataset request, @LoggedUser LoggedUserDTO user) {
+        return openDataset.open(datasetId, request.getKind(), request.getDataId(), user.getId());
+    }
 
     @PostMapping("/tasks")
     @ResponseStatus(HttpStatus.CREATED)

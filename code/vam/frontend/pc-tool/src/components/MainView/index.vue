@@ -3,6 +3,7 @@
         <div ref="dom" @click.capture="locate" @dblclick="zoomTo" style="height: 100%; width: 100%; position: relative"></div>
         <Labels :data="state.labels" v-show="editor.state.config.showLabel" />
         <Labels :data="state.lineLabels" />
+        <IssuePin v-for="e in state.pins" :key="e.id" v-bind="e" />
         <!-- <Annotation :data="state.annotations" v-show="editor.state.config.showAnnotation" /> -->
         <slot name="info" v-if="$slots.info"></slot>
         <Info v-else />
@@ -12,13 +13,15 @@
 </template>
 
 <script setup lang="ts">
-    import { onMounted, onBeforeUnmount, ref, reactive, computed } from 'vue';
+    import { onMounted, onBeforeUnmount, ref, reactive, computed, watch } from 'vue';
     import { Box, MainRenderView, Event } from 'pc-render';
     import { useInjectEditor } from '../../state';
     import * as _ from 'lodash';
     import * as THREE from 'three';
 
     import Labels from './Labels.vue';
+    import IssuePin from '../../../../shared/IssuePin.vue';
+    import { issues, spotsOn } from '../../../../shared/issues';
     import Annotation from './Annotation.vue';
     import Info from './Info.vue';
     import Image2DMax from '../ImgView/Image2DMax.vue';
@@ -70,6 +73,7 @@
     let state = reactive({
         labels: [] as ILabel[],
         lineLabels: [] as ILabel[],
+        pins: [] as { id: number; x: number; y: number }[],
         annotations: [] as any[],
     });
 
@@ -193,8 +197,20 @@
         state.lineLabels = list1;
     };
 
+    /** Where the reviewer clicked in the point cloud */
+    function updatePins() {
+        const frame = editor.state.frames[editor.state.frameIndex];
+        const spots = editor.vam?.task && frame ? spotsOn(editor.vam.numberOf(frame)) : [];
+        state.pins = spots.flatMap(({ issue_id: id, anchor: { position } }) => {
+            const spot = new THREE.Vector3(position.x, position.y, position.z).project(view.camera);
+            return Math.abs(spot.z) > 1 ? [] : [{ id, x: ((spot.x + 1) / 2) * view.width, y: ((1 - spot.y) / 2) * view.height }];
+        });
+    }
+    watch(issues, () => pc.render());
+
     function update() {
         updateLabel();
+        updatePins();
         // updateAnnotation();
     }
 

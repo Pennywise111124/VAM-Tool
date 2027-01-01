@@ -2,6 +2,7 @@ import { IAction, IPageHandler } from '../type';
 import { useInjectEditor } from '../state';
 import { requestConfig } from '../api/base';
 import VamSession from '../vam/VamSession';
+import { failed } from '../../../shared/failure';
 import { setVamToken, vamMessage } from '../../../shared/vam';
 
 /** Opens a VAM task. Whatever goes wrong here, the original flow is never used instead. */
@@ -27,7 +28,7 @@ export function vam(): IPageHandler {
         } catch (e: any) {
             await session.close();
             session.readOnly(vamMessage(e));
-            editor.showMsg('error', vamMessage(e));
+            failed(e);
         }
         editor.showLoading(false);
     }

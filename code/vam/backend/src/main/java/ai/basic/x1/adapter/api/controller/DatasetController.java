@@ -106,7 +106,7 @@ public class DatasetController extends BaseDatasetController {
 
     @GetMapping("info/{id}")
     public DatasetDTO info(@PathVariable Long id) {
-        vamDatasetGuard.datasets(id);
+        vamDatasetGuard.viewable(id);
         var datasetBO = datasetUseCase.findById(id);
         if (ObjectUtil.isEmpty(datasetBO)) {
             throw new ApiException(UsecaseCode.NOT_FOUND);
@@ -116,7 +116,7 @@ public class DatasetController extends BaseDatasetController {
 
     @GetMapping("findOntologyIsExistByDatasetId")
     public Boolean findOntologyIsExistByDatasetId(@NotNull(message = "datasetId cannot be null") @RequestParam(required = false) Long datasetId) {
-        vamDatasetGuard.datasets(datasetId);
+        vamDatasetGuard.viewable(datasetId);
         return datasetUseCase.findOntologyIsExistByDatasetId(datasetId);
     }
 

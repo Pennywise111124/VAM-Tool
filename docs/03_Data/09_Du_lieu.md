@@ -23,7 +23,7 @@ Nếu đầu vào fusion dùng chung dataId cho nhiều cảm biến, phân bi�
 
 ## Cấu trúc gói VAM phiên bản 1
 
-`manifest.json` chứa `schema_version`, `sequence` (sequence_id, source_key, dataset_version), `class_version`, `classes`, `coordinates`, `tasks`, `snapshots` và `files` là danh sách tệp có dung lượng và SHA-256. `frames.jsonl` lưu chỉ mục, timestamp_us, pose và tham chiếu cảm biến. `labels.jsonl` mỗi dòng một bản ghi như bên dưới. `assets/` giữ mask và tệp điểm theo khung. `history.jsonl` ghi người, phiên bản, nguồn và sự kiện nghiệm thu. Gói tham chiếu dữ liệu gốc qua mã, không tự đính kèm ảnh hoặc điểm Waymo.
+`manifest.json` chứa `schema_version`, `sequence` (sequence_id, source_key, dataset_version), `class_version`, `classes`, `coordinates`, `tasks`, `track_links`, `snapshots` và `files` là danh sách tệp có dung lượng và SHA-256. `track_links` ghi các vật giống nhau ở hai việc kề nhau, mỗi phía gồm `task` và `track`, chỉ có khi cả hai việc nằm trong gói. Gói cũ không có trường này vẫn nhập được. `frames.jsonl` lưu chỉ mục, timestamp_us, pose và tham chiếu cảm biến. `labels.jsonl` mỗi dòng một bản ghi như bên dưới. `assets/` giữ mask và tệp điểm theo khung. `history.jsonl` ghi người, phiên bản, nguồn và sự kiện nghiệm thu. Gói tham chiếu dữ liệu gốc qua mã, không tự đính kèm ảnh hoặc điểm Waymo.
 
 Trước khi nhập, dự án đích phải đăng ký đúng đoạn nguồn, cùng `source_key`, `dataset_version` và thời điểm khung, và chưa có việc nào ở đoạn đó.
 
@@ -31,7 +31,7 @@ Trước khi nhập, dự án đích phải đăng ký đúng đoạn nguồn, c
 
 ### Dữ liệu khung khi đăng ký đoạn
 
-Mỗi khung gửi `idx`, `timestamp_us`, `pose` và `assets`. Hiện `pose` có `{"world_from_vehicle": ma trận 4×4}`, nội suy hộp 3D trong hệ thế giới dùng trường này. Công cụ [waymo_sang_xtreme1.py](../../code/tools/waymo_sang_xtreme1.py) đã ghi tư thế xe và thời điểm chụp từng camera vào `doan.json`, nhưng trang web chưa gửi lên. Khi làm FR-18, thêm vào `pose`: `shots` theo tên camera như trong `doan.json` và `map_pose_offset` gồm ba số theo mét. Thiếu trường nào thì phần đó báo chưa đủ dữ liệu, không dùng số 0 thay.
+Mỗi khung gửi `idx`, `timestamp_us`, `pose` và `assets`. Mỗi phần tử `assets` gồm `sensor_key`, `asset_key` là `image`, `cloud` hoặc `calibration`, `dataset_id`, `data_id`, thêm `file_id` nếu dữ liệu có nhiều tệp. Hiện `pose` có `{"world_from_vehicle": ma trận 4×4}`, nội suy hộp 3D trong hệ thế giới dùng trường này. Công cụ [waymo_sang_xtreme1.py](../../code/tools/waymo_sang_xtreme1.py) đã ghi tư thế xe và thời điểm chụp từng camera vào `doan.json`, nhưng trang web chưa gửi lên. Khi làm FR-18, thêm vào `pose`: `shots` theo tên camera như trong `doan.json` và `map_pose_offset` gồm ba số theo mét. Thiếu trường nào thì phần đó báo chưa đủ dữ liệu, không dùng số 0 thay.
 
 ### Đối chiếu một đoạn mẫu giữa các tệp
 
@@ -71,7 +71,7 @@ Người gán chọn một trong hai kiểu khi vẽ, giống Track và Shape c�
 | `occluded` | Boolean bắt buộc. Khi vật bị che nhưng còn trong cảnh, giữ hình học, mã vật và trạng thái bị che. Không xóa hình chỉ vì bị che |
 | `outside` | Boolean bắt buộc. Từ khung đầu tiên có giá trị true, không hiển thị hay sinh hộp đến khi có mốc mới với giá trị false. Không nội suy xuyên khoảng vắng mặt |
 | `box2d` | `data.camera` và từng khung có `x, y, w, h` theo pixel ảnh gốc, góc trên trái và kích thước dương. Bộ chuyển đổi dùng `w=x2−x1`, `h=y2−y1` khi nhận hai góc. Hộp xoay thêm `rotation` như bảng dưới |
-| `box3d` | `data.space` là ego. `data.size` là dài, rộng, cao mặc định theo mét. Mỗi mốc có `center` và quaternion đơn vị `rotation` theo thứ tự w, x, y, z. Nếu có `size` riêng chỉ áp dụng cho mốc đó. Không rút hộp nghiêng về một góc yaw |
+| `box3d` | `data.space` là ego. `data.size` là dài, rộng, cao mặc định theo mét. Mỗi mốc có `center` và quaternion đơn vị `rotation` theo thứ tự w, x, y, z. Mốc có `size` riêng thì dùng thay cho mặc định, và các khung nội suy giữa hai mốc đổi dần theo. Không rút hộp nghiêng về một góc yaw |
 
 #### Các hình khác trên ảnh
 
@@ -128,7 +128,7 @@ Mỗi khung của nhiệm vụ `points3d` có một tệp `assets/points/{task}/
 | 6 | Nhà | `building` | Không, `instance=0` |
 | 7 | Cây | `vegetation` | Không, `instance=0` |
 
-Bảng này được đưa vào migration V12. Muốn đổi thì đổi trước khi V12 gộp, sau đó chỉ thêm mã mới.
+Bảng này được đưa vào migration V12. V12 đã gộp nên không đổi mã cũ, chỉ thêm mã mới bằng migration kế tiếp.
 
 Ví dụ khung 42, xe 17 gồm các điểm 2, 7, 18. Nếu mã lớp xe là 1 thì ba vị trí đó có giá trị 17 × 65.536 + 1 = 1.114.113, các vị trí khác bằng 0.
 
@@ -164,7 +164,7 @@ Dòng bổ sung cho `labels.jsonl` ở việc 16. M1 là vạch trong ví dụ A
 
 Dùng `kind=boundary` cho cả vạch lẫn biên. Vạch dùng lớp `lane_line`, mép đường dùng lớp `road_edge`. Danh sách `boundary_type` ở [mục 15](../06_Geometry_HDMap/15_HDMap.md). Đường gấp khúc có ít nhất hai đỉnh phân biệt, tọa độ hữu hạn theo mét trong hệ world. Lưu một bản ghi cho mỗi mã. `range` trong tham chiếu biên chỉ đỉnh trên tim làn, không phải chỉ số trên polyline của M1. Khi nhập, lập bảng mã trước khi kiểm tra tham chiếu. Chặn xóa vạch còn được tham chiếu nếu chưa gỡ liên kết trong cùng giao dịch.
 
-**Đọc dữ liệu cũ.** Với bản gốc dùng `task_id`, `track_id` và `class_id`, đổi sang `task`, `track` và mã lớp theo bảng đối chiếu. Giữ nguyên toàn bộ mốc và cờ hợp lệ. Nếu thiếu box_mode, yêu cầu xác nhận cách hiển thị trước khi duyệt, tạm xem ở chế độ manual. Nếu chỉ có các hộp rời từ bản nháp trước thì không thể khôi phục chắc chắn đâu là khung chính hoặc lúc vật bị che. Đánh dấu cần xác nhận, yêu cầu đối chiếu nguồn trước khi nhập chính thức. Không gán đồng loạt hai cờ bằng false.
+**Đọc dữ liệu cũ.** Với bản gốc dùng `task_id`, `track_id` và `class_id`, đổi sang `task`, `track` và mã lớp theo bảng đối chiếu. Giữ nguyên toàn bộ mốc và cờ hợp lệ. Việc hộp thiếu `box_mode` bị từ chối khi nhập, nên xác nhận và điền `manual` hoặc `interpolate` trước. Nếu chỉ có các hộp rời từ bản nháp trước thì không thể khôi phục chắc chắn đâu là khung chính hoặc lúc vật bị che. Đánh dấu cần xác nhận, yêu cầu đối chiếu nguồn trước khi nhập chính thức. Không gán đồng loạt hai cờ bằng false.
 
 ## Cách quyết định một khung có hộp hay không
 
@@ -201,5 +201,5 @@ Hộp 3D giữ nguyên vị trí trong hệ thế giới. Khung hoặc mốc thi
 - Giữ mã nguồn của vật riêng với mã nội bộ mới. Không dùng `frontId` tạm ở trình vẽ làm mã track. So theo đoạn, khung, cảm biến, mã vật và loại nhãn. Khi nhập sang dataset mới, lập bảng đổi mã trước khi dựng lại quan hệ.
 - So với bản chuẩn hóa đã ghi trong báo cáo nhập. Xuất lại một lần và nhập vào dự án trống khác phải giữ nguyên trạng thái, không phát sinh cảnh báo cờ lần hai.
 - So `box_mode`, `excluded_frames`, danh sách khung chính và từng cặp cờ của cùng track trước khi so hình học. Trong mẫu trên phải còn đúng [40, 42, 43] cho cả hai loại hộp và không có hộp hiển thị ở 43.
-- So mặt nạ đã giải mã, từng chỉ số điểm cùng lớp và cá thể, tập cạnh làn có hướng và các ngưỡng hình học ở [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md). Báo mã đầu tiên sai, tổng thiếu, thừa và đổi. Sai bất kỳ trường bắt buộc thì hủy lần nhập.
-- Xuất và nhập COCO, KITTI theo TC-23. PR đầu của mỗi định dạng ghi vào đây loại hình nhận được, hệ tọa độ và tên tệp. Ghi rõ mất trường nào như track, quan hệ làn và hệ tọa độ, giữ gói VAM để phục hồi. Nếu định dạng đích thiếu dấu xóa, bỏ hộp ở khung đó khi xuất và ghi trường mất trong manifest. Không coi lần nhập lại định dạng rút gọn là khôi phục đầy đủ.
+- So mặt nạ đã giải mã, từng chỉ số điểm cùng lớp và cá thể, tập cạnh làn có hướng và các ngưỡng hình học ở [22 · Bộ ca kiểm thử và biên bản](../09_QA/22_Test_cases.md). Báo mã đầu tiên sai, tổng thiếu, thừa và đổi. Sai bất kỳ trường bắt buộc thì hủy lần nhập. Bản hiện tại chỉ nhập việc `box2d`, `mask2d`, `box3d`. Hai loại còn lại nằm ở `unsupported` trong báo cáo, xem trước khi xác nhận nhập.
+- Xuất và nhập COCO, KITTI theo TC-23. Hiện chưa có hai định dạng này. Mỗi định dạng viết ở tệp riêng. Loại hình nhận được, hệ tọa độ và tên tệp ghi trong mô tả PR, khu D đưa vào đây khi gộp. Ghi rõ mất trường nào như track, quan hệ làn và hệ tọa độ, giữ gói VAM để phục hồi. Nếu định dạng đích thiếu dấu xóa, bỏ hộp ở khung đó khi xuất và ghi trường mất trong manifest. Không coi lần nhập lại định dạng rút gọn là khôi phục đầy đủ.

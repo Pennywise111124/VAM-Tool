@@ -78,6 +78,16 @@ public final class VamRequests {
 
     @Data
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public static class OpenDataset {
+        /**
+         * May be left out when the dataset takes only one kind
+         */
+        private String kind;
+        private Long dataId;
+    }
+
+    @Data
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public static class SetAttributes {
         /**
          * The whole list of the class in order: key, name, type, mutable, options, default

@@ -10,7 +10,7 @@ Bản chạy đầu dùng mã Xtreme1. Đối chiếu [mã CVAT](https://github.
 |---|---|---|
 | Giao việc và góp ý | Đối chiếu cách liên kết công việc, frame và issue của CVAT. Thực hiện quy tắc hai vòng bằng nhiệm vụ VAM trong Spring và giao diện Vue | TC-04 đến TC-06, lỗi vòng 2 quay lại đúng người |
 | Khóa sau duyệt và chống ghi đè | Dùng các tình huống của E17 làm mẫu thử. Thực hiện kiểm tra quyền, lease và rev trong MySQL của VAM | TC-07, TC-18A, TC-18B qua cả hai trình vẽ |
-| Mặt nạ có lỗ | Thử image-tool hiện có trước. Nếu thiếu, đánh giá riêng cách raster hóa, cọ và tẩy của CVAT. Chỉ đưa mô-đun độc lập vào khi tách được phụ thuộc và đạt TC-48 | TC-14 giữ 96/100 pixel bật đúng vị trí, xuất và nhập vẫn khớp |
+| Mặt nạ có lỗ | Đã có trong image-tool, mã ở `businessNew/vam/VamMasks.ts` và `VamMask.vue` | TC-14 giữ 96/100 pixel bật đúng vị trí, xuất và nhập vẫn khớp |
 | Track, mốc và nội suy | Đối chiếu hành vi theo khung. Duy trì cấu trúc chuẩn ở mục 09. Giữ dấu xóa và quaternion của VAM khi chuyển đổi | TC-12, TC-15 và TC-29, gồm khung 41 đã xóa |
 | Điểm 3D và bản đồ | Tiếp tục dùng pc-tool làm vùng nhìn. Tự bổ sung lớp chọn điểm, biên và đồ thị làn khi công cụ chưa đáp ứng | TC-16 giữ chỉ số, TC-17 giữ đúng quan hệ |
 
@@ -64,7 +64,7 @@ Với nhiệm vụ VAM, đọc và ghi qua [API ở mục 08](08_API.md). Cả h
 
 ## 3. Thứ tự ghép mã
 
-**Hiện trạng ngày 31/12/2026.** Bước 1 đến 3 đã xong. Bước 4 đã xong với hộp 3D, chưa làm với điểm và bản đồ. Bước 5 đã chạy bằng kịch bản tự động, còn cần người thật trên hai máy.
+**Hiện trạng ngày 31/12/2026.** Bước 1 đến 3 đã xong. Bước 4 đã xong với hộp 3D, chưa làm với điểm và bản đồ. Bước 5 đã chạy bằng kịch bản tự động, còn cần người thật trên hai máy. Phần đã xong bên dưới giữ làm danh sách kiểm tra lại khi ghép mã, không phải việc mới.
 
 1. **Backend và Data** thêm migration cho dự án, nhiệm vụ, ánh xạ khung, khóa và nhãn. Tạo một nhiệm vụ hộp trên ảnh FRONT. Trả phạm vi khung, lớp đã ánh xạ, quyền và phiên bản.
 2. **Frontend** giữ màn hình đăng nhập đang có, thêm danh sách “My tasks” trong main. Khi mở trình vẽ, nhận trạng thái `manual`, lấy dữ liệu của đúng khung và dựng nhãn theo mã ổn định. Nếu không xác minh được nhiệm vụ, ngừng mở thay vì dùng quyền gốc.

@@ -9,10 +9,11 @@
                     </div>
                     <Main />
                     <div class="operation-container">
-                        <CloudPanel v-if="editor.bsState.vamMessage && editor.vam?.task" /><Operation v-else />
+                        <CloudPanel v-if="editor.bsState.vamMessage && editor.vam?.task" /><Operation v-else-if="!vamRoute" />
                     </div>
                 </div>
                 <Loading />
+                <OpenFailure v-if="vamRoute" />
             </div>
         </div>
     </div>
@@ -29,12 +30,14 @@
     import Tool from '../Tool/index.vue';
     import Main from './main.vue';
 
+    import OpenFailure from '../../../../shared/OpenFailure.vue';
     import Loading from '../Modal/Loading.vue';
 
     import ModelHelp from '../Modal/sub/ModelHelp.vue';
     import ModalConfirm from '../Modal/sub/ModalConfirm.vue';
 
     let editor = useProvideEditor();
+    const vamRoute = new URLSearchParams(location.search).has('vamTaskId');
 
     onMounted(() => {
         editor.registerModal('ModelHelp', ModelHelp);

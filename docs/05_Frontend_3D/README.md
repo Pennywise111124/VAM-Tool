@@ -4,7 +4,7 @@
 
 Kiểm tra thứ tự điểm và hệ trục trước khi gắn các góc nhìn.
 
-**Xtreme1 v0.9.3.** Sửa `frontend/pc-tool`. Kiểm tra cả ghi vật và phân loại dữ liệu.
+**Xtreme1 v0.9.3.** Trong `code/vam/frontend`: hộp 3D ở `pc-tool/src/vam`, nhãn điểm ở `pc-tool/src/vam/points`, phần dùng chung ở `shared`. Người giữ từng thư mục xem [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
 
 ## Tài liệu chính
 
