@@ -37,7 +37,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(len(list(DOCS.glob("*/[0-9][0-9]_*.md"))), 26)
         for i in range(1, 27):
             self.assertTrue(document(i).startswith(f"# {i:02} "), i)
-        for page in [ROOT / "README.md", ROOT / "code/README.md", ROOT / "code/tests/api/README.md", ROOT / "code/vam/README.md", *DOCS.rglob("*.md")]:
+        for page in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "code/README.md", ROOT / "code/tests/api/README.md", ROOT / "code/vam/README.md", *DOCS.rglob("*.md")]:
             body = read(page)
             self.assertEqual(body.count("```") % 2, 0, page)
             for link in re.findall(r"\]\(([^)]+)\)", re.sub(r"`[^`\n]*`", "", body)):

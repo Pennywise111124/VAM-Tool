@@ -50,9 +50,10 @@ patch = lambda t, tok, lease, ops, c=None, v=None: call("PATCH", f"/vam/v1/tasks
 
 
 def person(name):
-    """Tài khoản thử do Lead cấp, như trên máy dùng chung."""
+    """Tài khoản thử do Lead cấp, đã đổi mật khẩu tạm như lần đăng nhập đầu trên máy dùng chung."""
     u = {"username": f"{name}@example.com", "password": "K" + uuid.uuid4().hex[:16] + "1a"}; uid = good("POST", "/vam/v1/accounts", u, login("lead"))["user_id"]
-    return u | {"id": uid, "token": good("POST", "/user/login", u)["token"]}
+    own = u["password"] + "x"; token = good("POST", "/user/first-password", u | {"newPassword": own})["token"]
+    return u | {"password": own, "id": uid, "token": token}
 
 
 def project(tok, name):
@@ -65,7 +66,10 @@ def project(tok, name):
 labels = lambda t, tok: {x["id"]: x for x in call("GET", f"/vam/v1/tasks/{t}/annotations", tok=tok)[1]["data"]["labels"]}
 
 
-def step(t, action, tok, c=None, v=None, **k): return call("POST", f"/vam/v1/tasks/{t}/{action}", {"task_rev": v or rev(t), "client_op": c or str(uuid.uuid4())} | k, tok)
+def step(t, action, tok, c=None, v=None, **k):
+    """Hộp trong các bài thử không theo chuyển động thật, nên nộp kèm lý do để QC không chặn."""
+    if action == "submit": k.setdefault("reason", "bài thử")
+    return call("POST", f"/vam/v1/tasks/{t}/{action}", {"task_rev": v or rev(t), "client_op": c or str(uuid.uuid4())} | k, tok)
 
 
 def new_task(sequence, kind, manager, people):

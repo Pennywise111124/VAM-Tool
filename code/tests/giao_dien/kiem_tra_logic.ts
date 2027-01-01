@@ -5,7 +5,7 @@ import {
 import { keyframeProblem, mergeProblem, outsideProblem, redundant, splitProblem, uncovered } from '../../vam/frontend/shared/tracks';
 import { Mask, crosses } from '../../vam/frontend/shared/mask';
 import { boundChoice, combine, readBound } from '../../vam/frontend/main/src/views/vam/catalogue';
-import { abilities, canSee, hasTeam, homeOf, progressOf, setupSteps } from '../../vam/frontend/shared/flow';
+import { abilities, canSee, hasTeam, homeOf, pageBefore, progressOf, setupSteps } from '../../vam/frontend/shared/flow';
 import { Definition, carried, clampOrder, fill, keyFrom, leave, noted, raised, regroup, same } from '../../vam/frontend/shared/attributes';
 import { EMPTY, Entry, Filter, isEmpty, matches, sorted, united } from '../../vam/frontend/shared/results';
 import { Locks } from '../../vam/frontend/shared/locks';
@@ -154,6 +154,19 @@ check('hai phần không chồng nhau', !!rest && !rest.pixels.some((e, i) => e 
 check('đường cắt chưa qua hết', paint([5, 5, 30, 20]).slice([[15, 0], [15, 12]]) === undefined);
 check('cắt chéo', !!paint([5, 5, 30, 20]).slice([[0, 0], [45, 32]]));
 
+const apart = paint([5, 5, 10, 10], [40, 5, 12, 12]);
+const taken = apart.slice([[25, 0], [25, 30]])!;
+check('tách hai mảng rời', !!taken && count(taken) === 100 && count(apart) === 144 && apart.pixels[10 * 60 + 45] === 1, [taken && count(taken), count(apart)]);
+check('mảng rời nằm cùng một phía', paint([5, 5, 10, 10], [40, 5, 12, 12]).slice([[0, 30], [55, 30]]) === undefined);
+check('đường đi giữa một mảng', paint([5, 5, 10, 10]).slice([[25, 0], [25, 30]]) === undefined);
+check('cắt dở một mảng không tách mảng khác', paint([5, 5, 10, 10], [40, 5, 12, 12]).slice([[10, 0], [10, 8]]) === undefined);
+check('đường vẽ ngoài hai mảng không tách', paint([5, 15, 10, 10], [40, 15, 12, 12]).slice([[25, 0], [25, 10]]) === undefined);
+check('khe rộng một điểm ảnh', count(paint([5, 5, 10, 10], [16, 5, 12, 12]).slice([[15.5, 0], [15.5, 30]])!) === 100);
+check('cắt dở quá giữa một mảng', paint([5, 5, 10, 10], [40, 5, 12, 12]).slice([[10, 0], [10, 12]]) === undefined);
+const three = paint([5, 5, 10, 10], [5, 25, 10, 10], [40, 5, 15, 15]);
+const pair = three.slice([[25, 0], [30, 38]])!;
+check('ba mảng rời tách theo phía', !!pair && count(pair) === 200 && count(three) === 225, [pair && count(pair), count(three)]);
+
 const masks = new VamMasks('1');
 const make = (frame: number, ...boxes: number[][]) => {
   const item = masks.add(frame, 'vehicle', 60, 40);
@@ -278,6 +291,9 @@ check('nét ở chỗ khác không đụng phần chồng cũ', count(lower.mask
 layers.cover(upper, paint([10, 0, 5, 10]), () => false);
 check('nét mới lấy đúng phần nó đè', count(lower.mask) === 150 && lower.changed);
 check('mặt nạ khóa không mất phần bị đè', (layers.cover(upper, paint([15, 0, 5, 10]), () => true), count(lower.mask) === 150));
+
+check('Close về đúng trang trước', pageBefore('/datasets/data?id=2') === '/#/datasets/data?id=2' && pageBefore('/vam-projects/7/tasks') === '/#/vam-projects/7/tasks');
+check('Close không có trang trước thì về trang đầu', [null, '', '/login?redirect=x', '//evil.test', '/models/list'].every((x) => pageBefore(x) === '/#/'));
 
 const sheet = new VamMasks('2');
 const put = (frame: number, track: string) => Object.assign(sheet.add(frame, 'vehicle', 4, 4), { track, rev: 1, changed: false });
