@@ -41,7 +41,7 @@ Các bài này gọi máy chủ thật, tạo tài khoản và dữ liệu giả
 - **`kiem_tra_mo_hinh.py`** đọc trong thư mục dữ liệu: `anh.zip` là ảnh có xe được phép dùng, `lidar.zip` là bản đổi tên của `seg-s01-fusion.zip` do `tao_doan_mau.py` tạo, và `dap-an.json` nếu muốn so với đáp án.
 
 ```powershell
-python -B code/tests/api/kiem_tra_khoa.py http://127.0.0.1:8190 vamdev-mysql-1 C:/duong-dan-ngoai-repo/state.json
+python -B code/tests/api/kiem_tra_khoa.py http://127.0.0.1:8190 vam-mysql-1 C:/duong-dan-ngoai-repo/state.json
 ```
 
 `tao_doan_mau.py` cần numpy và Pillow, `kiem_tra_luu_nhan.py`, `kiem_tra_goi.py`, `kiem_tra_thuoc_tinh.py`, `kiem_tra_mo_duong.py` cần Pillow, `kiem_tra_waymo.py` cần numpy, công cụ chuyển Waymo cần numpy và pyarrow. Các bài còn lại chỉ dùng thư viện chuẩn của Python. Bài nào có tham số container hoặc tên dự án Compose thì gọi lệnh `docker` trên máy chạy bài. `kiem_tra_mo_hinh.py` dừng rồi bật lại container mô hình, chỉ chạy trên bản thử của riêng mình.

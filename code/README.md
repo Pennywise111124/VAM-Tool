@@ -27,7 +27,7 @@ code/
     ├── deploy/               Cấu hình Nginx và khởi tạo MySQL
     ├── model-thu/            Dịch vụ mô hình để thử khi không có GPU
     ├── docker-compose.yml    Cấu hình chung
-    ├── .env.example          Các mật khẩu phải tự đặt trước khi chạy
+    ├── .env.example          Mẫu cấu hình khi mở cho máy khác
     ├── docker-compose.model-thu.yml  Bật thêm model-thu
     └── LICENSE.txt           Giấy phép gốc
 ```
@@ -38,7 +38,7 @@ Sơ đồ chỉ liệt kê các đường dẫn thường dùng.
 - **Mã lấy từ CVAT** theo [mục 06](../docs/02_Backend/06_Tich_hop_Xtreme1.md): đặt trong phần dùng nó, ghi nguồn và giữ thông báo giấy phép.
 - **Cấu hình riêng của máy** đặt tại `code/vam/docker-compose.override.yml`. Docker Compose tự đọc và Git bỏ qua tệp này. Cần chia sẻ thay đổi thì sửa hướng dẫn hoặc tệp mẫu, không kèm thông tin đăng nhập.
 - **`code/vam/docs/`** chỉ còn ảnh mà README backend của Xtreme1 dùng. Tài liệu của nhóm nằm ở `docs/` tại gốc repo.
-- **`code/vam/.github/`** là quy trình kiểm tra của bản gốc, không tự chạy vì GitHub chỉ đọc `.github/` ở gốc repo.
+- **`code/vam/.github/`** là quy trình kiểm tra của bản gốc, không tự chạy. Quy trình build image của nhóm nằm ở `.github/workflows/image.yml` tại gốc repo.
 
 <a id="ten-giu-nguyen"></a>
 

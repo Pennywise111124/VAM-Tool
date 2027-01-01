@@ -53,7 +53,7 @@ This application need some base services, including MySQL, Redis and MinIO. You 
 Prepare a private [development configuration](../../../docs/00_Dung_chung/17_Moi_truong.md) first. For a backend running on the host, expose only the required database and storage ports on loopback. Update the local example below to match your private configuration.
 
 ```bash
-docker compose -p vamdev up -d mysql redis minio
+docker compose up -d mysql redis minio
 ```
 
 ### Prepare local configuration file
