@@ -4,7 +4,7 @@
 
 Kiểm tra phép đổi trên số mẫu rồi đối chiếu ảnh, LiDAR và làn trên cùng khung.
 
-**Xtreme1 v0.9.3.** Kết nối lớp bản đồ với `frontend/pc-tool`, giữ tọa độ thế giới khi đổi khung.
+**Xtreme1 v0.9.3.** Trình vẽ bản đồ viết trong `code/vam/frontend/pc-tool/src/vam/map`, phần máy chủ trong `VamMapUseCase.java`. Giữ tọa độ thế giới khi đổi khung. Người giữ từng thư mục xem [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
 
 ## Tài liệu chính
 

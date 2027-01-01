@@ -19,10 +19,10 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 ### TC-01 · FR-01, FR-03 · Mức A
 
 1. **Chuẩn bị** — Tạo phiên hợp lệ, phiên hết hạn và tài khoản thử.
-2. **Thực hiện** — Đăng nhập qua Xtreme1 với mật khẩu đúng, sai và phiên hết hạn. Đăng xuất ở từng giao diện rồi kiểm tra lại quyền trên đường gốc và đường VAM. Kiểm tra cách lưu mật khẩu.
+2. **Thực hiện** — Đăng nhập qua Xtreme1 với mật khẩu đúng, sai và phiên hết hạn. Đăng xuất ở từng giao diện rồi kiểm tra lại quyền trên đường gốc và đường VAM. Kiểm tra cách lưu mật khẩu. Đăng nhập lần đầu bằng tài khoản Lead vừa cấp, đổi mật khẩu tạm, rồi thử lại mật khẩu tạm.
 3. **Đối chiếu** — Đăng xuất, quay lại trang cũ, kiểm tra quyền đọc và cách lưu thông tin tài khoản mà không đưa bí mật vào log.
 
-**Đạt khi** — Đăng nhập đúng thành công. Sai mật khẩu hoặc phiên hết hạn bị chặn. Sau đăng xuất, nút Back không làm lộ dữ liệu và yêu cầu dùng phiên cũ bị từ chối. Không thấy mật khẩu gốc.
+**Đạt khi** — Đăng nhập đúng thành công. Sai mật khẩu hoặc phiên hết hạn bị chặn. Sau đăng xuất, nút Back không làm lộ dữ liệu và yêu cầu dùng phiên cũ bị từ chối. Không thấy mật khẩu gốc. Mật khẩu tạm không cấp phiên nào và hết tác dụng sau khi đổi.
 
 <a id="tc-02"></a>
 
@@ -246,8 +246,8 @@ Có 49 nhóm mã và 50 ca thực thi. Ghi hai dòng riêng TC-18A và TC-18B, k
 
 ### TC-22 · FR-11 · Mức B
 
-1. **Chuẩn bị** — Dự án thử bật tùy chọn lấy mẫu riêng.
-2. **Thực hiện** — Đặt Reviewer 2 duyệt 50% trên 20 task.
+1. **Chuẩn bị** — Dự án thử riêng có 20 việc chưa từng qua vòng 2. Dùng tài khoản vừa là Lead vừa là quản lý dự án.
+2. **Thực hiện** — Chọn đủ 20 việc, đặt tỷ lệ 50%, ghi lý do rồi bốc một lần. Bài tự động là `kiem_tra_lay_mau.py`.
 3. **Đối chiếu** — Kiểm tra mã việc được chọn, lý do và lịch sử của 10 việc còn lại. Chặn ca khi chưa duyệt quy tắc lấy mẫu.
 
 **Đạt khi** — Khi có phê duyệt, đúng 10/20 việc vào vòng 2 theo danh sách đã chốt, 10 việc còn lại xử lý đúng quy tắc thử. Dự án thường vẫn duyệt 100% qua hai vòng.

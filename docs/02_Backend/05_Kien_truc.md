@@ -27,7 +27,9 @@ flowchart TD
 
 ## Ai sửa ở đâu?
 
-| Nhóm | Giữ từ v0.9.3 | Phần cần làm và đầu ra |
+Bảng này cho biết phần nào của VAM nằm ở đâu. Việc còn lại xem ở [hiện trạng](#hien-trang), người giữ tệp xem ở [mục 18](../00_Dung_chung/18_Quy_uoc.md#khu).
+
+| Nhóm | Giữ từ v0.9.3 | Phần của VAM |
 |---|---|---|
 | Frontend 2D | `frontend/main`, `frontend/image-tool` | Thêm danh sách việc, vai hiện hành, thanh duyệt, trạng thái lưu và kết nối nhiệm vụ. Kiểm tra mặt nạ có lỗ ở TC-14 |
 | Frontend 3D | `frontend/pc-tool`, góc nhìn phụ và công cụ căn hộp | Gắn track vào hộp và khung, giữ hướng 3D đầy đủ. Bổ sung chọn điểm theo chỉ số nguồn, lớp và cá thể |
@@ -43,6 +45,8 @@ flowchart TD
 - Nhãn gốc cần dùng làm đầu vào được nhập một lần có đối chiếu. Không ghi song song nhãn đang làm vào hai kho. Dự án gốc nằm ngoài phạm vi VAM tiếp tục dùng chức năng gốc. Trong phạm vi đã liên kết, chặn đường ghi gốc lên dữ liệu đã giao và kiểm quyền cả khi đọc, sao chép, tải tệp hoặc xuất. [Mục 06](06_Tich_hop_Xtreme1.md) giải thích lý do.
 - Khi mở lại một việc đã duyệt, giữ bản cũ, lập bản làm việc mới và ghi lý do. Mọi tác vụ nền mang phiên bản đầu vào. Nếu phiên bản thay đổi, trả gợi ý về trạng thái cần kiểm tra.
 
+<a id="hien-trang"></a>
+
 ## Hiện trạng ngày 31/12/2026
 
 | Phần | Đã chạy | Chưa có |
@@ -50,7 +54,7 @@ flowchart TD
 | main | Dự án, tài khoản, thành viên, tạo và theo dõi việc, việc của tôi, duyệt, xuất gói | Trang nhập gói, thống kê thời gian |
 | image-tool | Hộp và các hình 2D, mặt nạ, Tag, track, nội suy hộp | Nội suy hình khác, gợi ý AI |
 | pc-tool | Hộp 3D tự khít, ba góc nhìn, track, nội suy, chiếu lên ảnh | Nhãn điểm, lớp bản đồ, chiếu bù chuyển động |
-| Backend `vam` | Quyền, khóa, phiên bản, hai vòng duyệt, bản nghiệm thu, gói xuất và nhập của hộp 2D, mặt nạ, hộp 3D | Lưu điểm và làn, QC, AI, thống kê, sao lưu |
+| Backend `vam` | Quyền, khóa, phiên bản, hai vòng duyệt, bản nghiệm thu, gói xuất và nhập của hộp 2D, mặt nạ, hộp 3D, QC của hộp, lấy mẫu vòng 2, nối track giữa hai việc | Lưu điểm và làn, AI, thống kê thời gian |
 
 ## Tích hợp phần thiếu từ CVAT
 

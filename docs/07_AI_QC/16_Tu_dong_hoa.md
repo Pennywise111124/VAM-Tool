@@ -4,7 +4,7 @@
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 
-**Hiện trạng ngày 31/12/2026.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Chưa có QC, gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím, ghi nguồn và thời gian. Bài thử TC tương ứng chưa chấm chính thức.
+**Hiện trạng ngày 31/12/2026.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Đã có QC tự động cho hộp 2D và 3D. Chưa có gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím. Máy chủ đã nhận nguồn nhãn, phiên bản mô hình và thời gian thao tác, trình vẽ chưa gửi thời gian và chưa có báo cáo. Bài thử TC tương ứng chưa chấm chính thức.
 
 ## Căn hộp trong pc-tool
 
@@ -37,14 +37,42 @@ SAM 2.1, SAM 3 và mô hình tìm vật trả cùng dạng nháp này, nên đ�
 
 ## FR-34 · Ghi nguồn và tính thời gian
 
-- `manual` là nhãn vẽ tay. `interpolated` là hình do nội suy. `ai` là gợi ý đã nhận nguyên dạng. `ai_edited` là gợi ý đã được người gán sửa. Lưu phiên bản mô hình cho hai nguồn AI. Dữ liệu ngoại nhập chưa rõ nguồn cần giữ thông tin gốc và tách khỏi bốn nhóm đo.
+- `manual` là nhãn vẽ tay. `interpolated` là hình do máy chủ tính, chỉ dùng để thống kê, không gửi khi lưu. `ai` là gợi ý đã nhận nguyên dạng. `ai_edited` là gợi ý đã được người gán sửa. Lưu phiên bản mô hình cho hai nguồn AI. Dữ liệu ngoại nhập chưa rõ nguồn cần giữ thông tin gốc và tách khỏi bốn nhóm đo.
 - Nguồn ở mức track ghi cách tạo ban đầu. Với track có nhiều cách tạo, đối chiếu theo nhãn và khung trong lịch sử. Khung nội suy chưa xác nhận chỉ là kết quả tính. Không tăng số mốc để ghi nhận thống kê. Khi người dùng sửa, ghi nguồn trước và sau trong sự kiện.
 - Tính `active_ms` từ khi bắt đầu thao tác tới khi kết thúc chỉnh sửa, trừ các khoảng dừng, chờ và mất tiêu điểm đã ghi. Gộp các khoảng chồng nhau. Khi một lệnh áp dụng cho nhiều nhãn, chia đều thời gian thao tác lô cho các nhãn bị thay đổi và giữ tổng để so lại. Không tính lại khi gửi lại cùng `client_op`.
 - Cộng thời gian theo nhãn đã nghiệm thu rồi tính trung vị từng nguồn riêng. Tách phần người gán, phần duyệt, thời gian chờ và công đã bỏ. Với các giá trị 2, 6, 4 giây, trung vị là 4 giây. Với 2 và 6 giây, lấy trung bình của hai giá trị giữa, bằng 4 giây. Thiếu số liệu thì ghi chưa đo, không thay bằng 0.
 
 ## FR-19 · Kiểm tra tự động
 
-- Chặn nộp khi thiếu lớp, kích thước không dương, tọa độ không hợp lệ, trùng mã trong cùng khung và cảm biến, hoặc cạnh làn mất đích. Hiện mã vật và chuyển thẳng đến lỗi.
-- Cảnh báo với dữ liệu 10 Hz khi yaw suy ra từ quaternion thay đổi trên 5° theo cung ngắn trong cùng hệ thế giới giữa hai khung, kích thước lệch trên 10% so với trung vị track hoặc vị trí lệch dự đoán trên 1 m. Khi khoảng thời gian đổi, hiệu chỉnh và đo lại ngưỡng. Người gán sửa hoặc ghi lý do bỏ qua.
+Lỗi dữ liệu bị chặn ngay khi lưu: thiếu lớp, kích thước không dương, tọa độ không hợp lệ, trùng mã trong cùng khung và cảm biến. Cạnh làn mất đích phải chặn ở phần lưu bản đồ. QC kiểm bản đã lưu của hộp 2D và hộp 3D, chỉ cảnh báo, không sửa nhãn. Luật nằm trong `VamQualityRules.java`, đọc qua `GET /tasks/{t}/qc`.
+
+| code | Cảnh báo khi | Ghi chú |
+|---|---|---|
+| size | Một cạnh hộp 3D lệch trên 10% so với trung vị các mốc của vật | Bỏ qua chênh dưới 5 cm để vật mỏng như biển báo không bị báo do rung tay. Chỉ có hai mốc thì nêu cả hai kích thước |
+| heading | Hướng trong hệ thế giới đổi quá 50° mỗi giây giữa hai mốc, tức 5° ở 10 Hz. Thấp nhất 5°, cao nhất 90° | Người đi bộ xoay tại chỗ được nên giới hạn là 300° mỗi giây, thấp nhất 30°, cao nhất 90° |
+| no_heading | Mặt trước hộp chĩa lên hoặc xuống | Không tự coi hướng bằng 0 |
+| position | Quãng đi giữa hai mốc lệch quá 1 m so với cả tốc độ trước và sau đó | Giới hạn tăng theo thời gian với gia tốc 2 m/s². Cần từ ba mốc. Đúng ba mốc thì chỉ biết một trong ba bị lệch. Nhận nhầm mã giữa hai vật cũng hiện ở đây |
+| same_place | Hai hộp 3D cùng lớp có tâm cách nhau trên mặt phẳng dưới 0,4 lần cạnh ngang ngắn nhất và lệch cao độ dưới nửa chiều cao hộp thấp hơn. Hoặc hai hộp ảnh cùng lớp, cùng camera, góc lệch không quá 5° so với bội số của 90°, IoU từ 0,9 | Một vật mang hai mã. Bỏ qua hộp mỏng dưới 0,4 m vì hai mặt biển báo nằm cùng chỗ |
+| class | Cùng một mã nhưng khác lớp ở hai hình | |
+
+Hướng và vị trí chỉ so giữa các mốc, vì khung nội suy luôn nằm giữa hai mốc. Không so qua khoảng vật ra khỏi cảnh. Khung thiếu tư thế xe được nêu trong `unchecked_frames`, không coi là sạch.
+
+Khi còn cảnh báo, người gán sửa hoặc ghi lý do giữ nguyên lúc nộp. Máy chủ từ chối nộp khi còn cảnh báo hoặc khung chưa kiểm mà không có lý do. Lý do nằm trong lịch sử việc. QC lỗi thì việc chưa được nộp và nháp giữ nguyên.
+
+**Đã đo ngày 31/12/2026** bằng [bài thử QC](../../code/tests/qc/README.md) trên hộp gốc của ba đoạn Waymo, 10 Hz, 1.000 lỗi cài sẵn mỗi loại cho kích thước, hướng, vị trí, nhầm mã và hộp trùng. Hai đoạn dùng để chọn ngưỡng, đoạn 10023947602400723454 dùng để chấm. Số liệu chuyển động của đoạn chấm đã được xem trước khi chốt giới hạn, nên cần chấm lại trên một đoạn mới.
+
+| Đoạn | Hộp sạch | Báo nhầm | Bắt được mỗi loại |
+|---|---|---|---|
+| Chấm, 10 Hz | 18.633 | 0 | 1.000/1.000 |
+| Chọn ngưỡng, 10 Hz | 7.013 và 3.075 | 0 và 3 hộp (0,1%) | 1.000/1.000 |
+
+Mỗi lỗi chỉ tính là bắt được khi cảnh báo nằm đúng khung cài lỗi và không có sẵn trên nhãn sạch.
+
+- **Lỗi thô** là: cạnh từ 0,6 m lệch từ 15%, hướng vượt giới hạn thêm ít nhất 15° (người đi bộ 30°), vị trí lệch từ 1,5 m, nhầm mã giữa hai vật cách nhau từ 1,5 m, hộp trùng lệch dưới 20% cạnh ngắn. Track ngắn hơn bốn mốc không dùng cho vị trí và nhầm mã. Với mốc thưa, mức cài của hướng và vị trí tăng theo thời gian, cách nhau 2 giây thì vị trí lệch từ 25,5 m.
+- **Mốc thưa**, 0,5 tới 2 giây một mốc: tính cả mốc kề thì hướng bắt từ 993 trên 1.000, bốn loại còn lại bắt đủ. Đúng khung thì thấp nhất là kích thước, 810 trên 1.000, vì track chỉ có hai mốc không cho biết mốc nào sai. Báo nhầm cao nhất 0,86%.
+- **Lỗi sát giới hạn** ở 10 Hz, 1.000 lỗi mỗi loại, số bắt đúng khung thấp nhất trong ba đoạn: kích thước lệch 10 tới 15% được 861, hướng 995, vị trí lệch 1 tới 1,5 m được 952, nhầm mã giữa hai vật bất kỳ kể cả gần nhau 926, hộp trùng kể cả vật mỏng 672. Lệch nhỏ hơn giới hạn thì QC không thấy, người duyệt vẫn phải xem.
+- Việc 200 khung, 200 hộp mỗi khung mất khoảng 0,5 giây để kiểm, chưa tính lúc đọc nhãn.
+- Chưa đo trên nhãn do người trong nhóm gán, và chưa đo hai luật class, no_heading trên dữ liệu thật.
+- Hộp ảnh của Waymo có 2 cặp vật khác nhau chồng nhau từ 90%, nên same_place ở ảnh đôi khi báo nhầm.
 - E11 kiểm 91 track, hướng có 0 cảnh báo nhầm trên 6.379 cặp trong mẫu. Với vật đứng yên cách hai mốc 4 giây, nội suy theo thế giới lệch trung vị 2,4 cm so với 214 cm theo hệ xe. Không suy rộng sang mọi vật chuyển động.
-- Chạy TC-25 với 1.000 lỗi cài sẵn mỗi loại trên bản sao và đối chứng sạch. Ghi số phát hiện đúng, bỏ sót và báo nhầm riêng theo loại. Giữ riêng tập chọn ngưỡng và tập đánh giá.
+- Nhãn điểm, mặt nạ và bản đồ chưa có QC.

@@ -2,16 +2,18 @@
 
 Ứng dụng gán nhãn ảnh và LiDAR của nhóm phát triển từ [Xtreme1 v0.9.3](https://github.com/xtreme1-io/xtreme1/tree/v0.9.3). Nhóm đã sửa mã nguồn, giữ nguyên [giấy phép Apache 2.0](LICENSE.txt) của bản gốc.
 
-## Build từ gốc repo
+## Build
+
+Lần đầu làm theo [mục 17](../../docs/00_Dung_chung/17_Moi_truong.md), gồm tạo `.env` và tài khoản Lead. Đã có `.env` thì giữ nguyên, không chép đè. Từ `code/vam`:
 
 ```powershell
-Set-Location -LiteralPath ./code/vam
-Copy-Item -LiteralPath ./.env.example -Destination ./.env   # rồi điền các mật khẩu
 docker compose -p vamdev config --quiet
 docker compose -p vamdev build backend frontend
+docker compose -p vamdev up -d
+docker compose -p vamdev restart nginx
 ```
 
-Hai image mang tên `vam-backend:dev` và `vam-frontend:dev`. Build trước khi chạy. Tạo cấu hình riêng theo [mục 17](../../docs/00_Dung_chung/17_Moi_truong.md). Compose dừng ngay nếu `.env` thiếu mật khẩu MySQL, MinIO hoặc khóa JWT. Dùng dữ liệu thử, volume riêng và giới hạn cổng truy cập.
+Hai image mang tên `vam-backend:dev` và `vam-frontend:dev`. Compose dừng ngay nếu `.env` thiếu mật khẩu MySQL, MinIO hoặc khóa JWT.
 
 ## Vị trí sửa mã
 

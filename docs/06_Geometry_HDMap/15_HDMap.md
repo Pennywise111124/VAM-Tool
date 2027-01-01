@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-**Hiện trạng ngày 31/12/2026.** Chưa có trình vẽ và chưa lưu được. Cơ sở dữ liệu đã có loại nhãn và bảng quan hệ làn. Nội dung dưới là yêu cầu cho người làm.
+**Hiện trạng ngày 31/12/2026.** Mở được việc bản đồ để xem, chưa vẽ và chưa lưu được. Cơ sở dữ liệu đã có loại nhãn, lớp và bảng quan hệ làn. Nội dung dưới là yêu cầu cho người làm.
 
 Thêm lớp bản đồ vào `frontend/pc-tool/src/vam/map/`. Dùng cùng camera và lựa chọn khung với đám mây điểm. Lưu qua nhiệm vụ `lane` của VAM, tách khỏi lệnh lưu danh sách vật của Xtreme1. Đổi góc nhìn hoặc khung không tạo phiên bản làn mới.
 
@@ -16,7 +16,7 @@ Mỗi đoạn chỉ có một nhiệm vụ `lane`. Nếu tạo thêm, máy chủ
 
 ## Phạm vi và nạp từ Waymo v1
 
-Sáu loại: tim làn, vạch, mép đường, vạch qua đường, gờ giảm tốc, biển dừng, theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Ba loại đầu đã có cách lưu bên dưới. Ba loại sau cần thêm hai kiểu hình trong hệ thế giới: vùng khép kín cho vạch qua đường và gờ giảm tốc, điểm cho biển dừng.
+Sáu loại: tim làn, vạch, mép đường, vạch qua đường, gờ giảm tốc, biển dừng, theo [mục 04](../01_PM_BA/04_Ke_hoach.md#diem-hdmap). Ba loại đầu đã có cách lưu bên dưới. Ba loại sau dùng hai kiểu hình trong hệ thế giới, đã khai báo ở V12 nhưng chưa có phần lưu: vùng khép kín cho vạch qua đường và gờ giảm tốc, điểm cho biển dừng.
 
 <a id="kieu-moi"></a>
 
@@ -26,7 +26,7 @@ Sáu loại: tim làn, vạch, mép đường, vạch qua đường, gờ giảm
 | Gờ giảm tốc | `map_area` | `speed_bump` | Như trên |
 | Biển dừng | `map_point` | `stop_sign` | `{"space":"world","position":[x,y,z],"lanes":["mã làn"]}` |
 
-Bảng này được đưa vào migration V12. Muốn đổi thì đổi trước khi V12 gộp.
+Bảng này được đưa vào migration V12. V12 đã gộp nên không đổi kiểu cũ, chỉ thêm kiểu mới bằng migration kế tiếp.
 
 Bản Waymo v2 không có bản đồ, nên đọc từ tệp v1 cùng mã đoạn. Bản đồ chỉ nằm ở khung đầu.
 

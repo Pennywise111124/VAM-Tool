@@ -2,7 +2,7 @@
 
 [Tất cả vai trò](../README.md) · [Thư mục này](README.md)
 
-**Phần việc Frontend 2D.** Đầu vào gồm ảnh gốc, kích thước, camera, khung, danh mục lớp và nhãn. Đầu ra là hình học theo ảnh gốc ở [09 · Dữ liệu Waymo và gói nhãn VAM](../03_Data/09_Du_lieu.md) cùng mã vật ổn định. Mở `frontend/image-tool/src/businessNew`, đối chiếu `api/data.ts` và `utils/result-save.ts`. Dùng lại trình vẽ, bổ sung lớp mask nhị phân nếu đa giác không giữ được lỗ. Ghi nhãn qua [đường lưu VAM](../02_Backend/06_Tich_hop_Xtreme1.md).
+**Phần việc Frontend 2D.** Đầu vào gồm ảnh gốc, kích thước, camera, khung, danh mục lớp và nhãn. Đầu ra là hình học theo ảnh gốc ở [09 · Dữ liệu Waymo và gói nhãn VAM](../03_Data/09_Du_lieu.md) cùng mã vật ổn định. Bắt đầu từ `VamSession.ts`, `VamMasks.ts` và `VamMask.vue` trong `frontend/image-tool/src/businessNew/vam`. Mặt nạ nhị phân đã có. Ghi nhãn qua [đường lưu VAM](../02_Backend/06_Tich_hop_Xtreme1.md).
 
 ## Hộp xe a17
 
@@ -41,6 +41,8 @@ Trang 2D không có công cụ vẽ hộp khối, Lead chốt ngày 31/12/2026. 
 ## Thiết lập hiển thị
 
 Nút cuối cột trái có độ sáng, tương phản, làm mượt ảnh, độ dày viền, độ đậm, tên trên ảnh, kích thước khi vẽ, đường dóng theo chuột và lưới, lấy từ thiết lập của Xtreme1. **Color by** chọn tô theo lớp hoặc theo từng vật. Các lựa chọn chỉ đổi cách nhìn và được nhớ trên máy đang dùng, không đổi nhãn.
+
+<a id="thanh-thoi-gian"></a>
 
 ## Trạng thái của vật trên thanh thời gian
 

@@ -83,17 +83,17 @@ Cột tuần của FR là mốc kiểm thử đặt lúc lập yêu cầu: 1 là
 
 | Nhóm | Đã có | Còn thiếu |
 |---|---|---|
-| Tài khoản và quy trình, FR-01 đến FR-10, FR-21 | Lead cấp tài khoản, vai theo dự án, giao việc, hạn, ưu tiên, tiến độ, hủy và khôi phục việc, hai vòng duyệt khác người, góp ý, trả bài mở thẳng chỗ lỗi, nghiệm thu, mở lại, khóa sửa và kiểm tra phiên bản | Buộc đổi mật khẩu lần đầu. So hai bản khi xung đột |
-| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D | Gói cho điểm và làn. COCO, KITTI. Bản đồ |
+| Tài khoản và quy trình, FR-01 đến FR-10, FR-21 | Lead cấp tài khoản, đổi mật khẩu tạm ở lần đăng nhập đầu, vai theo dự án, giao việc, hạn, ưu tiên, tiến độ, hủy và khôi phục việc, hai vòng duyệt khác người, góp ý, trả bài mở thẳng chỗ lỗi, nghiệm thu, mở lại, khóa sửa và kiểm tra phiên bản | So hai bản khi xung đột |
+| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D. Mở trình vẽ thẳng từ trang Datasets | Nút nhập gói, nhập nhãn có sẵn của Waymo. Gói cho điểm và làn. COCO, KITTI. Bản đồ |
 | Ảnh, FR-16a, FR-16b | Hộp, đa giác, đường, điểm, elip, thẻ khung, cọ, tẩy, bắt điểm, giảm đỉnh, lỗ, cắt, nối | Nội suy cho hình khác hộp và cho mặt nạ |
 | Hộp 3D, FR-16c, FR-23, FR-24, FR-38 | Kéo vùng tự căn, ba góc nhìn, track, mốc, nội suy trong hệ thế giới, bị che, ra khỏi cảnh, gộp, tách | Đo lại FR-23, FR-24 trên bản VAM |
-| Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Loại nhãn đã khai báo trong cơ sở dữ liệu | Lưu, trình vẽ, duyệt, xuất |
+| Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Lớp, mã số lớp, trang tạo việc. Việc mở được ở trang 3D để xem | Lưu, trình vẽ, duyệt, xuất |
 | Chiếu và camera, FR-18, FR-31, FR-35 | Hiện hộp 3D trên ảnh theo mô hình lỗ kim | Bù chuyển động, hộp 2D nháp, chế độ tập trung |
 | Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung từ mốc đầu tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
 | AI, FR-26 đến FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
-| QC và số đo, FR-19, FR-34 | Ngưỡng QC đã đo ở Phase 1 | Quy tắc trong máy chủ, thời gian thao tác, nguồn nhãn |
+| QC và số đo, FR-19, FR-34 | QC cho hộp 2D và 3D, bắt ghi lý do khi nộp còn cảnh báo. Máy chủ nhận nguồn nhãn và thời gian thao tác | Gửi thời gian thao tác từ trang vẽ, lọc nhãn theo nguồn |
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
-| Vận hành, NFR | Giới hạn mạng. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | Máy chung, sao lưu, tải 100 phiên |
+| Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, đã thử 79/79. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên |
 
 FR-36 mô tả chép vật sang khung kế, còn cách làm đã chọn là track hiện sẵn ở mọi khung. TC-41 vẫn nằm trong 50 ca, Lead sẽ chốt cách chạy.
 
@@ -134,7 +134,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | E3 | Kiểm tra làn chưa nối | Chưa có, FR-32 |
 | F1 | Chế độ tập trung: ẩn điểm quanh vật đang sửa | Chưa có, FR-35 |
 | F2 | Phím tắt người dùng tự đổi | Chưa có, FR-33 |
-| F3 | QC tự động, mở thẳng tới lỗi | Chưa có, FR-19 |
+| F3 | QC tự động, mở thẳng tới lỗi | Có cho hộp 2D và 3D, luật đã đo trên ba đoạn Waymo, đã qua bài thử máy chủ, FR-19 |
 | F4 | Tô màu nhãn theo trạng thái duyệt | Chưa có |
 | F5 | Đánh dấu vật bị che, vật đã ra khỏi cảnh | Đã có, FR-38 |
 | F6 | Thước đo khoảng cách | Chưa có |
@@ -146,7 +146,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | G5 | Chép nhãn điểm của vật đứng yên sang khung khác qua hệ thế giới | Chưa có |
 | G6 | Gợi ý vạch đường từ cường độ LiDAR | Chưa có, làm nháp |
 | G7 | Vẽ đường song song với đường có sẵn | Chưa có |
-| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Chưa có |
+| G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Có cho hộp 2D và mặt nạ, phần tính đã qua bài thử |
 | G9 | Lọc nhãn theo nguồn tạo | Chưa có, cùng FR-34 |
 | G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Chưa có |
 | G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Chưa có |
@@ -157,14 +157,14 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | H3 | Khung xương điểm nối | Chưa có |
 | H4 | Xoay ảnh khi xem, bắt điểm vào giữa cạnh | Chưa có |
 | H5 | Tag ở trang mặt nạ và 3D | Chưa có |
-| H6 | Nối track của hai việc kề nhau | Chưa có |
+| H6 | Nối track của hai việc kề nhau | Có, đã qua bài thử máy chủ. Gợi ý theo vị trí, quản lý chọn, không sửa nhãn |
 | H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | Chưa có |
 | H8 | Hướng dẫn gán ngay trong trang vẽ | Chưa có |
 | H9 | Nút nhập gói trên trang dự án | Chưa có, TC-12 |
-| H10 | Buộc đổi mật khẩu lần đầu | Chưa có, TC-01 |
+| H10 | Buộc đổi mật khẩu lần đầu | Có từ V13, TC-01 |
 
 ## Quy tắc chấm và phạm vi thử nghiệm
 
 - FR-17 là mục tổng hợp. Trong 52 dòng yêu cầu có 51 dòng đối chiếu trực tiếp với ca thử. Báo riêng tiến độ 15 yêu cầu con của FR-17, không tính lại thành một ca thứ 51.
 - FR-28 yêu cầu từng lần bấm dưới 1 giây. TC-33 báo cả thời gian lớn nhất và p95. Chỉ một lần từ 1 giây trở lên cũng khiến ca này không đạt.
-- FR-11 về duyệt theo tỷ lệ chỉ được thử trong dự án tách biệt. Mặc định mọi việc đều phải qua hai vòng. Trước khi cho phép bỏ vòng cần thống nhất ai có quyền nghiệm thu và ghi lịch sử.
+- FR-11 về duyệt theo tỷ lệ chỉ được thử trong dự án tách biệt. Mặc định mọi việc đều phải qua hai vòng. Đã viết theo [quy tắc đề xuất](02_Nghiep_vu.md#lấy-mẫu-vòng-duyệt-2), đã qua bài thử máy chủ, chờ Lead duyệt quy tắc.

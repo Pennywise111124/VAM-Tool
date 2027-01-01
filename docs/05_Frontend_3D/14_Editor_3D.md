@@ -42,7 +42,7 @@ Khi kiểm TC-15, lưu và đọc lại một hộp ở góc gần ±180°. Đo 
 
 ## Nhãn điểm
 
-**Hiện trạng ngày 31/12/2026.** Chưa có. Máy chủ từ chối lưu loại nhãn này. Các bước dưới là yêu cầu cho người làm.
+**Hiện trạng ngày 31/12/2026.** Mở được việc điểm để xem. Chưa vẽ được, máy chủ từ chối lưu loại nhãn này. Các bước dưới là yêu cầu cho người làm.
 
 1. Khoanh vùng hoặc dùng hộp làm bộ lọc. Hiện tùy chọn chỉ điểm nhìn thấy hoặc xuyên sâu, mặc định chỉ phần nhìn thấy. Kiểm tra lại từ bên để tránh lấy mặt đường.
 2. Chọn thêm, bớt, đảo chọn trong vùng giới hạn. Nếu điểm đã thuộc vật khác, hiển thị số xung đột và yêu cầu xác nhận trước thay.
@@ -55,6 +55,4 @@ Thử 1.000 điểm định danh ở TC-16 và đo riêng FPS của đám mây 1
 
 ## Trạng thái của vật trên thanh thời gian
 
-Ở việc mới, track có mặt từ mốc đầu tới khi đánh dấu ra khỏi cảnh. Trước mốc đầu không có hộp. Việc ở chế độ `manual` chỉ hiện hộp tại mốc. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
-
-Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Dấu loại theo khung chỉ còn trong dữ liệu cũ hoặc dữ liệu nhập, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).
+Giống trang 2D, xem [mục 13](../04_Frontend_2D/13_Editor_2D.md#thanh-thoi-gian).
