@@ -62,7 +62,7 @@ body:
     attributes:
       label: Trước khi gửi
       options:
-        - label: Nội dung và ảnh không có mật khẩu, email, địa chỉ máy chung hay dữ liệu Waymo.
+        - label: Nội dung và ảnh không có mật khẩu, khóa API, email, tài khoản thử, địa chỉ máy chung hay dữ liệu Waymo và dataset khác.
           required: true
         - label: Tôi đã tìm trong danh sách Issues và chưa thấy mục nào giống.
           required: true

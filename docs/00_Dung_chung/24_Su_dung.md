@@ -8,7 +8,7 @@
 
 1. Lead vào **Projects**, tạo dự án rồi giao vai quản lý. Lead cấp tài khoản ở trang **Accounts** với một mật khẩu tạm. Lần đăng nhập đầu, trang **Choose your password** yêu cầu người nhận đặt mật khẩu riêng.
 2. Trong dự án, mục **Members**, bấm **Add member** để thêm người gán, người duyệt 1 và người duyệt 2. Với từng việc, ba người phải khác nhau.
-3. Mục **Attach datasets**: chọn dataset của mình rồi bấm **Attach to project**. Mục **Register a sequence**: kiểm tra số khung, camera rồi bấm **Register sequence**. Thiếu hiệu chuẩn thì trang báo đúng khung và camera.
+3. Mục **Attach datasets**: chọn dataset của mình, điền **Source version**, bấm **Read frames and classes**, kiểm tra ánh xạ lớp rồi bấm **Attach to project**. Mục **Register a sequence**: kiểm tra số khung, camera rồi bấm **Register sequence**. Thiếu hiệu chuẩn thì trang báo đúng khung và camera.
    Bộ đã có người gán từ trang Datasets nằm trong dự án cùng tên. Chưa ai bắt đầu làm thì vẫn đưa sang dự án khác được. Có người đang mở để sửa, đã có nhãn, người duyệt hoặc thiết lập riêng thì làm tiếp trong dự án đó.
 4. Trang tạo việc có bốn phần. **Labels** khai báo lớp, thuộc tính và Tag, sửa bằng biểu mẫu hoặc JSON. **Frames** chọn đoạn và chia khung. **Label types and people** chọn một hoặc nhiều loại nhãn và người làm. **Due date, priority and note** đặt hạn, ưu tiên và lời dặn. Thử một việc hộp ảnh trước.
 5. Danh sách **Tasks** lọc được theo trạng thái. Chọn một hoặc nhiều việc để đổi người, đổi hạn, hủy hoặc khôi phục. Hủy việc không xóa nhãn.
@@ -23,7 +23,7 @@ Muốn gán ngay một bộ dữ liệu thì mở **Datasets**, bấm vào ảnh
 
 | Việc | Thao tác mẫu | Tự kiểm |
 |---|---|---|
-| Hộp 2D | Nhấn B, kéo quanh xe, đặt mã xe-17 | Lật qua khung kế, giữ đúng mã |
+| Hộp 2D | Nhấn B, kéo quanh xe. VAM tự cấp mã vật | Lật qua khung kế, vẫn đúng mã đó |
 | Mặt nạ | N tạo mặt nạ mới, P tô, E tẩy, L đặt đỉnh | Phóng to kiểm tra nền và lỗ |
 | Hộp 3D | Nhấn F, kéo quanh cụm điểm để hộp tự khít, chỉnh ba góc | Kiểm tra đáy và mũi xe |
 | Điểm, chưa vẽ được | Khoanh cụm, xoay lại, bỏ phần nền | Xem số điểm, lớp và cá thể |

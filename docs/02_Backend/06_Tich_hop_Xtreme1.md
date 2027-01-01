@@ -31,6 +31,8 @@ Các liên kết dưới đây trỏ tới tag v0.9.3. Bắt đầu bằng một
 
 ### Mở và đóng trình vẽ theo nhiệm vụ
 
+Phần này ghi cách tích hợp ban đầu, liên kết trỏ tới mã gốc v0.9.3 để đối chiếu. Sửa VAM thì bắt đầu từ `businessNew/pages/vam.ts` của image-tool hoặc `src/pages/vam.ts` của pc-tool. Mở trình vẽ mà thiếu `vamTaskId` thì VAM đưa về **My tasks**.
+
 1. Ở main, kiểm tra dataset đã liên kết. Với nhiệm vụ VAM, mở `/tool/image?vamTaskId=12` hoặc `/tool/pc?vamTaskId=14`. Chọn nhánh này trước khi xin khóa gốc. Tham số trên URL chỉ dùng để tra cứu. Máy chủ xác minh người được giao ở mỗi yêu cầu.
 2. Trong pc-tool sửa [execute.ts](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/frontend/pc-tool/src/pages/execute.ts) và [useTool.ts](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/frontend/pc-tool/src/hook/useTool.ts). Ở image-tool sửa [useDataflow.ts](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/frontend/image-tool/src/businessNew/hook/useDataflow.ts). Nhánh VAM đọc danh sách khung từ `GET /tasks/{t}` theo [mục 08](08_API.md), không bắt buộc recordId, không gọi `/data/annotate` hoặc tạo dòng `data_edit`. Nhiệm vụ sai, thiếu quyền hoặc không tải được thì dừng, không rơi về luồng gốc.
 3. Xin và gia hạn khóa theo task, không theo dataId. Chỉ người gán đúng bước được xin khóa. Khi thoát, gửi `DELETE /tasks/{t}/lock` với phiên và lease_id hiện tại thay cho `/data/unLock/{id}`. Nếu đóng tab đột ngột, khóa tự hết hạn theo [mục 11](11_Dong_thoi.md). Không nhả khóa của phiên mới bằng mã cũ.

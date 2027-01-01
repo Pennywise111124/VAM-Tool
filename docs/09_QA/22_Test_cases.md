@@ -283,7 +283,7 @@ Mỗi lượt dùng bản sao dữ liệu có thể khôi phục. Ghi mã lần 
 ### TC-26 · FR-22 · Mức A
 
 1. **Chuẩn bị** — Có nháp đã lưu cục bộ, khóa còn hiệu lực.
-2. **Thực hiện** — Ngắt mạng 60 giây, chỉnh hai nhãn rồi đóng tab và mở lại bằng đúng tài khoản. Nối mạng, xác minh khóa trước khi đồng bộ. Làm lại trên bản sao với một lệnh đã ghi nhưng mất phản hồi.
+2. **Thực hiện** — Ngắt mạng 60 giây, chỉnh hai nhãn rồi đóng tab. Nối mạng, mở lại bằng đúng tài khoản, xác minh khóa trước khi đồng bộ. Làm lại trên bản sao với một lệnh đã ghi nhưng mất phản hồi.
 3. **Đối chiếu** — Đếm thao tác, thứ tự, phiên bản và sự kiện. Thử thêm nhánh nhiệm vụ bị sửa ở phiên khác khi mất mạng.
 
 **Đạt khi** — Đọc lại đúng cả hai thay đổi theo thứ tự. Gửi lại cùng client_op sau mất phản hồi chỉ có một sự kiện. Khi phiên bản đã đổi, giữ bản nháp chờ đối chiếu và không tự ghi đè.
@@ -329,6 +329,8 @@ Thử mốc giữa có hình học khác đường nội suy với các mốc 40
 1. **Chuẩn bị** — Track 100 khung có bản sao trước sửa.
 2. **Thực hiện** — Đổi kích thước và lớp trên 100 khung đã chọn, hoàn tác. Lặp lại trên bản sao có khung đã xóa, mốc outside và khung ngoài vùng chọn.
 3. **Đối chiếu** — So mọi kích thước trước thay đổi, sau thay đổi và sau hoàn tác.
+
+Lớp thuộc về cả track, nên đổi lớp luôn áp dụng cho mọi khung và trang phải báo điều này trước khi đổi. Chỉ kích thước mới đổi được theo vùng chọn.
 
 **Đạt khi** — Đổi đúng lớp và kích thước trên 100 khung ở lượt đầu. Lượt sau chỉ sửa phần hợp lệ trong vùng chọn, không sinh lại hộp đã xóa hoặc ngoài cảnh. Hoàn tác khôi phục cả dữ liệu và cờ.
 

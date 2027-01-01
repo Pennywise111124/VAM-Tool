@@ -74,4 +74,4 @@ Chuyển đổi dữ liệu và hình chiếu 3D lên ảnh thuộc khu D.
 
 ## Người sửa
 
-Nhận mục nào thì tự chọn mình ở **Assignees** sau khi Lead chốt. Trong mô tả PR ghi một dòng `Closes #12`, với 12 là số của mục. Khi PR gộp vào `main`, GitHub tự đóng mục đó. PR chỉ sửa một phần thì ghi `Refs #12` để mục vẫn mở.
+Chỉ bắt đầu khi Lead đã đặt tên mình ở **Assignees**, mỗi mục một người phụ trách. Mục chưa có mã FR thì đặt nhánh là `Issue-12-ten-ngan`, commit bắt đầu bằng `[Issue-12]`. Trong mô tả PR ghi một dòng `Closes #12`, với 12 là số của mục. Khi PR gộp vào `main`, GitHub tự đóng mục đó. PR chỉ sửa một phần thì ghi `Refs #12` để mục vẫn mở.

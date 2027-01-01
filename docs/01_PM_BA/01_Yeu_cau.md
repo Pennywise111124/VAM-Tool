@@ -41,8 +41,9 @@ Khi nhận phản hồi, bổ sung ngày, người xác nhận, quyết định,
 |---|---|
 | FR-11 · Lấy mẫu vòng duyệt 2 | Đã viết theo [quy tắc đề xuất](02_Nghiep_vu.md#lay-mau-vong-2), chưa dùng trên dữ liệu thật |
 | FR-36, TC-41 · Chép vật sang khung kế theo vận tốc | Bản hiện tại để track hiện sẵn ở các khung sau mốc đầu, không dự đoán theo vận tốc. Cần chọn giữ tiêu chí cũ hay đổi cách chấm |
-| FR-22, TC-26 · Mở lại tab khi đang mất mạng | TC-26 đang yêu cầu đóng tab và mở lại khi vẫn mất mạng. Cần chọn giữ yêu cầu này, hay chỉ cần mở lại được nháp sau khi có mạng, cách sau ít việc hơn nhiều |
 | FR-14, TC-23 · COCO và KITTI | Chưa chốt biến thể, loại hình hỗ trợ và trường được phép mất |
+
+**Đã chốt ngày 01/01/2027.** FR-22, TC-26: chỉ cần mở lại được nháp sau khi có mạng, không cần mở được trang lúc đang mất mạng.
 
 ## Giả định để các phần làm việc cùng nhau
 

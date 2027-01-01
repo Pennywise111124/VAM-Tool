@@ -92,7 +92,7 @@ Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩ
 | Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Lớp, mã số lớp, trang tạo việc. Việc mở được ở trang 3D để xem | Lưu, trình vẽ, duyệt, xuất |
 | Chiếu và camera, FR-18, FR-31, FR-35 | Hiện hộp 3D trên ảnh theo mô hình lỗ kim | Bù chuyển động, hộp 2D nháp, chế độ tập trung |
 | Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung từ mốc đầu tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
-| AI, FR-26 đến FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
+| AI, FR-26, FR-28, FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
 | QC và số đo, FR-19, FR-34 | QC cho hộp 2D và 3D, bắt ghi lý do khi nộp còn cảnh báo. Máy chủ nhận nguồn nhãn và thời gian thao tác | Gửi thời gian thao tác từ trang vẽ, lọc nhãn theo nguồn |
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
 | Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, đã thử 79/79. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên |

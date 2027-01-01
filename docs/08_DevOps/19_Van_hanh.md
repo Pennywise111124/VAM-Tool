@@ -10,12 +10,13 @@ Dùng đúng hai image frontend và backend đã build từ mã nhóm theo [mụ
 |---|---|---|
 | 1. Tách môi trường | Đặt tên dự án Compose và vùng lưu riêng cho phát triển, thử nghiệm và máy nhóm. Kiểm tra bản sao có thể phục hồi | Tên DB, bucket, volume và máy đích không trùng môi trường khác |
 | 2. Mạng | Chỉ cho thiết bị được cấp quyền truy cập Nginx qua HTTPS trên mạng riêng. Compose trong repo mới phục vụ HTTP, nên phải thêm HTTPS trước khi dùng dữ liệu thật. Đổi `VAM_BIND` chỉ mở cổng, không tạo HTTPS. Bỏ cổng công khai của MySQL, Redis, MinIO, backend, frontend và dịch vụ mô hình | Hai máy được phép truy cập. Người ngoài phạm vi bị từ chối ở TC-47 |
-| 3. Khởi động | Kiểm tra DB, Flyway, Redis, kho tệp, backend, frontend và Nginx. Xác minh đường dẫn `/`, `/tool/image`, `/tool/pc` và `/api/`. Kiểm soát cả tải tệp qua `/minio/` | Mã build đang phục vụ đúng phiên bản. Người không có quyền không lấy được tệp qua đường dẫn cũ |
+| 3. Khởi động | Kiểm tra DB, Flyway, Redis, kho tệp, backend, frontend và Nginx. Xác minh đường dẫn `/`, `/tool/image`, `/tool/pc` và `/api/`. Kiểm soát cả tải tệp qua `/minio/`. Chỉ cập nhật sau khi cả hai job backend và frontend ở tab Actions đều đạt | Mã build đang phục vụ đúng phiên bản. Người không có quyền không lấy được tệp qua đường dẫn cũ |
 | 4. Kiểm tra dữ liệu | Nạp cảnh được phép dùng, mở khung từ hai thiết bị, ghi một hộp, thử lưu bản cũ, duyệt và xuất | Ảnh, LiDAR và nhãn đúng khung, không lẫn dự án. Đọc lại sau khởi động lại |
 | 5. Phát hành | Giữ bản tốt gần nhất cùng schema tương thích, thời điểm triển khai và người phụ trách | Biên bản có [phiếu QA](../09_QA/Mau_nghiem_thu.csv), lỗi còn mở và đường quay về bản trước |
 
 ## Cổng kiểm tra trước khi dùng dữ liệu thật
 
+- Cơ sở dữ liệu tạo trước 01/01/2027 thì kiểm tra riêng tài khoản quản trị mặc định của Xtreme1 đã khóa chưa. `Z__Lock_default_admin.sql` chỉ chạy khi MySQL khởi tạo lần đầu.
 - Thay thông tin đăng nhập mặc định bằng bí mật riêng của môi trường, đồng bộ phía ứng dụng và dịch vụ. Chỉ mở sau khi xác nhận chính sách tạo tài khoản ở [mục 20](20_Bao_mat.md). Môi trường thử dùng dữ liệu tự tạo trong thời gian chờ.
 - [Compose gốc](https://github.com/xtreme1-io/xtreme1/blob/v0.9.3/docker-compose.yml) có giá trị `xtreme1:download`. Không lấy cấu hình này làm bằng chứng bucket hiện đang công khai hay riêng tư. Tạo bucket riêng tư cho VAM, kiểm tra cả chính sách trên bucket đã tồn tại. Tắt quyền đọc và liệt kê ẩn danh. Kiểm tra bằng tệp mẫu trên máy thử trước khi nạp dữ liệu thật.
 - Trình vẽ lấy byte từ `GET /api/vam/v1/sequences/{s}/files/{key}`. Server đối chiếu key với đoạn, nhiệm vụ, khung, cảm biến, thành viên hiện hành và phạm vi giao. Không nhận đường dẫn tệp tùy ý. Không công bố link MinIO cho dữ liệu cần thu hồi quyền ngay. Kiểm tra đường proxy `/minio/` và các đường cấp URL cũ.
