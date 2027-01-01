@@ -2,63 +2,39 @@
 
 [Mục lục](../README.md)
 
-Sau năm bước, bạn chạy được VAM trên máy mình và mở được một việc ảnh, một việc LiDAR mẫu. Cần Git, Docker Desktop và Python 3.9 trở lên. Các lệnh viết cho PowerShell. Lệnh `docker compose` chạy trong `code/vam`, lệnh Python chạy từ gốc repo.
-
-Chỉ dùng thử, không sửa mã, thì xin Lead gói Docker chạy sẵn và làm theo tệp `HUONG_DAN.md` trong gói. Gói đó chạy dưới tên `vam` và cũng dùng cổng 8190, nên tắt nó trước khi chạy bản build từ mã.
+Sau bốn bước, bạn chạy được VAM trên máy mình và mở được một việc ảnh, một việc LiDAR mẫu. Cần Git và Docker Desktop, ổ chứa Docker còn trống khoảng 25 GB. Bước 4 cần thêm Python 3.9 trở lên. Các lệnh viết cho PowerShell. Lệnh `docker compose` chạy trong `code/vam`, lệnh Python chạy từ gốc repo.
 
 ## 1. Lấy mã
 
 ```powershell
 git clone https://github.com/Pennywise111124/VAM-Tool.git
-Set-Location -LiteralPath ./VAM-Tool
+Set-Location -LiteralPath ./VAM-Tool/code/vam
 ```
 
-Mã ứng dụng nằm trong `code/vam/`, xem [cấu trúc mã](../../code/README.md). Báo cáo và minh chứng nằm ở repo báo cáo riêng của nhóm.
+Cấu trúc mã xem [code/README.md](../../code/README.md). Báo cáo và minh chứng nằm ở repo báo cáo riêng của nhóm.
 
-## 2. Đặt mật khẩu
-
-Đã có tệp `.env` thì giữ nguyên, bỏ qua lệnh chép dưới đây.
+## 2. Bật VAM
 
 ```powershell
-Copy-Item -LiteralPath ./code/vam/.env.example -Destination ./code/vam/.env
+docker compose up -d
 ```
 
-Mở `code/vam/.env` và điền:
+Lần đầu Docker tải các image đã build sẵn nên lâu, các lần sau bật trong khoảng một phút. Lệnh chạy xong thì mở `http://127.0.0.1:8190`. Tắt bằng `docker compose stop`, dữ liệu vẫn còn.
 
-| Dòng | Giá trị |
-|---|---|
-| `VAM_MYSQL_ROOT_PASSWORD`, `VAM_MYSQL_PASSWORD`, `VAM_MINIO_PASSWORD`, `VAM_JWT_SECRET` | Mỗi dòng một chuỗi ngẫu nhiên khác nhau, lấy bằng `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `VAM_LEADS` | Email của chính bạn trên bản chạy ở máy mình |
-| `VAM_REGISTER_ENABLED` | `true` cho tới hết bước 4 |
+- **Không phải đặt mật khẩu** khi chạy trên máy mình, vì chỉ máy này mở được các cổng của VAM.
+- **Mở cho máy khác** thì phải có `.env` đủ các dòng theo `.env.example`, nếu thiếu Compose sẽ không chạy. Làm theo [mục 19](../08_DevOps/19_Van_hanh.md). Đã có `.env` từ trước thì giữ nguyên, vì dữ liệu đã tạo dùng mật khẩu trong đó. Không gửi tệp này cho ai.
+- **Không tải được image** của VAM thì Docker tự build từ mã trên máy.
+- **Trùng cổng 8190** thì ghi `VAM_PORT=8390` vào `.env`. Cổng khác thì đổi trong `docker-compose.override.yml`. Docker Compose tự đọc hai tệp này và Git bỏ qua chúng.
 
-Git bỏ qua tệp `.env`. Không gửi tệp này cho ai. Đã chạy một lần thì giữ nguyên bốn mật khẩu, vì dữ liệu đã tạo dùng mật khẩu đó.
+Dữ liệu đi theo tên dự án Compose `vam`, không theo thư mục. Clone ra thư mục khác vẫn thấy dữ liệu cũ. Muốn một bản tách riêng thì thêm `-p vam2` vào mọi lệnh `docker compose`, tắt bản cũ hoặc đổi cổng, và thay `vam-mysql-1` bằng `vam2-mysql-1` ở bước 4.
 
-## 3. Build và chạy
+## 3. Tạo tài khoản Lead
 
-```powershell
-Set-Location -LiteralPath ./code/vam
-docker compose -p vamdev config --quiet
-docker compose -p vamdev build backend frontend
-docker compose -p vamdev up -d
-docker compose -p vamdev ps
-Set-Location -LiteralPath ../..
-```
+Trên trang web, bấm **Sign up** và đăng ký bằng email `lead@vam.local`, mật khẩu tự đặt. Vào trang **Projects** thấy nút tạo dự án là đúng. Muốn dùng email khác thì đặt `VAM_LEADS` trong `.env` rồi chạy lại `docker compose up -d`.
 
-Lệnh `config --quiet` không in gì là cấu hình đủ. Nếu `.env` thiếu mật khẩu, lệnh báo tên dòng còn thiếu. Hai image được build là `vam-backend:dev` và `vam-frontend:dev`.
+Các tài khoản khác do Lead cấp ở trang **Accounts**.
 
-Lần đầu Docker phải tải và build nên lâu, các lần sau nhanh hơn. Khi `backend` và `mysql` báo `healthy` thì mở `http://127.0.0.1:8190`. Mặc định chỉ máy này mở được.
-
-Tham số `-p` đặt tên dự án Compose, và mỗi tên có vùng dữ liệu riêng. Chạy lại `vamdev` từ một thư mục khác vẫn dùng dữ liệu `vamdev` cũ. Muốn có bản tách riêng thì đặt tên khác, ví dụ `vamdev2`, dừng bản cũ hoặc đổi các cổng 8190–8295 bị trùng, rồi thay tên đó trong mọi lệnh bên dưới, kể cả `vamdev-mysql-1`. Cấu hình riêng của máy đặt trong `code/vam/docker-compose.override.yml`. Docker Compose tự đọc tệp này và Git bỏ qua nó.
-
-## 4. Tạo tài khoản Lead
-
-1. Trên trang web, đăng ký bằng đúng email đã ghi ở `VAM_LEADS`.
-2. Đổi `.env` thành `VAM_REGISTER_ENABLED=false`, rồi trong `code/vam` chạy `docker compose -p vamdev up -d backend`. Đợi `backend` báo `healthy` thì chạy `docker compose -p vamdev restart nginx`.
-3. Đăng nhập lại và mở trang **Projects**. Có nút tạo dự án là đúng.
-
-Từ đây mọi tài khoản khác do Lead cấp ở trang **Accounts**.
-
-## 5. Tạo việc để mở thử
+## 4. Tạo việc để mở thử
 
 Các bài này tạo dữ liệu giả lập, không cần tải Waymo. Chạy từ gốc repo. Thư mục `C:/vam-thu` nằm ngoài repo vì chứa mật khẩu thử.
 
@@ -66,10 +42,10 @@ Các bài này tạo dữ liệu giả lập, không cần tải Waymo. Chạy t
 python -m pip install numpy pillow
 New-Item -ItemType Directory -Force C:/vam-thu/doan-mau
 python -B code/tests/api/tao_doan_mau.py C:/vam-thu/doan-mau
-$env:VAM_LEAD_USER = 'email của bạn'
-$env:VAM_LEAD_PASSWORD = 'mật khẩu của bạn trên bản thử'
-python -B code/tests/api/kiem_tra_du_an.py http://127.0.0.1:8190 vamdev-mysql-1 C:/vam-thu/doan-mau C:/vam-thu/state.json
-python -B code/tests/api/chuan_bi_nhom.py http://127.0.0.1:8190 vamdev-mysql-1 C:/vam-thu/state.json C:/vam-thu/doan-mau http://127.0.0.1:8190 C:/vam-thu/tai-khoan.md
+$env:VAM_LEAD_USER = 'lead@vam.local'
+$env:VAM_LEAD_PASSWORD = 'mật khẩu bạn đặt ở bước 3'
+python -B code/tests/api/kiem_tra_du_an.py http://127.0.0.1:8190 vam-mysql-1 C:/vam-thu/doan-mau C:/vam-thu/state.json
+python -B code/tests/api/chuan_bi_nhom.py http://127.0.0.1:8190 vam-mysql-1 C:/vam-thu/state.json C:/vam-thu/doan-mau http://127.0.0.1:8190 C:/vam-thu/tai-khoan.md
 ```
 
 Mở `C:/vam-thu/tai-khoan.md`. Tệp này có tài khoản người gán, người duyệt, quản lý và đường mở từng việc. Dùng `gan1` cho việc ảnh và `gan2` cho việc LiDAR, mỗi tài khoản một cửa sổ trình duyệt riêng. **Dựng xong khi** cả hai việc đều vẽ được một hộp, lưu, tải lại trang và thấy đúng hộp đó.
@@ -79,12 +55,24 @@ Mở `C:/vam-thu/tai-khoan.md`. Tệp này có tài khoản người gán, ngư�
 Tạo nhánh theo [AGENTS.md](../../AGENTS.md) trước khi sửa. Sau khi sửa, build lại đúng phần đã đổi, chạy trong `code/vam`:
 
 ```powershell
-docker compose -p vamdev build frontend
-docker compose -p vamdev up -d frontend
-docker compose -p vamdev restart nginx
+docker compose build frontend
+docker compose up -d frontend
+docker compose restart nginx
 ```
 
-Sửa Java thì thay `frontend` bằng `backend`. Phải khởi động lại `nginx` thì trang mới tìm đúng container vừa tạo. Mỗi trình vẽ build ở một tầng riêng nên sửa một trình vẽ không phải build lại các trình khác.
+Sửa Java thì thay `frontend` bằng `backend`. Phải khởi động lại `nginx` thì trang mới tìm đúng container vừa tạo. Mỗi trình vẽ build ở một tầng riêng nên sửa một trình vẽ không phải build lại các trình khác. Image build trên máy thay cho image đã tải, và không tự đổi khi bạn chuyển nhánh.
+
+Muốn quay về bản mới nhất của `main`:
+
+```powershell
+git switch main
+git pull
+docker compose pull backend frontend
+docker compose up -d
+docker compose restart nginx
+```
+
+GitHub build lại image sau mỗi PR gộp có sửa frontend hoặc backend. Xem đã xong chưa ở tab [Actions](https://github.com/Pennywise111124/VAM-Tool/actions).
 
 | Thành phần | Phiên bản trong mã |
 |---|---|
@@ -98,10 +86,11 @@ Mô hình AI cần GPU NVIDIA được bật riêng bằng `--profile model`. M�
 
 | Dấu hiệu | Cách xử lý |
 |---|---|
-| Compose báo `Set it in .env` | Còn dòng mật khẩu trống ở bước 2 |
-| `port is already allocated` | Cổng 8190–8295 đang có chương trình khác dùng, xem lại bước 3 |
-| `backend` không lên `healthy` | Xem `docker compose -p vamdev logs backend`. Hay gặp khi đổi mật khẩu sau lần chạy đầu, hoặc khi cơ sở dữ liệu đã chạy tệp migration của một nhánh chưa gộp |
-| Flyway báo lệch phiên bản | Quay lại nhánh đã tạo cơ sở dữ liệu đó. Bản thử chỉ có dữ liệu giả lập thì có thể tạo lại từ đầu bằng `docker compose -p vamdev down -v`. Lệnh này xóa hết dữ liệu của bản `vamdev`, không dùng trên máy chung |
+| Compose báo `Set it in .env` | Đã đặt `VAM_BIND` để mở cho máy khác nhưng `.env` chưa đủ. Chép `.env.example` thành `.env` rồi điền hết các dòng |
+| Tải image báo `denied` hoặc `unauthorized` | Docker đang giữ đăng nhập GitHub cũ. Chạy `docker logout ghcr.io` rồi thử lại |
+| `port is already allocated` | Cổng 8190–8295 đang có chương trình khác dùng. Tắt chương trình đó, hoặc đổi cổng theo bước 2 |
+| `backend` không lên `healthy` | Xem `docker compose logs backend`. Hay gặp khi đổi mật khẩu sau lần chạy đầu, hoặc khi cơ sở dữ liệu đã chạy tệp migration của một nhánh chưa gộp |
+| Flyway báo lệch phiên bản | Quay lại nhánh đã tạo cơ sở dữ liệu đó. Bản thử chỉ có dữ liệu giả lập thì có thể tạo lại từ đầu bằng `docker compose down -v`. Lệnh này xóa hết dữ liệu VAM trên máy, không dùng trên máy chung |
 | Trang nạp dữ liệu nhưng không thấy việc | Đăng nhập đúng tài khoản được giao trong `tai-khoan.md` |
 
 Vướng quá 30 phút thì gửi lỗi vào nhóm, không gửi kèm `.env`. Đưa bản build lên máy chung theo [mục 19](../08_DevOps/19_Van_hanh.md).

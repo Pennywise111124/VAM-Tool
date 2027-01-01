@@ -53,12 +53,12 @@ Người giữ từng tệp và quy tắc cho từng tệp dùng chung nằm ở
 Sửa phần nào build phần đó. Thay `frontend` bằng `backend` khi sửa Java, các bài thử Java chạy luôn trong lúc build. Chạy trong `code/vam`:
 
 ```powershell
-docker compose -p vamdev build frontend
-docker compose -p vamdev up -d frontend
-docker compose -p vamdev restart nginx
+docker compose build frontend
+docker compose up -d frontend
+docker compose restart nginx
 ```
 
-Riêng máy chung của nhóm chạy dưới tên `vam`: bỏ `-p vamdev` trong các lệnh trên, và hỏi Lead trước vì bản này giữ dữ liệu thật.
+Không chạy các lệnh này trên máy chung khi chưa hỏi Lead, vì bản đó giữ dữ liệu thật.
 
 Kiểm tra tài liệu và tên gọi, chạy từ gốc repo:
 

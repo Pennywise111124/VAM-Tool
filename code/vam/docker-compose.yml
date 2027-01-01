@@ -5,12 +5,17 @@
 # containers and volumes of the first.
 name: vam
 
+# On your own machine nothing has to be set: only this machine can open the ports, and the values below are
+# for local use. Once VAM_BIND opens VAM to other machines, Compose refuses to start without a full .env.
+x-shared-check:
+  secrets: "${VAM_BIND:+${VAM_MYSQL_ROOT_PASSWORD:?Set it in .env, see .env.example}${VAM_MYSQL_PASSWORD:?Set it in .env, see .env.example}${VAM_MINIO_PASSWORD:-vam-local}${VAM_JWT_SECRET:-vam-local-only-not-for-a-shared-server-0123456789abcdef0123456789abcdef}${VAM_LEADS:?Set it in .env, see .env.example}${VAM_REGISTER_ENABLED:?Set it in .env, see .env.example}}"
+
 services:
   nginx:
     image: nginx:1.22
     ports:
       # Only this machine by default. Set VAM_BIND to the LAN address of the server to share it with the team.
-      - "${VAM_BIND:-127.0.0.1}:8190:80"
+      - "${VAM_BIND:-127.0.0.1}:${VAM_PORT:-8190}:80"
     volumes:
       - ./deploy/nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
@@ -21,10 +26,10 @@ services:
     # MySQL ignores custom.cnf when a Windows bind mount makes it world-writable.
     command: --max_allowed_packet=1073741824
     environment:
-      MYSQL_ROOT_PASSWORD: ${VAM_MYSQL_ROOT_PASSWORD:?Set it in .env, see .env.example}
+      MYSQL_ROOT_PASSWORD: ${VAM_MYSQL_ROOT_PASSWORD:-vam-local}
       MYSQL_DATABASE: xtreme1
       MYSQL_USER: xtreme1
-      MYSQL_PASSWORD: ${VAM_MYSQL_PASSWORD:?Set it in .env, see .env.example}
+      MYSQL_PASSWORD: ${VAM_MYSQL_PASSWORD:-vam-local}
     ports:
       - 127.0.0.1:8191:3306
     volumes:
@@ -32,10 +37,11 @@ services:
       - ./deploy/mysql/custom.cnf:/etc/mysql/conf.d/custom.cnf
       - ./deploy/mysql/migration:/docker-entrypoint-initdb.d
     healthcheck:
-      test: '/usr/bin/mysql --user=xtreme1 --password="$$MYSQL_PASSWORD" --execute "SHOW DATABASES;"'
+      # Over TCP, because the temporary server that loads the first data answers only on the socket.
+      test: '/usr/bin/mysql -h127.0.0.1 --user=xtreme1 --password="$$MYSQL_PASSWORD" --execute "SHOW DATABASES;"'
       interval: 10s
       timeout: 10s
-      start_period: 10s
+      start_period: 300s
       retries: 10
   redis:
     image: redis:6.2
@@ -53,7 +59,7 @@ services:
     image: bitnamilegacy/minio:2025.7.23-debian-12-r5
     environment:
       MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: ${VAM_MINIO_PASSWORD:?Set it in .env, see .env.example}
+      MINIO_ROOT_PASSWORD: ${VAM_MINIO_PASSWORD:-vam-local}
       # No anonymous policy. A bucket that already exists keeps its old one: mc anonymous set none local/xtreme1
       MINIO_DEFAULT_BUCKETS: xtreme1
     ports:
@@ -76,20 +82,21 @@ services:
       start_period: 10s
       retries: 10
   backend:
-    # Build this VAM image locally before starting the stack.
-    image: vam-backend:dev
+    # Pulled when this machine has no image yet. `docker compose build backend` replaces it with your own code,
+    # `docker compose pull backend` brings back the one built from main.
+    image: ghcr.io/pennywise111124/vam-backend:main
     build: ./backend
-    pull_policy: never
+    pull_policy: missing
     ports:
       - 127.0.0.1:8290:8080
     environment:
-      SPRING_DATASOURCE_PASSWORD: ${VAM_MYSQL_PASSWORD}
-      MINIO_SECRETKEY: ${VAM_MINIO_PASSWORD}
-      JWT_SECRET: ${VAM_JWT_SECRET:?Set it in .env, see .env.example}
-      # Open registration stays off. Turn it on only on this machine, to create the first lead account.
-      AUTH_REGISTER_ENABLED: ${VAM_REGISTER_ENABLED:-false}
+      SPRING_DATASOURCE_PASSWORD: ${VAM_MYSQL_PASSWORD:-vam-local}
+      MINIO_SECRETKEY: ${VAM_MINIO_PASSWORD:-vam-local}
+      JWT_SECRET: ${VAM_JWT_SECRET:-vam-local-only-not-for-a-shared-server-0123456789abcdef0123456789abcdef}
+      # Open on your own machine, so that you can create the lead account. Set it to false on a shared server.
+      AUTH_REGISTER_ENABLED: ${VAM_REGISTER_ENABLED:-true}
       # Emails that may create projects and accounts, separated by commas.
-      VAM_LEADS: ${VAM_LEADS:-}
+      VAM_LEADS: ${VAM_LEADS:-lead@vam.local}
     # volumes:
     # Using customized application.yml to override default configs.
     #   - /host/path/to/customized/application.yml:/app/config/application.yml
@@ -114,20 +121,20 @@ services:
       minio:
         condition: service_healthy
   frontend:
-    # Build this VAM image locally before starting the stack.
-    image: vam-frontend:dev
+    # Same as backend.
+    image: ghcr.io/pennywise111124/vam-frontend:main
     build: ./frontend
-    pull_policy: never
+    pull_policy: missing
     ports:
       - 127.0.0.1:8291:80
   pcd-tools:
     image: basicai/xtreme1-pcd-tools
-    pull_policy: always
+    pull_policy: missing
     ports:
       - 127.0.0.1:8295:5000
   image-vect-visualization:
     image: basicai/xtreme1-image-vect-visualization
-    pull_policy: always
+    pull_policy: missing
     ports:
       - 127.0.0.1:8294:5000
   image-object-detection:

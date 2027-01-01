@@ -21,7 +21,7 @@ class VamSourceTests(unittest.TestCase):
         self.assertIn("name: vam\n", compose)
         for service in ("frontend", "backend"):
             self.assertTrue((APP / service / "Dockerfile").is_file())
-            self.assertIn(f"image: vam-{service}:dev\n    build: ./{service}", compose)
+            self.assertIn(f"image: ghcr.io/pennywise111124/vam-{service}:main\n    build: ./{service}", compose)
         pom = ET.parse(APP / "backend/pom.xml")
         self.assertEqual(pom.findtext("{*}artifactId"), "vam-backend")
 
