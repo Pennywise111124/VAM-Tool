@@ -8,14 +8,14 @@
       <section v-show="feedback" id="vam-feedback-panel" class="vam-side vam-drop"
         :aria-label="reviewing ? 'Review' : 'Issues'">
         <button class="feedback-close" aria-label="Close" title="Close (Esc)" @click="feedback = false">×</button>
-        <Review v-if="reviewing && labelsReady" :session="editor.vam" @jump="jump" />
+        <Review v-if="reviewing && labelsReady" :session="editor.vam" :name-of="nameOf" @jump="jump" />
         <details v-else-if="!reviewing" open>
           <summary>Issues ({{ issues.length }})</summary>
           <p v-if="notice" class="body" role="alert">{{ notice }}</p>
           <p v-else-if="!issues.length" class="body">No issues to show.</p>
           <div class="body" v-for="issue in issues" :key="issue.issue_id">
             <button class="item" @click="jump(issue)">
-              Frame {{ issue.anchor.frame }} · #{{ issue.issue_id }}
+              #{{ issue.issue_id }} · Frame {{ issue.anchor.frame }} · {{ aboutIssue(issue.anchor, nameOf) }}
               <small v-for="(msg, n) in issue.messages" :key="n">{{ msg.body }}</small>
             </button>
             <template v-if="vam.editing && issue.state === 'open'">
@@ -29,6 +29,7 @@
         </details>
       </section>
     </Teleport>
+    <Quality v-if="labelsReady && editor.vam" :session="editor.vam" @jump="jump" />
     <p v-if="notice && (!feedback || reviewing)" role="alert">{{ notice }}</p>
     <ResultsBar v-model:filter="filter" :classes="classesHere" :states="STATES" :attributes="attributes" :shown="rows.length" :total="objects.length"
       :hidden="all(id => box.isVeiled(id))" :locked="all(id => box.locks.has(id))" :closed="!rows.some(o => opened.has(o.key))" :editable="!!vam.editing"
@@ -101,6 +102,7 @@
   const state = editor.state;
   const vam = computed(() => editor.bsState.vam!);
   const current = computed(() => editor.getCurrentFrame());
+  import { aboutIssue } from '../../../../shared/issues';
   import { Reply } from '../../../../shared/work';
   const reply = new Reply();
   const sending = ref(false);
@@ -157,6 +159,7 @@
     refresh();
   }
   import Review from '../../../../shared/Review.vue';
+  import Quality from '../../../../shared/Quality.vue';
   // The header and panel mount while the editor is still loading annotations.
   const labelsReady = ref(!!editor.vam?.taskRev);
   function ready() { labelsReady.value = !!editor.vam?.taskRev; }
@@ -171,6 +174,9 @@
   });
   const mounted = ref(false);
   const feedback = ref(!!reviewing.value);
+  const closeForQuality = () => { feedback.value = false; };
+  onMounted(() => window.addEventListener('vam-quality-open', closeForQuality));
+  onBeforeUnmount(() => window.removeEventListener('vam-quality-open', closeForQuality));
   const issueCount = ref(0);
   function updateFeedback(e: CustomEvent) {
     issueCount.value = e.detail.length;
@@ -342,11 +348,11 @@
   }
   async function jump(issue:any) {
     if (editor.vam?.maskInProgress || editor.bsState.doing.saving) return;
-    const { frame, camera, label_id } = issue.anchor;
+    const { frame, camera, label_id, position } = issue.anchor;
     if (camera && camera !== editor.vam!.camera) {
       // The editor shows one camera, so the page opens again at the camera of the issue.
       if (editor.needSave() && !(await editor.vam!.save(true))) return;
-      const query = new URLSearchParams({ vamTaskId: editor.vam!.taskId, camera, frame: String(frame), ...(label_id ? { label: label_id } : {}) });
+      const query = new URLSearchParams({ vamTaskId: editor.vam!.taskId, camera, frame: String(frame), ...(label_id ? { label: label_id } : {}), ...(position ? { at: `${position.x},${position.y}` } : {}) });
       window.location.search = query.toString();
       return;
     }
@@ -355,11 +361,15 @@
     if (current.value !== state.frames[index]) {
       editor.mainView.disableDraw();
       await editor.switchFrame(index);
+      // The frame could not be loaded, and the editor stays where it was.
+      if (current.value !== state.frames[index]) return;
     }
     await nextTick();
     const obj = objects.value.find(o => o.id === issue.anchor.label_id);
     if (obj) pick(obj);
+    if (position) (props.mask && vam.value.kind === 'mask2d' ? props.mask : editor.vam!.tools).lookAt(position.x, position.y);
   }
+  function nameOf(id:string) { void version.value; return editor.vam!.nameOf(id); }
   function anchor(label_id?:string,position?:{x:number;y:number}) {
     if (!reviewing.value || !current.value || (!label_id && !position)) return;
     const detail={frame:current.value.vamFrame,camera:editor.vam!.camera,label_id,position};

@@ -4,5 +4,5 @@ export default {
   detail: 'Detail',
   task: 'Task',
   overview: 'Overview',
-  ontology: 'Ontology',
+  ontology: 'Class set',
 };

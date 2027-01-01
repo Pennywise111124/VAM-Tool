@@ -74,8 +74,6 @@
   // icons
   import Ontology from '/@/assets/svg/tags/ontology.svg';
   import OntologyActive from '/@/assets/svg/tags/ontologyActive.svg';
-  import Scenario from '/@/assets/svg/tags/scenario.svg';
-  import ScenarioActive from '/@/assets/svg/tags/scenarioActive.svg';
   // utils
   import { useI18n } from '/@/hooks/web/useI18n';
   import { useDesign } from '/@/hooks/web/useDesign';
@@ -126,16 +124,6 @@
       },
       icon: Ontology,
       activeIcon: OntologyActive,
-    },
-    {
-      name: t('business.ontology.scenario'),
-      url: RouteChildEnum.ONTOLOGY_SCENARIO,
-      active: false,
-      params: {
-        id: id,
-      },
-      icon: Scenario,
-      activeIcon: ScenarioActive,
     },
   ];
 

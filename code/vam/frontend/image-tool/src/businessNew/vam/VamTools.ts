@@ -562,7 +562,13 @@ export default class VamTools implements Notes {
     const box = object.getClientRect({ relativeTo: stage, skipStroke: true });
     const scale = Math.min(20, (stage.width() * 0.5) / Math.max(1, box.width), (stage.height() * 0.5) / Math.max(1, box.height));
     view.zoomTo(scale, { x: 0, y: 0 });
-    stage.position({ x: stage.width() / 2 - (box.x + box.width / 2) * scale, y: stage.height() / 2 - (box.y + box.height / 2) * scale });
+    this.lookAt(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  /** Moves a point of the image to the middle */
+  lookAt(x: number, y: number) {
+    const { stage } = this.editor.mainView;
+    const scale = stage.scaleX();
+    stage.position({ x: stage.width() / 2 - x * scale, y: stage.height() / 2 - y * scale });
   }
   at(x: number, y: number): AnnotateObject | undefined {
     const reach = 6 / this.editor.mainView.stage.scaleX();

@@ -1,9 +1,9 @@
-import { MsgType } from 'image-editor';
 import { useInjectBSEditor } from '../context';
 import { FlowAction, IPageHandler } from '../types';
 import { ButtonCancel, ButtonDiscard, ButtonSave } from '../configs/ui';
-import { closeTab } from '../utils';
+import { leaveEditor } from '../../../../shared/work';
 import VamSession from '../vam/VamSession';
+import { failed } from '../../../../shared/failure';
 import { setVamToken, vamMessage } from '../../../../shared/vam';
 import { requestConfig } from '../api/base';
 
@@ -45,10 +45,13 @@ export function vam(): IPageHandler {
         const hit = objects.find((o:any) => session.labelId(o) === target);
         if (hit) editor.selectObject(hit as any);
       }
+      // A mask task shows the whole image when it opens.
+      const [x, y] = String(bsState.query.at || '').split(',').map(Number);
+      if (session.isBox && Number.isFinite(x) && Number.isFinite(y)) session.tools.lookAt(x, y);
     } catch (e: any) {
       await session.lease.release();
       session.readOnly(vamMessage(e), false);
-      editor.showMsg(MsgType.error, vamMessage(e));
+      failed(e);
     }
     editor.showLoading(false);
   }
@@ -64,12 +67,12 @@ export function vam(): IPageHandler {
         })
         .catch(() => ButtonCancel.action);
       if (action === ButtonSave.action) {
-        if (!(await session.save())) return;
+        // A refused save, or one that left something out, keeps the task open
+        if (!(await session.save()) || editor.needSave()) return;
       } else if (action !== ButtonDiscard.action) return;
       editor.frameChangeToggle(false);
     }
-    await session.lease.release();
-    closeTab();
+    await leaveEditor(session.lease);
   }
 
   function onAction(action: FlowAction) {

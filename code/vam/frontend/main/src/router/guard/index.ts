@@ -10,6 +10,7 @@ import { setRouteChange } from '/@/logics/mitt/routeChange';
 import { createPermissionGuard } from './permissionGuard';
 import { createStateGuard } from './stateGuard';
 import nProgress from 'nprogress';
+import { LAST_PAGE } from '../../../../shared/work';
 import projectSetting from '/@/settings/projectSetting';
 import { createParamMenuGuard } from './paramMenuGuard';
 
@@ -43,6 +44,12 @@ function createPageGuard(router: Router) {
 
   router.afterEach((to) => {
     loadedPageMap.set(to.path, true);
+    // Close in the editor comes back here
+    try {
+      sessionStorage.setItem(LAST_PAGE, to.fullPath);
+    } catch {
+      // Storage is switched off
+    }
   });
 }
 

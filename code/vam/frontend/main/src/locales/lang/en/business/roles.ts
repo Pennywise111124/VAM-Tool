@@ -42,23 +42,23 @@ export default {
     dataset: {
       dataset: 'Dataset',
       viewDesc:
-        'Allow member to view all types of dataset and their data and ontology (classes & classifications) inside',
+        'Allow member to view all types of dataset and their data and class set (classes & classifications) inside',
       createDesc:
-        'Allow member to create all types of dataset, and upload data create ontology(classes & classifications) inside',
+        'Allow member to create all types of dataset, and upload data create class set (classes & classifications) inside',
       editDesc:
-        'Allow member to rename dataset and to modify data, ontology inside a dataset. Privileges of data modification includes upload data, frame a series, ungroup a series, merge to series data',
+        'Allow member to rename dataset and to modify data, class set inside a dataset. Privileges of data modification includes upload data, frame a series, ungroup a series, merge to series data',
       exportDesc: 'Allow member to export raw data and annotation result',
       deleteDesc:
-        'Allow member to delete dataset and data, ontology(classes & classifications) inside',
+        'Allow member to delete dataset and data, class set (classes & classifications) inside',
       annotateDesc: 'Allow member to annotate data',
     },
     ontologyCenter: {
-      ontologyCenter: 'Ontology Center',
-      viewDesc: 'Allow member to view ontologies and to copy ontologies from dataset',
-      createDesc: 'Allow member to create ontologies',
+      ontologyCenter: 'Class library',
+      viewDesc: 'Allow member to view class sets and to copy class sets from dataset',
+      createDesc: 'Allow member to create class sets',
       editDesc:
-        'Allow member to edit ontologies and to save ontology from dataset to ontology center',
-      deleteDesc: 'Allow member to delete ontologies',
+        'Allow member to edit class sets and to save class set from dataset to the class library',
+      deleteDesc: 'Allow member to delete class sets',
     },
     model: {
       modelRun: 'Model Run',

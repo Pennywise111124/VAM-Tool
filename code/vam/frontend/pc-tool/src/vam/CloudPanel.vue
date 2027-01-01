@@ -9,8 +9,9 @@
     <Teleport to="#vam-feedback">
       <button v-if="reviewing || issues.length" class="vam-act" data-open="feedback" :aria-expanded="feedback" @click="feedback=!feedback">{{ reviewing ? 'Review' : 'Issues ('+issues.length+')' }}</button>
     </Teleport>
-    <Results />
-    <Classification />
+    <Quality v-if="labelsReady" :session="session" @jump="jump" />
+    <!-- Model runs and frame classes of Xtreme1. A task has neither. -->
+    <div v-show="false"><Results /><Classification /></div>
     <ResultsBar v-model:filter="filter" :classes="classesHere" :states="STATES" :attributes="attributes" :shown="listed ? listed.size : boxes.length" :total="boxes.length"
       :hidden="all(id=>session.tools.isVeiled(id))" :locked="all(id=>session.tools.locks.has(id))" :closed="shut()" :editable="editable"
       @hide="session.tools.veil(ids)" @lock="session.tools.lock(ids)" @collapse="list?.toggle(shut())" />
@@ -32,11 +33,11 @@
     </ObjectMenu>
     <Teleport to="body">
     <div v-show="feedback" class="vam-side vam-drop" :style="{right:dropRight+'px'}">
-    <Review v-if="reviewing && labelsReady" :session="session" @jump="jump" />
+    <Review v-if="reviewing && labelsReady" :session="session" :name-of="nameOfLabel" @jump="jump" />
     <details v-if="!reviewing && issues.length" open>
       <summary>Issues ({{ issues.length }})</summary>
       <div class="body" v-for="issue in issues" :key="issue.issue_id">
-        <button class="cloud-row" @click="jump(issue)">Frame {{ issue.anchor.frame }} · #{{ issue.issue_id }}
+        <button class="cloud-row" @click="jump(issue)">#{{ issue.issue_id }} · Frame {{ issue.anchor.frame }} · {{ aboutIssue(issue.anchor, nameOfLabel) }}
           <small v-for="(msg,n) in issue.messages" :key="n">{{ msg.body }}</small>
         </button>
         <template v-if="editable && issue.state==='open'">
@@ -56,12 +57,16 @@
   import * as THREE from 'three';
   import { Box, Image2DRenderView, MainRenderView, SelectAction, SideRenderView } from 'pc-render';
   import { vam, vamMessage } from '../../../shared/vam';
-  import { Reply, listTasks, editorUrl, myTurn, atFrame, tools, viewOnly } from '../../../shared/work';
+  import { aboutIssue } from '../../../shared/issues';
+  import { requireReviewers, Reply, listTasks, editorUrl, myTurn, atFrame, tools, viewOnly } from '../../../shared/work';
   const editor=useInjectEditor(), state=editor.state, session=editor.vam!;
   const busy=ref(false), tick=ref(0);
   const tell=(text:string)=>editor.showMsg('warning',text);
   /** Issues and the review lie next to this panel, which shows the results only. */
   const feedback=ref(false), dropRight=ref(0);
+  const closeFeedback=()=>{feedback.value=false};
+  onMounted(()=>window.addEventListener('vam-quality-open',closeFeedback));
+  onBeforeUnmount(()=>window.removeEventListener('vam-quality-open',closeFeedback));
   watch(feedback,()=>{dropRight.value=window.innerWidth-(document.querySelector('.cloud-panel')?.getBoundingClientRect().left||0)+8});
   const pending=ref<any>(), retry=ref(0);
   import Results from '../components/Operation/Results/index.vue';
@@ -80,6 +85,8 @@
     if(track)editor.selectByTrackId(track);
   }
   import Review from '../../../shared/Review.vue';
+  import Quality from '../../../shared/Quality.vue';
+  import { askBeforeSubmit } from '../../../shared/quality';
   // The header and panel mount while the editor is still loading annotations.
   const labelsReady = ref(!!editor.vam?.taskRev);
   function ready() { labelsReady.value = !!editor.vam?.taskRev; }
@@ -197,14 +204,18 @@
     const idx=state.frames.findIndex(f=>session.numberOf(f)===issue.anchor.frame);
     if(idx<0)return;
     if(idx!==state.frameIndex)await editor.loadFrame(idx);
+    // The frame could not be loaded, and the editor stays where it was.
+    if(idx!==state.frameIndex)return;
     const track=session.labels.find(l=>l.id===issue.anchor.label_id)?.track;
     if(track)editor.selectByTrackId(track);
+    if(issue.anchor.position)session.tools.lookAt(issue.anchor.position);
   }
+  function nameOfLabel(id:string){void tick.value;return session.nameOf(id)}
   async function answer(issue:any) {
     busy.value=true;
     try {
       const result=await reply.send(session,issue,texts.value[issue.issue_id]);
-      if(result) Object.assign(issue,result);
+      if(result) {Object.assign(issue,result);window.dispatchEvent(new CustomEvent('vam-refresh'))}
     } catch(e) {tell(vamMessage(e))}
     finally {busy.value=false;retry.value=reply.pending?issue.issue_id:0}
   }
@@ -214,12 +225,15 @@
     try {
       if (!pending.value) {
         if (!await session.save()) return;
+        await requireReviewers(session.taskId);
         const [data,feedback]=await Promise.all([vam('GET',path+'/annotations?interpolated=true'),vam('GET',path+'/issues')]);
         if(feedback.issues.some((i:any)=>i.state==='open'))throw new Error('Answer the issues before you submit.');
+        const qc=await askBeforeSubmit(session.taskId,session.task.kind,session.taskRev);
+        if(!qc.go)return;
         const blank=session.task.frames.map((f:any)=>f.frame).filter((n:number)=>!data.labels.some((l:any)=>atFrame(l,n)));
         if(!session.canSave || data.task_rev!==session.taskRev || state.frames.some(f=>f.needSave))throw new Error('Something has changed. Check it before you submit.');
         if(!confirm((blank.length?'Empty frames: '+blank.join(', ')+'. ':'')+'Submit and go to the next task?'))return;
-        pending.value={task_rev:session.taskRev,lease_id:session.lease.leaseId,client_op:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')};
+        pending.value={task_rev:session.taskRev,lease_id:session.lease.leaseId,client_op:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),...(qc.reason?{reason:qc.reason}:{})};
         session.readOnly('Submitting');
       }
       await vam('POST',path+'/submit',pending.value);

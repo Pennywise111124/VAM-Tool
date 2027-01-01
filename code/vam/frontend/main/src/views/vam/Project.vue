@@ -183,10 +183,12 @@
               <h2>Tasks</h2>
               <div class="actions">
                 <button @click="run(refresh)">Refresh</button>
+                <router-link v-if="gridTasks.length" class="btn quiet" :to="'/vam-tasks/grid?tasks='+gridTasks.join(',')">Labels by class ({{ gridTasks.length }})</router-link>
                 <router-link class="btn primary" :class="{secondary:selected.length>0 || !!pending}" :to="link('create')">+ Create tasks</router-link>
               </div>
             </div>
           </section>
+          <ReviewSample v-if="tasksRead" ref="samples" :project-id="id" :selected="chosenTasks" :lead="lead" @changed="run(refresh)" />
           <div class="work-area" :class="{split2:selected.length || free.length || pending}">
             <section ref="list" class="panel task-list-panel">
               <div class="chips" role="group" aria-label="Filter by state">
@@ -221,7 +223,7 @@
                       <option v-for="u in members.filter(m=>m.active && m.role===r)" :key="u.user_id" :value="u.user_id" :disabled="roles.some(o=>o!==r && change.team[o]===u.user_id)">{{ u.nickname || u.username }}</option>
                     </select>
                   </label>
-                  <label class="why">Reason<input v-model.trim="change.reason" required maxlength="500" placeholder="For example: assigned to the wrong person"/></label>
+                  <label v-if="replacing" class="why">Reason<input v-model.trim="change.reason" required maxlength="500" placeholder="For example: assigned to the wrong person"/></label>
                   <div class="actions"><button class="primary secondary" :disabled="!!pending">Save people</button><button type="button" class="quiet" @click="change=null">Cancel</button></div>
                   <p v-if="change.editing" class="notice warn">{{ change.editing }} has this task open right now. Changes not saved yet will be lost.</p>
                 </form>
@@ -289,6 +291,8 @@
           </div>
         </template>
 
+        <TrackLinks v-if="tab==='tracks'" :project-id="id"/>
+
         <section v-if="tab==='export'" class="panel export">
           <h2>Export</h2>
             <p>Choose accepted versions from the same sequence and class version.</p>
@@ -323,16 +327,19 @@ import { ROLES, STATES, KINDS, localTime } from './names';
 import { whoAmI } from './who';
 import LabelsEditor from './LabelsEditor.vue';
 import FrameTags from './FrameTags.vue';
+import ReviewSample from './ReviewSample.vue';
+import TrackLinks from './TrackLinks.vue';
 import { PRIORITIES, PROGRESS_HELP, found, kept, progressText, usePages, dueOf } from './lists';
 import { boundChoice, pages, prepareSequence } from './catalogue';
 import { crumb } from './crumb';
+import { GRID_KINDS } from './crops';
 import './workspace.less';
 import './manage.less';
 
 const route=useRoute(), router=useRouter();
 const id=Number(route.params.id), path='/projects/'+id;
 crumb.value='';
-const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',members:'Members',export:'Export'};
+const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',members:'Members',export:'Export'};
 /** The tab is part of the address, so Back, reload and a shared link open the same place. */
 const tab=computed(()=>{
   const name=String(route.params.tab || 'overview');
@@ -423,6 +430,7 @@ function settle(){
 const fresh=ref({due_on:'',priority:'normal',note:''});
 /** False until the list is here, so the first look does not name a wrong next step */
 const tasksRead=ref(false);
+const lead=ref(false), samples=ref<InstanceType<typeof ReviewSample>>();
 const tasks=ref<any[]>([]), selected=ref<number[]>([]), team=ref<Record<string,number|string>>({annotator:'',review1:'',review2:''});
 /** The people of each label type on the page for new tasks */
 const teams=ref<Record<string,Record<string,number|string>>>(Object.fromEntries(Object.keys(KINDS).map(k=>[k,{annotator:'',review1:'',review2:''}])));
@@ -451,11 +459,13 @@ function turn(by:number){
 /** Cancelled tasks are chosen only among themselves, to restore them. An accepted task stays as it is. */
 const selectable=(t:any)=>t.state!=='accepted' && (filter.value==='cancelled')===(t.state==='cancelled');
 const choices=computed(()=>filtered.value.filter(selectable));
+/** The grid shows images, so only ticked tasks on images, and 20 of them at most. */
+const gridTasks=computed(()=>tasks.value.filter(t=>selected.value.includes(t.task_id) && GRID_KINDS.includes(t.kind)).map(t=>t.task_id).slice(0,20));
 const chosenTasks=computed(()=>tasks.value.filter(t=>selected.value.includes(t.task_id)));
 /** Chosen earlier, but left out by the filters now */
 const hidden=computed(()=>chosenTasks.value.filter(t=>!filtered.value.includes(t)).length);
 const allChosen=computed(()=>choices.value.every(t=>selected.value.includes(t.task_id)));
-const someFree=computed(()=>chosenTasks.value.some(t=>t.state==='unassigned')), someHeld=computed(()=>chosenTasks.value.some(t=>t.state!=='unassigned'));
+const someFree=computed(()=>chosenTasks.value.some(t=>t.state==='unassigned')), someHeld=computed(()=>chosenTasks.value.some(t=>roles.some(r=>t.people?.[r] && team.value[r] && Number(team.value[r])!==t.people[r].user_id)));
 const moveReason=ref(''), stopReason=ref('');
 const noPlan=()=>({due_on:'',noDue:false,priority:'',note:'',noNote:false}), plan=ref(noPlan());
 /** What was filled in for some tasks must not reach the ones chosen next. */
@@ -527,6 +537,7 @@ async function perform(action: () => Promise<void>) {
 }
 async function refresh(){
   tasks.value=(await listTasks(true)).filter(t=>t.project_id===id);
+  samples.value?.load();
   tasksRead.value=true;
   selected.value=selected.value.filter(i=>tasks.value.some(t=>t.task_id===i && selectable(t)));
   // A task that was reopened leaves the list of exports, so its versions must not stay chosen unseen.
@@ -541,7 +552,7 @@ async function load() {
     datasets.value=[...known.value.datasets.map(s=>({id:s.dataset_id,type:s.type,name:s.name+' · Attached'})),
       ...free.filter(s=>!isBound(s.id))];
   }
-  if (tab.value!=='members' && tab.value!=='data') await refresh();
+  if (!['members','data','tracks'].includes(tab.value)) await refresh();
   if (tab.value==='create' && ready.value.length) {
     if(!ready.value.some(s=>s.sequence_id===sequence.value)) sequence.value=ready.value[ready.value.length-1].sequence_id;
     if(meta.value?.sequence_id!==sequence.value) await loadSequence();
@@ -562,6 +573,7 @@ onMounted(()=>run(async()=>{
   const me=await whoAmI(true);
   const found=me.projects.find((p:any)=>p.project_id===id && p.roles.includes('manager'));
   if (!found) throw new Error('You do not manage this project.');
+  lead.value=me.is_lead;
   const [people,taxonomy]=await Promise.all([vam('GET',path+'/members'),vam('GET',path+'/classes')]);
   members.value=people;
   classes.value=taxonomy.classes;
@@ -856,7 +868,7 @@ async function assign(){
   if(chosenTasks.value.every(same)) throw new Error('These people already have the tasks.');
   const held=someHeld.value;
   if(!confirm((held?'Change the people of ':'Assign ')+selected.value.length+' task(s): '+few(chosenTasks.value)+(held?'?'+OPEN_WARNING:' to the three chosen members?')))return;
-  const all=await each(held?'now have these people':'assigned',async t=>same(t) || give(t.task_id,t.task_rev,idsOf(t),t.state==='unassigned'?undefined:moveReason.value));
+  const all=await each(held?'now have these people':'assigned',async t=>same(t) || give(t.task_id,t.task_rev,idsOf(t),moveReason.value || undefined));
   if(!all || pending.value) return;
   selected.value=[];
   moveReason.value='';
@@ -911,13 +923,14 @@ async function openPeople(t:any){
   change.value={task:t.task_id,rev:detail.task_rev,team:Object.fromEntries(roles.map(r=>[r,held(r)])),
     before:roles.map(r=>detail.people[r]?.user_id),reason:'',editing:detail.lease_owner ? detail.lease_owner_name || 'Someone' : ''};
 }
-/** The server ends the edit lock of the person who had the task. */
+const replacing=computed(()=>!!change.value && roles.some((r,n)=>change.value.before[n] && change.value.team[r]!==change.value.before[n]));
+/** The server ends the edit lock of the person who had the task. Giving a task its first reviewers disturbs nobody. */
 async function changePeople(){
   const {task,rev,team:to,before,reason,editing}=change.value, ids=roles.map(r=>to[r]);
   if(!ids.every(Boolean)||new Set(ids).size!==3) throw new Error('Choose three different members.');
   if(ids.every((u,n)=>u===before[n])) throw new Error('These people already have the task.');
-  if(!confirm('Change the people of task #'+task+'?'+(editing?' '+editing+' has it open, and changes not saved yet will be lost.':OPEN_WARNING.replace('one of them','it')))) return;
-  const saved=await give(task,rev,ids,reason);
+  if(replacing.value && !confirm('Change the people of task #'+task+'?'+(editing?' '+editing+' has it open, and changes not saved yet will be lost.':OPEN_WARNING.replace('one of them','it')))) return;
+  const saved=await give(task,rev,ids,replacing.value?reason:undefined);
   await refresh();
   if(saved){change.value=null;notice.value='The people of task #'+task+' were changed.';}
   else {failed.value=true;notice.value='The people of task #'+task+' were not changed. The reason is listed below.';}

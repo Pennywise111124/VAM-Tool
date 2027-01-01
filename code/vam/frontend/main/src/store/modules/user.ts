@@ -6,7 +6,7 @@ import { PageEnum } from '/@/enums/pageEnum';
 import { ROLES_KEY, TOKEN_KEY, USER_INFO_KEY } from '/@/enums/cacheEnum';
 import { getAuthCache, setAuthCache } from '/@/utils/auth';
 import { GetUserInfoModel, LoginParams } from '/@/api/sys/model/userModel';
-import { doLogout, getUserInfo, loginApi } from '/@/api/sys/user';
+import { doLogout, firstPasswordApi, getUserInfo, loginApi } from '/@/api/sys/user';
 import { useI18n } from '/@/hooks/web/useI18n';
 import { useMessage } from '/@/hooks/web/useMessage';
 import { router } from '/@/router';
@@ -30,6 +30,12 @@ interface UserState {
   sessionTimeout?: boolean;
   lastUpdateTime: number;
   tempInfo: TempInfo;
+}
+
+/** The labeling tools read the token from this cookie. Without a token it is removed, so that they ask to sign in. */
+function shareToken(token?: string) {
+  const until = token ? 'expires=Fri, 31 Dec 9999 23:59:59 GMT' : 'max-age=0';
+  window.document.cookie = `${document.domain} token=${token || ''};domain=${document.domain};${until}`;
 }
 
 export const useUserStore = defineStore({
@@ -77,7 +83,7 @@ export const useUserStore = defineStore({
     },
     setToken(info: string | undefined) {
       this.token = info ? info : ''; // for null or undefined value
-      window.document.cookie = `${document.domain} token=${info};domain=${document.domain};expires=Fri, 31 Dec 9999 23:59:59 GMT`;
+      shareToken(info);
       setAuthCache(TOKEN_KEY, info);
     },
     setRoleList(roleList: Role[]) {
@@ -88,7 +94,7 @@ export const useUserStore = defineStore({
       this.userInfo = info;
       this.lastUpdateTime = new Date().getTime();
       setAuthCache(USER_INFO_KEY, info);
-      window.document.cookie = `${document.domain} token=${this.getToken};domain=${document.domain};expires=Fri, 31 Dec 9999 23:59:59 GMT`;
+      shareToken(this.getToken);
     },
     setSessionTimeout(flag: boolean) {
       this.sessionTimeout = flag;
@@ -120,6 +126,12 @@ export const useUserStore = defineStore({
       } catch (error) {
         return Promise.reject(error);
       }
+    },
+    /** Replaces the temporary password from a lead and goes on as after a login */
+    async chooseFirstPassword(params: LoginParams & { newPassword: string }) {
+      const { token } = await firstPasswordApi(params);
+      this.setToken(token);
+      return this.afterLoginAction(true);
     },
     async afterLoginAction(goHome?: boolean): Promise<GetUserInfoModel | null> {
       if (!this.getToken) return null;

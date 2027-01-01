@@ -1,5 +1,11 @@
 <template>
-  <div class="login-wrapper signIn" v-if="getShow">
+  <FirstPassword
+    v-if="getShow && temporary"
+    :account="formData.account"
+    :password="formData.password"
+    @back="handleBack"
+  />
+  <div class="login-wrapper signIn" v-else-if="getShow">
     <div class="wrapper">
       <div>
         <div class="logo-title">Log in</div>
@@ -91,6 +97,7 @@
   import { useUserStore } from '/@/store/modules/user';
   import { LoginStateEnum, useLoginState, useFormRules, useFormValid } from './useLogin';
   import Icon from '/@/components/Icon';
+  import FirstPassword from './FirstPassword.vue';
   import { getLocalTeamId } from '/@/utils/business/userUtil';
   import { useRoute } from 'vue-router';
   import { loginConfirmApi } from '/@/api/sys/user';
@@ -104,6 +111,12 @@
   }
   const formRef = ref();
   const loading = ref(false);
+  /** The password is the one a lead has set, so the person chooses another one first */
+  const temporary = ref(false);
+  function handleBack() {
+    temporary.value = false;
+    formData.password = '';
+  }
   const validateError = ref();
   const validatePwdError = ref();
   const validatePwdHelp = ref();
@@ -149,7 +162,9 @@
       }
     } catch (error) {
       // createMessage.error(String(error));
-      if (String(error).includes('password')) {
+      if ((error as any)?.code === 'PASSWORD_CHANGE_REQUIRED') {
+        temporary.value = true;
+      } else if (String(error).includes('password')) {
         validatePwdError.value = 'error';
         validatePwdHelp.value = String(error).split(':')[1];
       } else {

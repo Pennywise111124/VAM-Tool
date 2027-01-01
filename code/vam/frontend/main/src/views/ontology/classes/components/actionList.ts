@@ -16,7 +16,7 @@ export const actionList = [
     hasDivider: false,
   },
   {
-    text: 'Save to Ontology Center',
+    text: 'Save to class library',
     function: 'handleOntology',
     svgIcon: 'action-ontology',
     hasDivider: true,

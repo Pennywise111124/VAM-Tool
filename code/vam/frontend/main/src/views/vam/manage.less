@@ -375,9 +375,12 @@
     .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
     .members .form-grid { grid-template-columns: 2fr 1fr auto; }
   }
-  @media (max-width: 1020px) {
+  /* Next to the sidebar and the panel of ticked tasks, a narrower list leaves no room for the task names. */
+  @media (max-width: 1240px) {
     .work-area.split2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .give { position: static; order: -1; max-height: none; }
+  }
+  @media (max-width: 1020px) {
     .tab-info { margin-left: 0; }
     .kind-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kind-row .kind, .kind-row small { grid-column: 1 / -1; }

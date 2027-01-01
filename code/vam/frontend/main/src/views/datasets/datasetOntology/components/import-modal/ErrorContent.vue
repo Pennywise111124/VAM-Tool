@@ -24,7 +24,7 @@
   const handleDownload = () => {};
   const handleView = () => {
     openWindow(
-      '/huong-dan.html#lop',
+      '/huong-dan.html#data',
     );
   };
   const handleReupload = () => {

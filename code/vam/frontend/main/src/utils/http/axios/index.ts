@@ -94,7 +94,7 @@ const transform: AxiosTransform = {
       createMessage.error(timeoutMsg);
     }
 
-    throw new Error(timeoutMsg || t('sys.api.apiRequestFailed'));
+    throw Object.assign(new Error(timeoutMsg || t('sys.api.apiRequestFailed')), { code });
   },
 
   // 请求之前处理config

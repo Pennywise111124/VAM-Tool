@@ -21,6 +21,14 @@ export function homeOf(me: Me) {
   return !works && manages ? '/vam-projects/list' : '/vam-tasks/mine';
 }
 
+/** The list pages a person can come from. The start page picks the first page for each person. */
+const LISTS = /^\/(vam-tasks|vam-projects|datasets)(\/|$)/;
+
+/** Where Close leads: the page this tab showed before the editor, or the start page when it was opened by a link. */
+export function pageBefore(kept: string | null | undefined) {
+  return '/#' + (kept && LISTS.test(kept) ? kept : '/');
+}
+
 /** @param need a value of meta.need in the routes */
 export function canSee(need: string | undefined, me: Me) {
   const can = abilities(me);

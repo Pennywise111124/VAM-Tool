@@ -6,7 +6,10 @@
           <router-link v-if="task ? task.permission.role : !fromProject" class="btn quiet" to="/vam-tasks/mine">← My tasks</router-link>
           <router-link v-if="task?.permission.manager" class="btn quiet" :to="'/vam-projects/' + task.project_id + '/tasks'">← Project tasks</router-link>
         </nav>
-        <button :disabled="busy" @click="refresh" :aria-busy="busy">Refresh</button>
+        <div class="actions">
+          <router-link v-if="GRID_KINDS.includes(task?.kind)" class="btn quiet" :to="'/vam-tasks/grid?tasks=' + taskId">Labels by class</router-link>
+          <button :disabled="busy" @click="refresh" :aria-busy="busy">Refresh</button>
+        </div>
       </div>
       <p class="notice warn" v-if="error" role="alert">{{ error }} <a v-if="!task" class="btn primary" href="/">Back to home</a></p>
       <p v-if="busy && !task" class="panel empty" role="status">Loading task…</p>
@@ -43,7 +46,7 @@
           <div v-else-if="myTurn" class="decide">
             <div class="work-row">
               <p>{{ blocking.length ? 'You cannot approve yet. Issues to handle: ' + blocking.length + '.' : 'If the labels are good, move the task on.' }}</p>
-              <button :disabled="busy || !!blocking.length" @click="confirmApproval">{{ task.state === 'review2' ? 'Accept' : 'Send to review 2' }}</button>
+              <button :disabled="busy || !!blocking.length" @click="confirmApproval">{{ task.state === 'review2' ? 'Accept' : 'Approve review 1' }}</button>
             </div>
             <div class="work-row">
               <label class="grow">Reason for returning<input v-model.trim="reason" :disabled="busy || !canReturn" :placeholder="canReturn ? '' : 'Report an issue in this round first'" /></label>
@@ -92,7 +95,7 @@
                 <strong>#{{ issue.issue_id }} · Round {{ issue.round }} · Frame {{ issue.anchor.frame }}</strong>
                 <span class="pill" :class="issue.state">{{ ISSUE_STATES[issue.state] }}</span>
               </div>
-              <a v-if="tool" class="btn quiet" :href="tool + '&frame=' + issue.anchor.frame + '&label=' + encodeURIComponent(issue.anchor.label_id || '')">Open frame {{ issue.anchor.frame }}</a>
+              <a v-if="tool" class="btn quiet" :href="tool + '&frame=' + issue.anchor.frame + '&label=' + encodeURIComponent(issue.anchor.label_id || '') + spotOf(issue.anchor)">Open frame {{ issue.anchor.frame }}</a>
               <small v-if="issue.anchor.label_id">Label {{ issue.anchor.label_id }}</small>
               <small v-else-if="issue.anchor.position">Position ({{ issue.anchor.position.x }}, {{ issue.anchor.position.y }}{{ issue.anchor.position.z == null ? '' : ', ' + issue.anchor.position.z }})</small>
               <p v-for="(message, index) in issue.messages" :key="index">{{ message.body }}</p>
@@ -149,7 +152,9 @@
   import { crumb } from './crumb';
   import PlanMarks from './PlanMarks.vue';
   import { PROGRESS_HELP, progressText } from './lists';
+  import { GRID_KINDS } from './crops';
   import './workspace.less';
+  import { askBeforeSubmit } from '../../../../shared/quality';
   import { atFrame, editorUrl, listTasks, myTurn as isMine } from '../../../../shared/work';
 
   const route = useRoute();
@@ -176,7 +181,7 @@
     if (window.confirm('Submit the saved version for review? You will not be able to edit it for now.')) submit();
   }
   function confirmApproval() {
-    if (window.confirm(task.value.state === 'review2' ? 'Accept the saved version?' : 'Send it to the second review?')) step('approve');
+    if (window.confirm(task.value.state === 'review2' ? 'Accept the saved version?' : 'Approve the saved version for review 1?')) step('approve');
   }
   const frame = ref<number>();
   const labelId = ref('');
@@ -210,6 +215,8 @@
     return rows;
   });
   const tool = computed(() => TOOLS[task.value.kind] && `/tool/${TOOLS[task.value.kind]}?vamTaskId=${taskId}`);
+  /** The editor of images shows one camera, so the link says which one and where on it. */
+  const spotOf = ({ camera, position }: any) => (camera ? '&camera=' + encodeURIComponent(camera) + (position ? `&at=${position.x},${position.y}` : '') : '');
   /** Kept after a lost answer, so pressing the same button again does not write twice */
   let pending: { key: string; clientOp: string; rev: number } | undefined;
 
@@ -254,8 +261,9 @@
     if (pending?.key !== key) {
       pending = { key, clientOp: `${Date.now()}-${Math.random().toString(36).slice(2)}`, rev: task.value.task_rev };
     }
+    let result;
     try {
-      await vam('POST', path, { task_rev: pending.rev, client_op: pending.clientOp, ...body, ...extra });
+      result = await vam('POST', path, { task_rev: pending.rev, client_op: pending.clientOp, ...body, ...extra });
     } catch (e: any) {
       if (!e.uncertain) pending = undefined;
       throw e;
@@ -269,6 +277,7 @@
       if ((replies.value[about] || '') === body.body) delete replies.value[about];
     }
     else reason.value = '';
+    return result;
   }
   /** What just happened, with the next task of the person so they need not go back to the list. */
   const done = ref('');
@@ -282,9 +291,8 @@
   }
   const step = (action: string, body = {}) =>
     guarded(async () => {
-      const last = task.value.state === 'review2';
-      await send(`/tasks/${taskId}/${action}`, body);
-      if (action === 'approve') await passOn(last ? 'Accepted.' : 'Sent to review 2.');
+      const result = await send(`/tasks/${taskId}/${action}`, body);
+      if (action === 'approve') await passOn(result.state === 'accepted' ? 'The task was accepted.' : 'The task was sent to review 2.');
       else if (action === 'return') await passOn('Returned to the annotator.');
     });
   const onIssue = (issue: any, action: string) =>
@@ -309,7 +317,9 @@
   }
   const submit = () =>
     guarded(async () => {
-      await withLease((lease_id) => send(`/tasks/${taskId}/submit`, {}, { lease_id }));
+      const qc = await askBeforeSubmit(taskId, task.value.kind, task.value.task_rev);
+      if (!qc.go) throw new Error('Not submitted. Open the task and click Check to see the warnings.');
+      await withLease((lease_id) => send(`/tasks/${taskId}/submit`, qc.reason ? { reason: qc.reason } : {}, { lease_id }));
       await passOn('Submitted for review.');
     });
   const answer = (issue: any) =>

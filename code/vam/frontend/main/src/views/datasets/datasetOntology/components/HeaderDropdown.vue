@@ -10,7 +10,7 @@
             <div class="flex gap-10px items-center">
               <SvgIcon class="icon" name="ontology-copy" />
               <div class="title">
-                {{ 'Copy from Ontology Center' }}
+                {{ 'Copy from class library' }}
               </div>
             </div>
           </Menu.Item>

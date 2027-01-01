@@ -337,7 +337,9 @@ function pointer(e:PointerEvent){
   if(isMask&&!target.closest('.sheet'))return;
   const m=props.mask,stage=editor.mainView.stage;
   const pixel=(ev:PointerEvent)=>{
-    if(isMask)return [Math.round((ev.clientX-area0.left)*target.width/area0.width),Math.round((ev.clientY-area0.top)*target.height/area0.height)];
+    // A cut keeps its exact place, because rounding moves it out of a gap of one pixel.
+    const near=kind==='slice'?(e:number)=>e:Math.round;
+    if(isMask)return [near((ev.clientX-area0.left)*target.width/area0.width),near((ev.clientY-area0.top)*target.height/area0.height)];
     stage.setPointersPositions(ev);const pt=stage.getRelativePointerPosition();return [pt.x,pt.y];
   };
   e.preventDefault();e.stopImmediatePropagation();
@@ -474,6 +476,7 @@ onBeforeUnmount(()=>{
 .vam-options header~button,.vam-options .pair button{display:block;width:100%;margin-bottom:6px;padding:7px 10px;border-color:#57575c;text-align:left}
 .vam-options .pair{display:flex;gap:6px}.vam-options .pair button{text-align:center}
 .vam-options header~.line{display:flex;align-items:center;gap:9px;margin-bottom:2px;padding:6px 7px;border-color:transparent;background:transparent}
+.vam-options header~.line[aria-pressed=true]{background:#57ccef}
 .vam-options .line>span:first-of-type{flex:1}
 .vam-options .line .dot{flex:none;width:11px;height:11px;border-radius:3px}
 .vam-options .caps{display:flex;gap:3px}

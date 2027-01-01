@@ -110,7 +110,7 @@
   };
   const handleView = () => {
     openWindow(
-      '/huong-dan.html#lop',
+      '/huong-dan.html#data',
     );
   };
 

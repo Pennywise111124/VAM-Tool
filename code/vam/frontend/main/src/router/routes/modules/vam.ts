@@ -17,6 +17,12 @@ const tasks: AppRouteModule = {
       meta: { title: 'My tasks', hideMenu: true, ignoreKeepAlive: true },
     },
     {
+      path: 'grid',
+      name: 'VamLabelGrid',
+      component: () => import('/@/views/vam/LabelGrid.vue'),
+      meta: { title: 'Labels by class', hideMenu: true, ignoreKeepAlive: true, currentActiveMenu: `${RouteEnum.VAM_TASKS}/mine` },
+    },
+    {
       path: ':id(\\d+)',
       name: 'VamTaskReview',
       component: () => import('/@/views/vam/TaskReview.vue'),
@@ -54,7 +60,7 @@ const projects: AppRouteModule = {
       meta: { title: 'Task', hideMenu: true, named: true, ignoreKeepAlive: true, currentActiveMenu: `${RouteEnum.VAM_PROJECTS}/list` },
     },
     {
-      path: ':id(\\d+)/:tab(data|classes|create|tasks|members|export)?',
+      path: ':id(\\d+)/:tab(data|classes|create|tasks|tracks|members|export)?',
       name: 'VamProject',
       component: () => import('/@/views/vam/Project.vue'),
       meta: { title: 'Projects', hideMenu: true, ignoreKeepAlive: true, tabbed: true, named: true, currentActiveMenu: `${RouteEnum.VAM_PROJECTS}/list` },

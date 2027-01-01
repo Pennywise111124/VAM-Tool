@@ -23,13 +23,15 @@
   outline-offset: 2px;
 }
 
-/* Place, size and layer of the drop-down come from shared/editor.css, as in the 3D tool. */
+/* Size and layer of the drop-down come from shared/editor.css. It lies next to the list of objects, as in the 3D tool. */
 .vam-header .vam-side.vam-drop {
-  right: 8px;
+  right: calc(var(--results-width) + 8px);
   box-sizing: border-box;
   white-space: normal;
   background: #2b2a2e;
 }
+/* The list is hidden on a narrow window. */
+@media (max-width: 760px) { .vam-header .vam-side.vam-drop { right: 8px; } }
 .vam-header .vam-drop summary { padding-right: 44px; }
 .vam-header .vam-drop details { margin: 0; }
 .vam-header .vam-drop .feedback-close {

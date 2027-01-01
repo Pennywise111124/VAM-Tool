@@ -150,12 +150,12 @@ export default class VamMasks {
     this.same(item).forEach((e) => Object.assign(e, { classKey, track, changed: true }));
     return true;
   }
-  /** Cuts along a line in pixels of the image. The smaller pieces become a new object, which is given back. */
+  /** Cuts along a line in pixels of the image, or takes separate parts from each other. The smaller pieces become a new object, which is given back. */
   slice(item: IMask, line: number[][]): IMask {
     const { width, height, pixels } = item.mask;
     const kept = new Mask(width, height, pixels);
     const rest = kept.slice(line);
-    if (!rest) throw new Error('The cut must split the mask into two separate parts');
+    if (!rest) throw new Error('Draw the line right across the mask, or between its separate parts');
     this.remember([item]);
     item.mask.pixels = kept.pixels;
     item.changed = true;

@@ -12,11 +12,10 @@ import { PAGE_NOT_FOUND_ROUTE } from '/@/router/routes/basic';
 
 const LOGIN_PATH = PageEnum.BASE_LOGIN;
 const RESET_PATH = PageEnum.RESET_PAGE;
-const GOOGLE_REDIRECT = PageEnum.GOOGLE_REDIRECT;
 
 // const ROOT_PATH = RootRoute.path;
 
-const whitePathList: PageEnum[] = [LOGIN_PATH, RESET_PATH, GOOGLE_REDIRECT];
+const whitePathList: PageEnum[] = [LOGIN_PATH, RESET_PATH];
 
 export function createPermissionGuard(router: Router) {
   const userStore = useUserStoreWithOut();

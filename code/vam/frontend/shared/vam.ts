@@ -115,6 +115,8 @@ export function vamMessage(error: any): string {
       if (/passed round 1/i.test(error.message)) return 'Whoever passed review 1 cannot do review 2 as well. Another person has to do it';
       if (/has edited labels/i.test(error.message)) return 'One of the chosen reviewers has edited labels of this task. Choose someone else to review it';
       if (/does not have the role/i.test(error.message)) return 'One of these people no longer has that role in the project. Choose someone else';
+      if (/has no reviewers yet|has no data yet/i.test(error.message)) return error.message;
+      if (/already belongs to a project/i.test(error.message)) return 'This dataset belongs to another project, or people have started labeling it from the Datasets page';
       return 'The task is not in a step that allows this';
     case 'INVALID_LABEL':
       return `Label ${data.label_id || ''} is not valid${where} (${data.field}): ${error.message}`;
@@ -140,6 +142,7 @@ export class VamLease {
   private taskId: string;
   private tab = tabId();
   private timer: any;
+  private asking?: Promise<any>;
   private onLost: (error: VamError) => void;
 
   constructor(taskId: string, onLost: (error: VamError) => void) {
@@ -153,7 +156,8 @@ export class VamLease {
     return `/tasks/${this.taskId}/lock`;
   }
   async acquire() {
-    const data = await vam('POST', this.path, { tab_id: this.tab });
+    this.asking = vam('POST', this.path, { tab_id: this.tab });
+    const data = await this.asking.finally(() => (this.asking = undefined));
     this.leaseId = data.lease_id;
     clearInterval(this.timer);
     this.timer = setInterval(() => this.renew(), RENEW_MS);
@@ -175,6 +179,8 @@ export class VamLease {
     this.onLost(error);
   }
   async release(leaving = false) {
+    // Closed while the lock was on its way: without this the task stays locked until the lease ends
+    if (this.asking && !leaving) await this.asking.then(() => new Promise((done) => setTimeout(done)), () => {});
     if (!this.leaseId) return;
     const body = { tab_id: this.tab, lease_id: this.leaseId };
     clearInterval(this.timer);

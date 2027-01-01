@@ -19,7 +19,7 @@
         <VirtualTab :list="virtualTabList" type="TAG" @toggleTags="handleToggleTags" />
         <div class="ml-2">
           <Button type="primary" @click="handleCopyAll">
-            <span>Copy Entire Ontology</span>
+            <span>Copy the entire class set</span>
           </Button>
         </div>
       </div>
@@ -61,7 +61,7 @@
             <img src="../../../../../assets/images/class/empty-place.png" alt="" />
             <div class="tip">
               There is ontology of this Dataset type available. You can go to
-              <span class="high_light" @click="handleToOntology"> Ontology Center</span>
+              <span class="high_light" @click="handleToOntology"> class library</span>
               to create a new one.
             </div>
           </div>
@@ -105,7 +105,7 @@
   });
 
   /** Modal */
-  const modalTitle = ref<string>('Copy from Ontology Center');
+  const modalTitle = ref<string>('Copy from class library');
   const [registerModal, { changeLoading }] = useModalInner((params) => {
     changeLoading(false);
     ontologyId.value = params.ontologyId;
