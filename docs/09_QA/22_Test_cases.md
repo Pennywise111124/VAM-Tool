@@ -419,7 +419,7 @@ Lớp thuộc về cả track, nên đổi lớp luôn áp dụng cho mọi khun
 ### TC-39 · FR-34 · Mức B
 
 1. **Chuẩn bị** — Bốn nguồn ở mục 16. Mỗi nguồn có ba nhãn với thời gian thao tác đã biết. Ví dụ nhóm vẽ tay có 2, 6 và 4 giây.
-2. **Thực hiện** — Tạo nhãn bằng 4 cách, xem báo cáo.
+2. **Thực hiện** — Tạo nhãn bằng 4 cách, xem báo cáo. Bài tự động `kiem_tra_thoi_gian.py` thử ba nguồn có thời gian thao tác, chưa gồm hộp nội suy.
 3. **Đối chiếu** — So sự kiện thô với báo cáo và tính lại thời lượng.
 
 **Đạt khi** — Cả bốn nguồn khớp sự kiện và trung vị tính độc lập. Nhóm vẽ tay có trung vị 4 giây. Không tính thời gian chờ hay tính hai lần khi gửi lại.

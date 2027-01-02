@@ -5,6 +5,7 @@ import ai.basic.x1.adapter.dto.LoggedUserDTO;
 import ai.basic.x1.adapter.dto.vam.VamRequests;
 import ai.basic.x1.usecase.vam.VamAttributeUseCase;
 import ai.basic.x1.usecase.vam.VamProjectUseCase;
+import ai.basic.x1.usecase.vam.VamStatsUseCase;
 import ai.basic.x1.usecase.vam.VamTagUseCase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,8 @@ public class VamProjectController {
     private VamAttributeUseCase attributes;
     @Autowired
     private VamTagUseCase tags;
+    @Autowired
+    private VamStatsUseCase stats;
 
     @GetMapping("/projects")
     public List<Map<String, Object>> projects(@LoggedUser LoggedUserDTO user) {
@@ -57,6 +60,11 @@ public class VamProjectController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> setMember(@PathVariable Long projectId, @Validated @RequestBody VamRequests.SetMember request, @LoggedUser LoggedUserDTO user) {
         return projects.setMember(projectId, request.getUserId(), request.getRole(), request.isActive(), user.getId());
+    }
+
+    @GetMapping("/projects/{projectId}/stats")
+    public Map<String, Object> stats(@PathVariable Long projectId, @LoggedUser LoggedUserDTO user) {
+        return stats.stats(projectId, user.getId());
     }
 
     @GetMapping("/projects/{projectId}/classes")

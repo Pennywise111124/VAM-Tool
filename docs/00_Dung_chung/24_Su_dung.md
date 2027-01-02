@@ -13,7 +13,8 @@
 4. Trang tạo việc có bốn phần. **Labels** khai báo lớp, thuộc tính và Tag, sửa bằng biểu mẫu hoặc JSON. **Frames** chọn đoạn và chia khung. **Label types and people** chọn một hoặc nhiều loại nhãn và người làm. **Due date, priority and note** đặt hạn, ưu tiên và lời dặn. Thử một việc hộp ảnh trước.
 5. Danh sách **Tasks** lọc được theo trạng thái. Chọn một hoặc nhiều việc để đổi người, đổi hạn, hủy hoặc khôi phục. Hủy việc không xóa nhãn.
 6. Đoạn dài chia thành nhiều việc thì cùng một xe có mã khác nhau ở mỗi việc. Mục **Track links** gợi ý cặp vật ở chỗ chia, xem lại rồi bấm **Link selected**. Nhãn không đổi, gói xuất có kèm liên kết.
-7. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
+7. Mục **Working time** cho biết thời gian trung vị mỗi nhãn theo cách tạo: vẽ tay, AI, AI đã sửa. Chỉ tính các việc đã nghiệm thu.
+8. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
 
 ## Người gán
 

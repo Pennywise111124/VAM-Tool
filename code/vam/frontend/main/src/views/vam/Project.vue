@@ -292,6 +292,7 @@
         </template>
 
         <TrackLinks v-if="tab==='tracks'" :project-id="id"/>
+        <WorkTime v-if="tab==='time'" :project-id="id"/>
 
         <section v-if="tab==='export'" class="panel export">
           <h2>Export</h2>
@@ -329,6 +330,7 @@ import LabelsEditor from './LabelsEditor.vue';
 import FrameTags from './FrameTags.vue';
 import ReviewSample from './ReviewSample.vue';
 import TrackLinks from './TrackLinks.vue';
+import WorkTime from './WorkTime.vue';
 import { PRIORITIES, PROGRESS_HELP, found, kept, progressText, usePages, dueOf } from './lists';
 import { boundChoice, pages, prepareSequence } from './catalogue';
 import { crumb } from './crumb';
@@ -339,7 +341,7 @@ import './manage.less';
 const route=useRoute(), router=useRouter();
 const id=Number(route.params.id), path='/projects/'+id;
 crumb.value='';
-const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',members:'Members',export:'Export'};
+const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',time:'Working time',members:'Members',export:'Export'};
 /** The tab is part of the address, so Back, reload and a shared link open the same place. */
 const tab=computed(()=>{
   const name=String(route.params.tab || 'overview');
@@ -552,7 +554,7 @@ async function load() {
     datasets.value=[...known.value.datasets.map(s=>({id:s.dataset_id,type:s.type,name:s.name+' · Attached'})),
       ...free.filter(s=>!isBound(s.id))];
   }
-  if (!['members','data','tracks'].includes(tab.value)) await refresh();
+  if (!['members','data','tracks','time'].includes(tab.value)) await refresh();
   if (tab.value==='create' && ready.value.length) {
     if(!ready.value.some(s=>s.sequence_id===sequence.value)) sequence.value=ready.value[ready.value.length-1].sequence_id;
     if(meta.value?.sequence_id!==sequence.value) await loadSequence();

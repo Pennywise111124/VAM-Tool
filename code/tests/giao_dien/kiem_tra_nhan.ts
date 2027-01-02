@@ -1,5 +1,6 @@
 // Kiểm tra phần khai báo lớp, thuộc tính và đọc JSON nhãn của CVAT. Chạy như kiem_tra_logic.ts, xem README.md.
 import { problemsOf, readCvat, toAttributes, toCvat, toPreview, toRow } from '../../vam/frontend/main/src/views/vam/labels';
+import { duration, sourceName } from '../../vam/frontend/main/src/views/vam/times';
 
 let passed = 0;
 const failed: string[] = [];
@@ -62,6 +63,10 @@ check('dùng lại thuộc tính đã ngừng', back.plans[0]?.attributes.find((
 const rows = [toRow({ name: 'A', type: 'select' }), toRow({ name: 'a', type: 'text' })];
 check('báo lỗi theo từng hàng', Object.keys(problemsOf(rows)).length === 2, problemsOf(rows));
 check('xem trước bỏ hàng chưa đủ', toPreview(rows).length === 1);
+
+check('chưa đo khác với 0 giây', duration(null) === 'Not measured' && duration(0) === '0 s');
+check('thời gian theo giây, phút, giờ', [1540, 59940, 59960, 61000, 3600000, 3725000].map(duration).join() === '1.5 s,59.9 s,1 min,1 min 1 s,1 h,1 h 2 min 5 s', [1540, 59940, 59960, 61000, 3600000, 3725000].map(duration));
+check('nguồn từ gói ngoài giữ tên gốc', sourceName('ai_edited') === 'AI edited' && sourceName('waymo') === 'Imported: waymo');
 
 console.log(`Đạt ${passed}, hỏng ${failed.length}`);
 if (failed.length) throw new Error(failed.join('\n'));

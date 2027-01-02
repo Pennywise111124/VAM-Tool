@@ -60,7 +60,7 @@ const projects: AppRouteModule = {
       meta: { title: 'Task', hideMenu: true, named: true, ignoreKeepAlive: true, currentActiveMenu: `${RouteEnum.VAM_PROJECTS}/list` },
     },
     {
-      path: ':id(\\d+)/:tab(data|classes|create|tasks|tracks|members|export)?',
+      path: ':id(\\d+)/:tab(data|classes|create|tasks|tracks|time|members|export)?',
       name: 'VamProject',
       component: () => import('/@/views/vam/Project.vue'),
       meta: { title: 'Projects', hideMenu: true, ignoreKeepAlive: true, tabbed: true, named: true, currentActiveMenu: `${RouteEnum.VAM_PROJECTS}/list` },
