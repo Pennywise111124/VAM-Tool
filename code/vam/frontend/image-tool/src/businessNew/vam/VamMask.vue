@@ -497,7 +497,9 @@
   }
   function finish() {
     if (frozen.value || !vam.value?.editing) return;
-    if (points.value.length >= 3) {
+    // A double click puts two points on one place, and they stay.
+    if (points.value.length && new Set(points.value.map(String)).size < 3) return editor.showMsg(MsgType.warning, 'A polygon needs at least three points');
+    if (points.value.length) {
       if (kept(active.value as IMask)) return;
       if (crosses(points.value)) return editor.showMsg(MsgType.warning, 'Two sides of the polygon cross. Take points back with Ctrl+Z and draw them again');
       if (active.value) editor.vam!.masks.remember([active.value as IMask]);

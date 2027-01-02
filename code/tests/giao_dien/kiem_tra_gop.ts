@@ -53,14 +53,18 @@ function page(is3D: boolean, boxes: IBox[], chosen: string, now = 0) {
     canSave: true,
     numberOf: (e: any) => e.vamFrame,
     markFrames() {},
+    // Vật khác nhận hộp thì máy chủ không còn biết chỗ cũ, chỉ còn chỗ đã nhớ trong dropped.
+    origin: (e: any) => e.userData.dropped ?? (e.userData.trackId === e.uuid.split('@')[0] ? e.from : undefined),
     isComputed(e: any) {
       if (e.x < 0) throw new Error('is outside the image');
-      return e.userData.computed && e.x === e.from;
+      const origin = session.origin(e);
+      return e.userData.computed && (origin === undefined || e.x === origin);
     },
   };
   const tools: any = is3D ? new Tools3D(editor, session) : new Tools2D(editor, session);
-  const at = (frame: number) => onFrame.get(String(frame))!.map((e) => ({ x: e.x, track: e.userData.trackId, computed: e.userData.computed }));
-  return { tools, at, messages };
+  const at = (frame: number) => onFrame.get(String(frame))!.map((e) => ({ x: e.x, track: e.userData.trackId, computed: session.isComputed(e) }));
+  const drag = (frame: number, x: number) => (onFrame.get(String(frame))![0].x = x);
+  return { tools, at, messages, drag };
 }
 
 [false, true].forEach((is3D) => {
@@ -81,7 +85,13 @@ function page(is3D: boolean, boxes: IBox[], chosen: string, now = 0) {
   check(`${name}: giữ hộp vừa kéo ở khung vật đang chọn chưa có`, p.tools.merge('b') && String(p.at(5).map((e) => [e.x, e.track, e.computed])) === '66,a,false', p.at(5));
 
   p = page(is3D, [a(0), a(5, { x: 55, from: 5 }), a(10, { from: 10 }), b(15)], 'a');
-  check(`${name}: gộp không đụng tới hộp của vật đang chọn, diff() tự thấy hộp vừa kéo`, p.tools.merge('b') && p.at(5)[0].x === 55 && p.at(5)[0].computed === true && p.at(10)[0].computed === true, [p.at(5), p.at(10)]);
+  check(`${name}: hộp vừa kéo của vật đang chọn vẫn là mốc, hộp khác vẫn tự tính`, p.tools.merge('b') && p.at(5)[0].x === 55 && p.at(5)[0].computed === false && p.at(10)[0].computed === true, [p.at(5), p.at(10)]);
+
+  p = page(is3D, [a(0), b(5, { from: 105 }), b(10)], 'a');
+  const gop = p.tools.merge('b');
+  const truoc = p.at(5)[0];
+  p.drag(5, 66);
+  check(`${name}: gộp rồi mới kéo hộp tự tính của vật kia thì giữ chỗ vừa kéo`, gop && truoc.computed && !p.at(5)[0].computed, [truoc, p.at(5)]);
 
   p = page(is3D, [a(0), a(5, { from: 5 }), a(10, { x: 77, from: 10 }), a(15, { from: 15 })], 'a', 5);
   p.tools.split();

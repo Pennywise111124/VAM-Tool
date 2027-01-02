@@ -89,13 +89,6 @@ export default class VamTools implements Notes {
   private drawn(track: string): IItem[] {
     return this.items(track).map((e) => ({ ...e, computed: e.computed && this.untouched(e.object) }));
   }
-  /**
-   * The server computes other shapes for the object these go to, so what a person moved becomes a key frame.
-   * Undo leaves it one: after a save the server knows it as a key frame, and the flag would take it away again.
-   */
-  private settle(items: IItem[]) {
-    items.filter((e) => !e.computed).forEach((e) => ((e.object.userData as any).computed = false));
-  }
   private untouched(object: AnnotateObject) {
     try {
       return this.session.isComputed(object);
@@ -159,7 +152,7 @@ export default class VamTools implements Notes {
         return splitProblem(items, now);
       case 'outside':
         if (selection[0].userData.outside) return '';
-        return outsideProblem(items, kindOf(selection[0].className) as string, now);
+        return outsideProblem(this.drawn(this.track), kindOf(selection[0].className) as string, now);
       case 'keyframe':
         if (kindOf(selection[0].className) === 'tag2d') return 'A frame tag belongs to its own frame';
         return keyframeProblem(items, kindOf(selection[0].className) as string, now);
@@ -198,6 +191,8 @@ export default class VamTools implements Notes {
     return true;
   }
   private setData(objects: AnnotateObject[], data: IUserData) {
+    // A computed shape remembers where the server put it. Another track, or a save before an undo, would lose that.
+    objects.forEach((e) => (e.userData as any).computed && ((e.userData as any).dropped = this.session.origin(e)));
     if (objects.length) this.editor.cmdManager.execute('update-user-data', { objects, data });
   }
   private drop(items: IItem[]) {
@@ -347,7 +342,6 @@ export default class VamTools implements Notes {
     const extra = redundant(own, taken);
     const rest = taken.filter((e) => !extra.includes(e));
     const moved = rest.map((e) => e.object);
-    this.settle(rest);
     const done = this.group(() => {
       this.drop(extra);
       this.setData(moved, { trackId: track, trackName, classId, classType, ...this.about(track) } as any);
@@ -369,7 +363,6 @@ export default class VamTools implements Notes {
     const now = this.frame.vamFrame;
     const { classId, classType } = editor.getUserData(this.chosen[0]);
     const later = this.drawn(track).filter((e) => e.frame >= now);
-    this.settle(later.filter((e) => e.frame !== now));
     const fresh = { trackId: utils.createTrackId(), trackName: editor.getId(), classId, classType };
     const done = this.group(() => {
       editor.cmdManager.execute('add-track', [{ ...fresh }] as any);
@@ -392,8 +385,16 @@ export default class VamTools implements Notes {
   toggleKeyframe() {
     if (!this.ready('keyframe')) return false;
     const [object] = this.chosen;
-    if (!object.userData.computed) this.session.drop(object);
-    return this.group(() => this.setData([object], { computed: !object.userData.computed } as any));
+    const { computed, occluded, values, z } = object.userData as any;
+    if (computed) return this.group(() => this.setData([object], { computed: false } as any));
+    const transform: any = {};
+    ['x', 'y', 'width', 'height', 'rotation', 'points', 'innerPoints'].filter((e) => e in object.attrs).forEach((e) => (transform[e] = object.attrs[e]));
+    const dropped = { frame: this.frame.vamFrame, ...this.session.geometry(object), occluded: !!occluded, outside: false };
+    return this.group(() => {
+      // Nothing moves now. A save puts the computed shape here, and undo needs to know what was before.
+      this.editor.cmdManager.execute('update-transform', { objects: [object], transforms: [cloneDeep(transform)] });
+      this.setData([object], { computed: true, dropped, occluded, values, z } as any);
+    });
   }
   /** Out of the scene on this frame. The shape is kept faint until the page is loaded again. */
   toggleOutside() {

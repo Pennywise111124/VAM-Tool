@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import Session2D from '../../vam/frontend/image-tool/src/businessNew/vam/VamSession';
 import Session3D from '../../vam/frontend/pc-tool/src/vam/VamSession';
+import Tools2D from '../../vam/frontend/image-tool/src/businessNew/vam/VamTools';
+import Tools3D from '../../vam/frontend/pc-tool/src/vam/VamTools';
 import { Box } from './trinh_ve_gia';
 
 let passed = 0;
@@ -31,7 +33,6 @@ function page(is3D: boolean, isNew = false) {
     getObjectUserData: (e: any) => e.userData,
     getClassType: () => type,
   };
-  session.dropped = new WeakMap();
   session.homes = new Map();
   session.trackOfLabel = new Map();
   session.definitions = () => [];
@@ -52,14 +53,75 @@ function page(is3D: boolean, isNew = false) {
     }
   }
   const box = objects[1];
-  const move = (x: number) => (is3D ? box.position.setX(x) : (box.attrs.x = x));
-  /** Như nút K trong VamTools */
-  const key = () => {
-    if (!box.userData.computed) session.drop(box);
-    box.userData.computed = !box.userData.computed;
+  /** Lịch sử lệnh: mỗi bước nhớ giá trị cũ như lệnh thật */
+  const steps: { undo: () => void; redo: () => void }[][] = [];
+  let at = 0;
+  const run = (redo: () => void, undo: () => void, last?: any[]) => {
+    redo();
+    if (last) return last.push({ redo, undo });
+    steps.length = at;
+    steps.push([{ redo, undo }]);
+    at++;
   };
+  let group: any[] | undefined;
+  const read = () => (is3D ? { position: box.position.clone() } : JSON.parse(JSON.stringify(box.attrs)));
+  const write = (e: any) => (is3D ? e.position && box.position.copy(e.position) : Object.assign(box.attrs, JSON.parse(JSON.stringify(e))));
+  session.markFrames = () => {};
+  session.editor.pc = { render() {}, selection: [] };
+  session.editor.getCurrentFrame = () => frames[1];
+  session.editor.cmdManager = {
+    withGroup(step: () => void) {
+      group = [];
+      step();
+      steps.length = at;
+      steps.push(group);
+      at++;
+      group = undefined;
+    },
+    execute(name: string, e: any) {
+      if (name === 'update-transform') {
+        const old = read();
+        const next = [e.transform || e.transforms].flat()[0];
+        return run(() => write(next), () => write(old), group);
+      }
+      const old = Object.fromEntries(Object.keys(e.data).map((k) => [k, box.userData[k]]));
+      run(() => Object.assign(box.userData, e.data), () => Object.assign(box.userData, old), group);
+    },
+  };
+  const undo = (n = 1) => { while (n--) [...steps[--at]].reverse().forEach((e) => e.undo()); };
+  const redo = (n = 1) => { while (n--) steps[at++].forEach((e) => e.redo()); };
+  const tools: any = new (is3D ? Tools3D : Tools2D)(session.editor, session).of(box);
+  tools.ready = () => true;
+  const move = (x: number) =>
+    session.editor.cmdManager.execute('update-transform', is3D ? { object: box, transform: { position: new THREE.Vector3(x, 0, 0) } } : { objects: box, transforms: { x } });
+  const key = () => tools.toggleKeyframe();
+  /** Máy chủ nhận lệnh bỏ mốc và tính ra hộp ở x, trang đặt hộp vào đó như refreshComputed() */
+  const saved = (x: number) => {
+    const label = is3D ? session.labels[0] : [...session.labels.values()][0];
+    if (is3D) {
+      label.computed = [{ ...label.keyframes[1], center: [x, 0, 0] }];
+      label.keyframes = label.keyframes.filter((e: any) => e.frame !== 5);
+    } else {
+      label.computed = new Map([[5, { ...label.keyframes.get(5), x }]]);
+      label.keyframes.delete(5);
+    }
+    write(is3D ? { position: new THREE.Vector3(x, 0, 0) } : { x });
+    delete box.userData.dropped;
+  };
+  /** Máy chủ nhận hộp tự tính thành mốc, như sau khi lưu */
+  const stored = () => {
+    const label = is3D ? session.labels[0] : [...session.labels.values()][0];
+    if (is3D) {
+      label.keyframes.push(...label.computed);
+      label.computed = [];
+    } else {
+      label.keyframes.set(5, label.computed.get(5));
+      label.computed.delete(5);
+    }
+  };
+  const x = () => (is3D ? box.position.x : box.attrs.x);
   const sent = () => ops().map((e) => [e.op, ...(e.data?.keyframes ? e.data.keyframes.map((k: any) => `${k.frame}:${k.center?.[0] ?? k.x ?? JSON.stringify(k)}`) : [e.frame])].join(' '));
-  return { session, box, move, key, sent };
+  return { session, box, move, key, sent, undo, redo, saved, stored, x };
 }
 
 [false, true].forEach((is3D) => {
@@ -70,9 +132,9 @@ function page(is3D: boolean, isNew = false) {
   check(`${name}: bấm K thì bỏ mốc`, String(p.sent()) === 'remove_keyframe 5' && p.session.isComputed(p.box), p.sent());
   p.move(300);
   check(`${name}: bấm K rồi kéo thì gửi chỗ vừa kéo`, p.sent().length === 1 && /^update .*300/.test(p.sent()[0]) && !p.session.isComputed(p.box), p.sent());
-  p.move(105);
+  p.undo();
   check(`${name}: hoàn tác lần kéo thì vẫn bỏ mốc`, String(p.sent()) === 'remove_keyframe 5', p.sent());
-  p.key();
+  p.undo();
   check(`${name}: hoàn tác K thì không gửi gì`, !p.sent().length, p.sent());
 
   p = page(is3D);
@@ -86,6 +148,44 @@ function page(is3D: boolean, isNew = false) {
   p.key();
   p.move(300);
   check(`${name}: vật chưa lưu lần nào, K rồi kéo vẫn giữ mốc`, p.sent().length === 1 && /5:.*300/.test(p.sent()[0]), p.sent());
+
+  p = page(is3D);
+  p.key();
+  p.move(300);
+  p.key();
+  p.key();
+  p.undo(2);
+  check(`${name}: K, kéo, K, K rồi hoàn tác hai lần thì vẫn giữ chỗ vừa kéo`, p.sent().length === 1 && /^update .*300/.test(p.sent()[0]), p.sent());
+  p.redo();
+  p.redo();
+  check(`${name}: làm lại hai lần thì bỏ mốc ở chỗ vừa kéo`, String(p.sent()) === 'remove_keyframe 5', p.sent());
+
+  p = page(is3D);
+  p.key();
+  p.saved(140);
+  check(`${name}: lưu xong K thì không còn gì để gửi`, !p.sent().length, p.sent());
+  p.undo();
+  check(`${name}: hoàn tác K sau khi lưu thì mốc về đúng chỗ cũ`, p.x() === 105 && p.sent().length === 1 && /^update .*105/.test(p.sent()[0]), [p.x(), p.sent()]);
+  p.redo();
+  check(`${name}: làm lại K sau khi lưu thì không gửi gì`, !p.sent().length, p.sent());
+
+  p = page(is3D);
+  p.key();
+  p.saved(140);
+  p.key();
+  p.move(300);
+  p.key();
+  check(`${name}: hộp tự tính, K, kéo, K thì trả về tự tính`, !p.sent().length, p.sent());
+
+  p = page(is3D);
+  p.key();
+  p.saved(140);
+  p.key();
+  p.stored();
+  p.undo();
+  check(`${name}: đặt mốc bằng K, lưu rồi hoàn tác thì bỏ mốc`, String(p.sent()) === 'remove_keyframe 5', p.sent());
+  p.move(300);
+  check(`${name}: đặt mốc bằng K, lưu, hoàn tác rồi kéo thì giữ chỗ vừa kéo`, p.sent().length === 1 && /^update .*300/.test(p.sent()[0]), p.sent());
 });
 failed.forEach((e) => console.log('HỎNG', e));
 console.log(`${passed}/${passed + failed.length} mục đạt`);

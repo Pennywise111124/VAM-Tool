@@ -88,14 +88,6 @@ export default class VamTools implements Notes {
         return this.items(track).map((e) => ({ ...e, computed: e.computed && this.session.isComputed(e.box) }));
     }
 
-    /**
-     * The server computes other boxes for the object these go to, so what a person moved becomes a key frame.
-     * Undo leaves it one: after a save the server knows it as a key frame, and the flag would take it away again.
-     */
-    private settle(items: IItem[]) {
-        items.filter((e) => !e.computed).forEach((e) => (e.box.userData.computed = false));
-    }
-
     /** Frames where a person decided the box of the object */
     keyframes(track = '') {
         return this.items(track).filter((e) => !e.computed).map((e) => e.frame);
@@ -141,7 +133,7 @@ export default class VamTools implements Notes {
             case 'split':
                 return splitProblem(this.items(track), this.now);
             case 'outside':
-                return box.userData.outside ? '' : outsideProblem(this.items(track), 'box3d', this.now);
+                return box.userData.outside ? '' : outsideProblem(this.drawn(track), 'box3d', this.now);
             case 'keyframe':
                 return keyframeProblem(this.items(track), 'box3d', this.now);
             case 'occluded':
@@ -161,6 +153,8 @@ export default class VamTools implements Notes {
         return true;
     }
     private setData(objects: Box[], data: IUserData) {
+        // A computed box remembers where the server put it. Another track, or a save before an undo, would lose that.
+        objects.forEach((e) => e.userData.computed && (e.userData.dropped = this.session.origin(e)));
         if (objects.length) this.editor.cmdManager.execute('update-object-user-data', { objects, data });
     }
     private drop(items: IItem[]) {
@@ -260,7 +254,6 @@ export default class VamTools implements Notes {
         const extra = redundant(own, taken);
         const rest = taken.filter((e) => !extra.includes(e));
         const moved = rest.map((e) => e.box);
-        this.settle(rest);
         const done = this.group(() => {
             this.drop(extra);
             this.setData(moved, { trackId, trackName, classId, classType, ...this.about(trackId as string) } as any);
@@ -280,7 +273,6 @@ export default class VamTools implements Notes {
         const { editor, now } = this;
         const { trackId, classId, classType } = editor.getObjectUserData(this.box!);
         const later = this.drawn(trackId).filter((e) => e.frame >= now);
-        this.settle(later.filter((e) => e.frame !== now));
         const fresh = { trackId: editor.createTrackId(), trackName: editor.getId(), classId, classType };
         const done = this.group(() => {
             editor.cmdManager.execute('add-track', { ...fresh });
@@ -302,8 +294,13 @@ export default class VamTools implements Notes {
     toggleKeyframe() {
         if (!this.ready('keyframe')) return false;
         const box = this.box as Box;
-        if (!box.userData.computed) this.session.drop(box);
-        return this.group(() => this.setData([box], { computed: !box.userData.computed }));
+        const { computed, occluded, values } = box.userData;
+        if (computed) return this.group(() => this.setData([box], { computed: false }));
+        return this.group(() => {
+            // Nothing moves now. A save puts the computed box here, and undo needs to know what was before.
+            this.editor.cmdManager.execute('update-transform', { object: box, transform: { position: box.position.clone() } });
+            this.setData([box], { computed: true, dropped: this.session.shapeOf(box), occluded, values } as any);
+        });
     }
     /** Out of the scene on this frame. The box is kept grey until the page is loaded again. */
     toggleOutside() {
