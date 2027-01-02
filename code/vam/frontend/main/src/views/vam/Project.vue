@@ -312,7 +312,7 @@
             <p v-if="d.output">{{ progress(d.output) }}</p>
             <button v-if="d.output?.state==='done'" @click="run(download)">Download ZIP</button>
         </section>
-        <PackageImport v-if="tab==='export'" :project-id="id" :imported="imported"/>
+        <KeepAlive><PackageImport v-if="tab==='export'" :key="id" :project-id="id" :imported="imported"/></KeepAlive>
         <button v-if="job && job.state!=='done'" @click="run(()=>poll(job))">Check progress</button>
       </fieldset>
     </div>

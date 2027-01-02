@@ -4,7 +4,7 @@
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 
-**Hiện trạng ngày 31/12/2026.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Đã có QC tự động cho hộp 2D và 3D. Chưa có gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím. Máy chủ đã nhận nguồn nhãn, phiên bản mô hình và thời gian thao tác, trình vẽ chưa gửi thời gian và chưa có báo cáo. Bài thử TC tương ứng chưa chấm chính thức.
+**Hiện trạng ngày 02/01/2027.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Đã có QC tự động cho hộp 2D và 3D. Chưa có gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím. Máy chủ đã nhận nguồn nhãn, phiên bản mô hình và thời gian thao tác, trang vẽ đã gửi thời gian, quản lý xem ở tab Working time. Bài thử TC tương ứng chưa chấm chính thức.
 
 ## Căn hộp trong pc-tool
 

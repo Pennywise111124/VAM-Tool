@@ -17,3 +17,8 @@ export function duration(ms: number | null) {
   const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
   return ['h', 'min', 's'].map((unit, i) => (parts[i] ? parts[i] + ' ' + unit : '')).filter(Boolean).join(' ');
 }
+/** Time on deleted labels, with the ones that were not timed. */
+export function discardedTime(d: { unmeasured: number; total_ms: number | null }) {
+  if (d.total_ms == null) return 'not measured';
+  return duration(d.total_ms) + ' of measured work' + (d.unmeasured ? ', ' + d.unmeasured + ' not measured' : '');
+}

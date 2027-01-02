@@ -92,7 +92,7 @@ final class VamWorkTimes {
             group.put("total_ms", measured.isEmpty() ? null : measured.stream().mapToLong(Long::longValue).sum());
         });
         return result("groups", new ArrayList<>(groups.values()),
-                "discarded", result("labels", discarded, "unmeasured", discardedUnmeasured, "total_ms", discardedMs));
+                "discarded", result("labels", discarded, "unmeasured", discardedUnmeasured, "total_ms", discarded > discardedUnmeasured ? discardedMs : null));
     }
 
     /**

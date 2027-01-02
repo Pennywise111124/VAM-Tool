@@ -27,7 +27,7 @@
         </tbody>
       </table>
       <p v-if="stats.discarded.labels">
-        {{ stats.discarded.labels }} deleted {{ stats.discarded.labels === 1 ? 'label' : 'labels' }}, {{ duration(stats.discarded.total_ms) }} of measured work. Not part of the table.
+        {{ stats.discarded.labels }} deleted {{ stats.discarded.labels === 1 ? 'label' : 'labels' }}, {{ discardedTime(stats.discarded) }}. Not part of the table.
       </p>
       <p>A label counts as measured only when every change to it was timed. Review time and waiting time are not measured.</p>
     </template>
@@ -37,10 +37,10 @@
 <script setup lang="ts">
   import { onMounted, ref } from 'vue';
   import { vam, vamMessage } from '../../../../shared/vam';
-  import { duration, LABEL_KINDS, sourceName } from './times';
+  import { discardedTime, duration, LABEL_KINDS, sourceName } from './times';
 
   interface Group { kind: string; source: string; labels: number; measured: number; median_ms: number | null; total_ms: number | null }
-  interface Stats { groups: Group[]; discarded: { labels: number; unmeasured: number; total_ms: number } }
+  interface Stats { groups: Group[]; discarded: { labels: number; unmeasured: number; total_ms: number | null } }
 
   const props = defineProps<{ projectId: number }>();
   const stats = ref<Stats>();

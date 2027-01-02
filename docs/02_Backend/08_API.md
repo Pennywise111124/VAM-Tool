@@ -186,7 +186,7 @@ Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấ
 
 Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md). `active_ms` là thời gian thao tác, số nguyên từ 0, đặt ở lệnh đầu của mỗi nhãn. Không gửi thì máy chủ ghi là chưa đo, khác với 0. `model_version` bắt buộc khi `source` là `ai` hoặc `ai_edited`, không được có khi `source` là `manual`. Nhãn `ai` được sửa thì máy chủ đổi nguồn thành `ai_edited` và giữ phiên bản mô hình.
 
-`GET /projects/{p}/stats` cộng `active_ms` theo từng nhãn của các việc đang nghiệm thu. `labels` là số nhãn, `measured` là số nhãn mà mọi lần sửa đều có đo. `median_ms` và `total_ms` chỉ tính trên `measured`, là null khi chưa nhãn nào đo đủ. `discarded` là nhãn đã xóa, `total_ms` ở đó cũng chỉ cộng nhãn đo đủ.
+`GET /projects/{p}/stats` cộng `active_ms` theo từng nhãn của các việc đang nghiệm thu. `labels` là số nhãn, `measured` là số nhãn mà mọi lần sửa đều có đo. `median_ms` và `total_ms` chỉ tính trên `measured`, là null khi chưa nhãn nào đo đủ. `discarded` là nhãn đã xóa, `total_ms` ở đó cũng chỉ cộng nhãn đo đủ, là null khi chưa nhãn nào đo đủ.
 
 ```json
 {"project_id":3,"tasks":{"accepted":2,"review1":1},"groups":[{"kind":"box2d","source":"manual","labels":5,"measured":3,"median_ms":4000,"total_ms":12000}],"discarded":{"labels":1,"unmeasured":0,"total_ms":8000}}

@@ -50,6 +50,13 @@ class VamWorkTimesTest {
         assertEquals(Map.of("labels", 3, "unmeasured", 2, "total_ms", 5000L), all.get("discarded"));
     }
 
+    @Test
+    void deletedWorkWithoutATimeIsNotZero() {
+        var apart = (Map<?, ?>) VamWorkTimes.summary(List.of(row("a", "manual", 1, 2L, null), row("b", "manual", 1, 2L, null))).get("discarded");
+        assertEquals(2, apart.get("unmeasured"));
+        assertNull(apart.get("total_ms"));
+    }
+
     @SuppressWarnings("unchecked")
     @Test
     void maskDrawnAgainInALaterSaveIsNewWork() {
