@@ -55,6 +55,16 @@ check('rời tab không tính, kể cả khi chuột lướt qua cửa sổ', c.
 
 c = clock();
 c.input();
+work(c, 400);
+c.rest();
+time += 3000;
+c.input();
+work(c, 200);
+c.touch(() => 'a');
+check('giữ yên chuột trong lúc chờ lưu không tính', c.spent('a'), 600);
+
+c = clock();
+c.input();
 work(c, 900);
 c.touch(() => 'a', () => 'b', () => 'b', () => undefined);
 check('một lần sửa ba hình của hai nhãn thì chia đều', [c.spent('a'), c.spent('b')], [450, 450]);
