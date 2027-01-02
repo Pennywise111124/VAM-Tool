@@ -1,6 +1,6 @@
 # Kiểm tra logic của giao diện
 
-`kiem_tra_logic.ts` kiểm tra phần tính toán của giao diện VAM mà không cần trình duyệt: đổi hình giữa trình vẽ và máy chủ, gộp, tách, cắt, mặt nạ và bản kê khung. Bài này không thay phần thử nút bấm trên trình duyệt.
+`kiem_tra_logic.ts` kiểm tra phần tính toán của giao diện VAM mà không cần trình duyệt: đổi hình giữa trình vẽ và máy chủ, gộp, tách, cắt, mặt nạ và bản kê khung. Bài này không thay phần thử nút bấm trên trình duyệt. Chưa có bài tự động cho Tab, Enter, Space và màu. Sửa các phần này thì thử tay theo [mục 12](../../../docs/04_Frontend_2D/12_UI_UX.md).
 
 `kiem_tra_nhan.ts` kiểm tra phần khai báo lớp, thuộc tính và đọc JSON nhãn của CVAT ở trang tạo việc. Chạy bằng lệnh dưới, thay `kiem_tra_logic.ts` bằng `kiem_tra_nhan.ts`.
 

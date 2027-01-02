@@ -2,7 +2,7 @@
 
 [Mục lục](../README.md)
 
-Đăng nhập bằng tài khoản Lead cấp, mở **My tasks** rồi chọn việc được giao. VAM tự mở trình vẽ ảnh hoặc LiDAR đúng với loại việc. Tên nút dưới đây lấy từ bản ngày 31/12/2026. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Việc 3D Segmentation và HD Map mở được để xem, chưa vẽ và lưu được.
+Đăng nhập bằng tài khoản Lead cấp, mở **My tasks** rồi chọn việc được giao. VAM tự mở trình vẽ ảnh hoặc LiDAR đúng với loại việc. Tên nút dưới đây lấy từ bản ngày 02/01/2027. Bản này gán được hộp 2D, mặt nạ 2D và hộp 3D. Việc 3D Segmentation và HD Map mở được để xem, chưa vẽ và lưu được.
 
 ## Quản lý
 
@@ -44,6 +44,10 @@ Phím chính trên bản web, xem đủ bằng phím **?** trong trình vẽ:
 | Thẻ của vật để xem và sửa tại chỗ | Chuột phải vào vật | Chuột phải vào vật | Chuột phải vào hộp, khung chiếu hoặc ảnh camera |
 
 Khi bấm nút vẽ, chọn **Track** nếu theo dõi vật qua nhiều khung, **Shape** nếu chỉ vẽ ở một khung.
+
+**Dùng bàn phím thay chuột.** Nhấn Tab để tới nút, Enter hoặc Space để bấm. Nút vừa bấm bằng chuột không giữ hai phím này, nên chọn công cụ xong vẫn giữ Space để kéo ảnh và nhấn Enter để khép vùng. Khi thanh khung đang được chọn bằng Tab, ← → chuyển từng khung. Ở trang 3D, Tab tới mép khung camera hoặc mép ba góc nhìn rồi nhấn phím mũi tên để đổi kích thước, Enter để về cỡ thường.
+
+**Màu trên thanh khung.** Xanh đặc là khung đã gán, sọc chéo là còn thay đổi chưa lưu, vạch dọc là đang tải, xám là chưa gán.
 
 **Vẽ đa giác cho mặt nạ.** Còn điểm đang vẽ dở thì chưa đổi công cụ, chọn, tạo, xóa mặt nạ hay làm lại được. Nhấn Enter để khép, cần ít nhất ba điểm, hoặc Ctrl+Z để bỏ từng điểm. Đóng trang lúc đó thì phần mềm hỏi trước.
 

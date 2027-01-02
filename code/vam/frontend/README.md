@@ -8,7 +8,7 @@ VAM frontend includes four applications, each part is a separate project and dev
 - [image-tool](./image-tool/README.md) - Image annotation tool
 - [text-tool](./text-tool/README.md) - Text annotation tool
 
-`shared/` holds the VAM API calls and the task lease used by these applications. It has no build of its own.
+`shared/` holds the code that the applications have in common: the VAM API calls, the task lease, autosave, keyboard shortcuts, and the toolbar, frame strip, settings and review panels of the editors. It has no build of its own. Colors, contrast and keyboard rules are in [docs 12](../../../docs/04_Frontend_2D/12_UI_UX.md).
 
 ## Deploy
 

@@ -79,7 +79,7 @@ Cột **Tuần** của FR là mốc kiểm thử dự kiến, số 1 ứng với
 
 <a id="hien-trang"></a>
 
-## Hiện trạng ngày 31/12/2026
+## Hiện trạng ngày 02/01/2027
 
 Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩa là chức năng chạy được, chưa có nghĩa ca thử chính thức đã đạt. Chỉ Lead cập nhật bảng, sau mỗi lần gộp. Các trang khác dẫn về đây, không chép lại.
 
@@ -95,7 +95,8 @@ Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩ
 | AI, FR-26, FR-28, FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
 | QC và số đo, FR-19, FR-34 | QC cho hộp 2D và 3D, bắt ghi lý do khi nộp còn cảnh báo. Máy chủ nhận nguồn nhãn và thời gian thao tác | Gửi thời gian thao tác từ trang vẽ, lọc nhãn theo nguồn |
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
-| Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, đã thử 89/89. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên |
+| Giao diện chung | Một bộ màu đủ tương phản, menu, danh sách và nút dùng được bằng bàn phím, quy ước ở [mục 12](../04_Frontend_2D/12_UI_UX.md) | Vài nút nhỏ chưa dùng được bằng phím, chưa thử Firefox, Safari và trình đọc màn hình |
+| Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, so khớp xong mới thay dữ liệu máy đích, đã thử 89/89. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên, khôi phục với kho lớn |
 
 Các điểm của yêu cầu còn chờ quyết định nằm ở [mục 01](01_Yeu_cau.md#cho-chot).
 
