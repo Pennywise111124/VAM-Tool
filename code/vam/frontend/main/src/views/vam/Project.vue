@@ -311,7 +311,7 @@
             <p v-if="d.output">{{ progress(d.output) }}</p>
             <button v-if="d.output?.state==='done'" @click="run(download)">Download ZIP</button>
         </section>
-        <PackageImport v-if="tab==='export'" :project-id="id" @imported="run(imported)"/>
+        <PackageImport v-if="tab==='export'" :project-id="id" :imported="imported"/>
         <button v-if="job && job.state!=='done'" @click="run(()=>poll(job))">Check progress</button>
       </fieldset>
     </div>
@@ -539,10 +539,13 @@ async function perform(action: () => Promise<void>) {
 }
 /** A package also brings attributes and frame tags. */
 async function imported(){
-  const taxonomy=await vam('GET',path+'/classes');
-  classes.value=taxonomy.classes;
-  tags.value=taxonomy.tags || [];
-  await refresh();
+  while(busy.value) await running;
+  if(!disposed) run(async()=>{
+    const taxonomy=await vam('GET',path+'/classes');
+    classes.value=taxonomy.classes;
+    tags.value=taxonomy.tags || [];
+    await refresh();
+  });
 }
 async function refresh(){
   tasks.value=(await listTasks(true)).filter(t=>t.project_id===id);

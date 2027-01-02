@@ -33,8 +33,11 @@
   import { VamError, vamMessage, vamPackage } from '../../../../shared/vam';
   import { listsOf, MAX_PACKAGE, Report, summary } from './packages';
 
-  const props = defineProps<{ projectId: number }>();
-  const emit = defineEmits(['imported']);
+  const props = defineProps<{
+    projectId: number;
+    /** Called even when the person went to another tab meanwhile. An event would be lost. */
+    imported: () => void;
+  }>();
   const input = ref<HTMLInputElement>();
   const working = ref('');
   const error = ref('');
@@ -82,7 +85,7 @@
       done.value = 'Imported ' + summary(written) + ' The new tasks have no people yet.';
       report.value = zip = undefined;
       if (input.value) input.value.value = '';
-      emit('imported');
+      props.imported();
     } catch (e) {
       // The check no longer holds, so the package has to be chosen and checked again.
       if (input.value) input.value.value = '';
