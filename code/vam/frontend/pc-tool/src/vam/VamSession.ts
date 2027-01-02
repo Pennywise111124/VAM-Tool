@@ -1,7 +1,7 @@
 import { MAP_KINDS, readLabels, startAtIssue } from '../../../shared/work';
 import * as THREE from 'three';
 import { Box } from 'pc-render';
-import { IClassType, IDataResource, IFrame, IObject, SourceType, StatusType, utils } from 'pc-editor';
+import { Event, IClassType, IDataResource, IFrame, IObject, SourceType, StatusType, utils } from 'pc-editor';
 import type Editor from '../common/Editor';
 import modes from '../config/mode';
 import VamTools from './VamTools';
@@ -11,6 +11,7 @@ import { Definition, Values, fill, noted, same } from '../../../shared/attribute
 import { uncovered } from '../../../shared/tracks';
 import { startAutosave } from '../../../shared/autosave';
 import { settings } from '../../../shared/settings';
+import { WorkClock } from '../../../shared/worktime';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../shared/vam';
 
 const COLORS: Record<string, string> = {
@@ -65,6 +66,8 @@ interface IRequest {
     task_rev: number;
     ops: any[];
     point_files?: { frame: number; upload_id: string }[];
+    /** Working time in ops, for this page only */
+    times: Map<string, number>;
 }
 
 /**
@@ -92,6 +95,8 @@ export default class VamSession {
     private trackOfLabel: Map<string, string> = new Map();
     /** A request without an answer. It is sent again as it was, before anything new. */
     private waiting?: IRequest;
+    /** Working time of each object */
+    private clock: WorkClock<string> = new WorkClock<string>(() => this.canSave && !this.answering);
 
     constructor(editor: Editor, taskId: string) {
         this.editor = editor;
@@ -172,6 +177,9 @@ export default class VamSession {
             if (moved && !settings.keepZoom && index === this.editor.state.frameIndex) (this.editor.viewManager.getMainView() as any).focusNear(new THREE.Vector3(), 100);
         };
         this.autosave();
+        const touch = ({ data }: any) => data.type !== 'visible' && this.clock.touch(...data.objects.map((e: any) => () => e.userData.trackId));
+        [Event.ANNOTATE_ADD, Event.ANNOTATE_CHANGE, Event.ANNOTATE_TRANSFORM_CHANGE, Event.ANNOTATE_REMOVE].forEach((e) => this.editor.addEventListener(e, touch));
+        this.clock.start();
         if (!this.canSave) return;
         if (this.missingPoses.length)
             this.editor.showMsg('warning', `Frames ${this.missingPoses.join(', ')} have no vehicle pose. Boxes filled in there move with the vehicle, so check them.`);
@@ -545,7 +553,8 @@ export default class VamSession {
             }
             if (ops.length > 0) {
                 const client_op = THREE.MathUtils.generateUUID();
-                await this.push({ client_op, task_rev: this.taskRev, ops, ...(await this.part?.files?.(ops)) });
+                const times = this.clock.note(ops, ({ id, track }) => this.labels.find((e) => e.id === id)?.track || this.trackOfLabel.get(id) || track);
+                await this.push({ client_op, task_rev: this.taskRev, ops, ...(await this.part?.files?.(ops)), times });
             }
             const left = this.diff().length > 0;
             editor.state.frames.forEach((e) => (e.needSave = left));
@@ -569,13 +578,15 @@ export default class VamSession {
     }
 
     private async send(request: IRequest, seen?: number) {
+        const { times, ...body } = request;
         let answer: any;
         try {
-            answer = await vam('PATCH', `/tasks/${this.taskId}/annotations`, { ...request, lease_id: this.lease.leaseId });
+            answer = await vam('PATCH', `/tasks/${this.taskId}/annotations`, { ...body, lease_id: this.lease.leaseId });
         } catch (e: any) {
             this.waiting = e.uncertain ? request : undefined;
             throw e;
         }
+        this.clock.sent(times);
         // Sent again after the lease was gone. Somebody else may have saved since then.
         if (seen !== undefined && seen !== request.task_rev && seen !== answer.task_rev) {
             this.waiting = undefined;
@@ -590,7 +601,7 @@ export default class VamSession {
     private async push(request: IRequest, seen?: number) {
         const before = this.labels;
         await this.send(request, seen);
-        if (this.boxMode === 'interpolate') this.refreshComputed(before);
+        if (this.boxMode === 'interpolate') this.clock.ignore(() => this.refreshComputed(before));
         const ids = new Map(this.labels.map((e) => [e.track, e.id]));
         this.homes = new Map(this.boxes().map((e) => [e.uuid, ids.get(e.userData.trackId) as string]));
     }

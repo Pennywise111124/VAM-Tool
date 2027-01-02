@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid';
 import { Mask } from '../../../../shared/mask';
 import { Definition, Values, carried, clampOrder, fill, leave, raised, regroup } from '../../../../shared/attributes';
+import type { WorkClock } from '../../../../shared/worktime';
 import { vamFile, vamUpload } from '../../../../shared/vam';
 
 /** What a person said about a mask, apart from its pixels */
@@ -28,6 +29,8 @@ export interface IMaskChange {
   /** New id of each mask that is sent. The server never takes a deleted id again. */
   ids: Map<IMask, string>;
   removed: IMask[];
+  /** Working time in ops */
+  times: Map<IMask, number>;
 }
 
 interface IStep {
@@ -49,8 +52,12 @@ export default class VamMasks {
   private past: IStep[] = [];
   private future: IStep[] = [];
 
-  constructor(taskId: string) {
+  constructor(taskId: string, private clock?: WorkClock<IMask>) {
     this.taskId = taskId;
+  }
+  /** A person changed these masks just now. The methods here call it, a brush stroke calls it when it ends. */
+  touch(...items: IMask[]) {
+    this.clock?.touch(...items.map((e) => () => e));
   }
   async load(labels: any[]) {
     this.removed = [];
@@ -75,6 +82,7 @@ export default class VamMasks {
   }
   /** Call before a change, with the masks whose pixels it changes. */
   remember(items: IMask[] = []) {
+    this.touch(...items);
     this.past = [...this.past, this.step(items)].slice(-HISTORY);
     this.future = [];
   }
@@ -103,16 +111,19 @@ export default class VamMasks {
     step.pixels.forEach((pixels, item) => {
       item.mask.pixels = pixels;
       item.changed = true;
+      this.touch(item);
     });
     let described: IMask | undefined;
     step.classes.forEach((before, item) => {
       if (before.track === item.track) return;
       Object.assign(item, before, { changed: true });
+      this.touch(item);
       described = described || item;
     });
     step.notes.forEach((notes, item) => {
       if (JSON.stringify(notes) === JSON.stringify(notesOf(item))) return;
       Object.assign(item, notes, { noted: true });
+      this.touch(item);
       described = described || item;
     });
     if (described && !step.pixels.size) return described;
@@ -139,6 +150,7 @@ export default class VamMasks {
         if (on) own[i] = 0;
       });
       e.changed = true;
+      this.touch(e);
       if (e.mask.empty) this.remove(e);
     });
   }
@@ -147,7 +159,9 @@ export default class VamMasks {
     if (item.classKey === classKey) return false;
     this.remember();
     const track = `${classKey}-${uuid().slice(0, 8)}`;
-    this.same(item).forEach((e) => Object.assign(e, { classKey, track, changed: true }));
+    const items = this.same(item);
+    items.forEach((e) => Object.assign(e, { classKey, track, changed: true }));
+    this.touch(...items);
     return true;
   }
   /** Cuts along a line in pixels of the image, or takes separate parts from each other. The smaller pieces become a new object, which is given back. */
@@ -171,6 +185,7 @@ export default class VamMasks {
     const item: IMask = { id, rev: 0, frame, classKey, track, mask, attributes: {}, z: 0, changed: true, noted: false };
     // A new list each time, because a step of the history keeps the old one.
     this.list = [...this.list, item];
+    this.touch(item);
     return item;
   }
   /** Every mask of the same object */
@@ -181,6 +196,7 @@ export default class VamMasks {
     if (!items.length) return false;
     this.remember();
     items.forEach((e) => Object.assign(e, change(e), { noted: true }));
+    this.touch(...items);
     return true;
   }
   /** Makes item one more mask of the object source, with everything that holds for the whole object. */
@@ -217,6 +233,7 @@ export default class VamMasks {
   remove(item: IMask) {
     this.list = this.list.filter((e) => e !== item);
     if (item.rev) this.removed.push(item);
+    this.touch(item);
   }
   /** A saved mask has nothing left. It has to be drawn again or deleted before a save. */
   get hasErased() {
@@ -230,7 +247,9 @@ export default class VamMasks {
   async change(camera: string, leaseId: string, definitions: (classKey: string) => Definition[]): Promise<IMaskChange> {
     // A new mask that nobody painted is nothing.
     this.list = this.list.filter((e) => e.rev || !e.mask.empty);
-    const change: IMaskChange = { ops: [], ids: new Map(), removed: [...this.removed] };
+    const change: IMaskChange = { ops: [], ids: new Map(), removed: [...this.removed], times: new Map() };
+    /** Label of each operation that carries the time of a mask. Deleting the old file of a changed mask carries none. */
+    const timed = new Map<string, IMask>(this.removed.map((e) => [e.id, e]));
     const drop = ({ id, rev }: IMask) => change.ops.push({ op: 'delete', scope: 'object', id, base_rev: rev });
     const changed = this.list.filter((e) => e.changed);
     const empty = changed.find((e) => e.mask.empty);
@@ -242,6 +261,7 @@ export default class VamMasks {
       .forEach((e) => {
         change.ops.push({ op: 'update', id: e.id, base_rev: e.rev, data: notes(e) });
         change.ids.set(e, e.id);
+        timed.set(e.id, e);
       });
     for (const item of changed) {
       const { width, height } = item.mask;
@@ -261,7 +281,9 @@ export default class VamMasks {
         data: { camera, upload_id, width, height, ...notes(item) },
       });
       change.ids.set(item, id);
+      timed.set(id, item);
     }
+    if (this.clock) change.times = this.clock.note(change.ops, (op) => timed.get(op.id));
     return change;
   }
   saved({ ids, removed }: IMaskChange, revs: Map<string, number>) {

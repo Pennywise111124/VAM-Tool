@@ -234,6 +234,20 @@ check("Nhãn chuyển thành ai_edited và có mốc mới", edited.get("source"
 rows = history()
 check("Lần sửa giữ phiên bản mô hình", len(rows) == 2 and rows[:1] == first
       and rows[1].split("\t")[:2] == ["2", "1"] and rows[1].endswith("\t1\t1"), rows)
+
+
+def measured(label):
+    return sql(f"""SELECT IFNULL(el.active_ms, 'NULL') FROM vam_event_label el JOIN vam_label_ref l ON l.id=el.label_id
+                   WHERE l.task_id={box} AND l.external_id='{label}' ORDER BY el.id;""").split()
+
+
+check("Chỉ dòng đầu của lần tạo mang thời gian, lần sửa không gửi thời gian là chưa đo", measured("a17") == ["1200", "0", "NULL"], measured("a17"))
+update = {"op": "update", "id": "a17", "base_rev": 2, "data": {"keyframes": [kf(41, 99)]}}
+more = update | {"data": {"keyframes": [kf(42, 101)]}}
+expect("Sửa hai khung, gửi 0 ms rồi 300 ms", patch(box, A, B, [update | {"active_ms": 0}, more | {"active_ms": 300}]), 200, "OK")
+check("Hai lệnh của một nhãn cộng lại", measured("a17")[3:] == ["300", "0"], measured("a17"))
+expect("Sửa và gửi đúng 0 ms", patch(box, A, B, [update | {"base_rev": 3, "active_ms": 0, "data": {"keyframes": [kf(41, 97)]}}]), 200, "OK")
+check("0 ms đã đo khác với chưa đo", measured("a17")[5:] == ["0"], measured("a17"))
 other.update(source="ai_edited", model_version=model)
 expect("Tạo trực tiếp nhãn ai_edited", patch(box, A, B, [other]), 200, "OK")
 check("Đọc lại nguồn ai_edited", labels(box, A).get("a18", {}).get("source") == "ai_edited")

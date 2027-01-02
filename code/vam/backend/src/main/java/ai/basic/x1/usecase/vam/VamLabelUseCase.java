@@ -103,10 +103,10 @@ public class VamLabelUseCase {
         String classKey;
         String source;
         /**
-         * What the history says about this change: the model behind it, and how long a person worked on it
+         * What the history says about this change: the model behind it, and how long a person worked on it, null when nobody measured
          */
         String modelVersion;
-        long activeMs;
+        Long activeMs;
         long rev;
         /**
          * A shape of one frame was given an object id
@@ -365,7 +365,9 @@ public class VamLabelUseCase {
                 requireReady(part, op.getId());
                 part.change(batch, label, op);
             }
-            label.activeMs += op.getActiveMs() == null ? 0 : op.getActiveMs();
+            if (op.getActiveMs() != null) {
+                label.activeMs = (label.activeMs == null ? 0 : label.activeMs) + op.getActiveMs();
+            }
             if ("ai".equals(label.source) && !label.deleted) {
                 label.source = "ai_edited";
             }
@@ -429,7 +431,7 @@ public class VamLabelUseCase {
         label.track = op.getTrack();
         label.source = op.getSource();
         label.modelVersion = op.getModelVersion();
-        label.activeMs = op.getActiveMs() == null ? 0 : op.getActiveMs();
+        label.activeMs = op.getActiveMs() == null ? null : op.getActiveMs().longValue();
         label.classKey = classKey(task, label, op.getClassKey());
         var data = op.getData() == null ? Map.<String, Object>of() : op.getData();
         var part = part(task.getKind());
@@ -987,7 +989,7 @@ public class VamLabelUseCase {
             jdbc.update("INSERT INTO vam_event_label (event_id, label_id, frame, rev, source, active_ms, model_version) VALUES (:e, :i, :f, :r, :s, :a, :m)",
                     new MapSqlParameterSource().addValue("e", eventId).addValue("i", label.id).addValue("f", frame).addValue("r", label.rev).addValue("s", label.source)
                             .addValue("a", activeMs).addValue("m", label.modelVersion));
-            activeMs = 0;
+            activeMs = activeMs == null ? null : 0L;
         }
     }
 

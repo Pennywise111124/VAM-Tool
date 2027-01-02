@@ -476,6 +476,7 @@
     if (editor.vam) editor.vam.maskInProgress = !!points.value.length;
     if (!last) return;
     last = undefined;
+    if (active.value) editor.vam!.masks.touch(active.value as IMask);
     takeOver();
     refresh();
   }
