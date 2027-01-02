@@ -54,6 +54,8 @@
     try {
       stats.value = await vam<Stats>('GET', '/projects/' + props.projectId + '/stats');
     } catch (e) {
+      // Old numbers next to an error look current.
+      stats.value = undefined;
       error.value = 'Could not load the working time. ' + vamMessage(e);
     } finally {
       busy.value = false;

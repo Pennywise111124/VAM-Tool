@@ -30,10 +30,10 @@ def label(i, n, source, ms):
 def edit(i, ms, x, base=1): return {"op": "update", "base_rev": base, "id": i, "data": {"keyframes": [kf(40, x)]}} | ({} if ms is None else {"active_ms": ms})
 
 
-def mask(t, L, i, x, source, ms):
+def mask(t, L, i, x, source, ms, track="xe-1", camera="FRONT"):
     im = Image.new("L", (640, 400)); im.paste(255, (x, 80, x + 30, 120)); b = io.BytesIO(); im.save(b, "PNG")
     up = call("PUT", f"/vam/v1/tasks/{t}/uploads/{i}.png", raw=b.getvalue(), head={"Content-Type": "image/png", "X-VAM-Lease-Id": L}, tok=A)[1]["data"]["upload_id"]
-    o = {"op": "create", "base_rev": 0, "id": i, "kind": "mask2d", "frame": 40, "class": "vehicle", "track": "xe-1", "source": source, "active_ms": ms, "data": {"camera": "FRONT", "upload_id": up, "width": 640, "height": 400}}
+    o = {"op": "create", "base_rev": 0, "id": i, "kind": "mask2d", "frame": 40, "class": "vehicle", "track": track, "source": source, "active_ms": ms, "data": {"camera": camera, "upload_id": up, "width": 640, "height": 400}}
     return o | ({} if source == "manual" else {"model_version": "thu-1"})
 
 
@@ -52,6 +52,11 @@ print("-- Mặt nạ tô lại thành nhãn mới")
 tm = new_task(seq, "mask2d", M, team); L = lease(tm)
 expect("Tô mặt nạ AI", patch(tm, A, L, [mask(tm, L, "m1", 60, "ai", 3000)]), 200, "OK")
 expect("Tô lại bằng tay", patch(tm, A, L, [{"op": "delete", "scope": "object", "id": "m1", "base_rev": 1}, mask(tm, L, "m2", 70, "manual", 1000)]), 200, "OK")
+sql(f"INSERT INTO vam_frame_asset (sequence_id, idx, sensor_key, binding_id, data_id, asset_key, file_id) SELECT sequence_id, idx, 'SIDE_LEFT', binding_id, data_id, asset_key, file_id FROM vam_frame_asset WHERE sequence_id={seq} AND sensor_key='FRONT' AND asset_key='image';")
+expect("Cùng vật, cùng khung ở camera khác", patch(tm, A, L, [mask(tm, L, "m3", 70, "manual", 600, camera="SIDE_LEFT")]), 200, "OK")
+expect("Vẽ một mặt nạ khác", patch(tm, A, L, [mask(tm, L, "m4", 200, "manual", 2000, "xe-2")]), 200, "OK")
+expect("Xóa và lưu", patch(tm, A, L, [{"op": "delete", "scope": "object", "id": "m4", "base_rev": 1}]), 200, "OK")
+expect("Lần lưu sau mới vẽ lại", patch(tm, A, L, [mask(tm, L, "m5", 200, "manual", 500, "xe-2")]), 200, "OK")
 
 print("-- Quyền và phạm vi")
 before = expect("Quản lý đọc được", stats(), 200, "OK")
@@ -66,8 +71,8 @@ one = lambda kind, src, labels, times: {"kind": kind, "source": src, "labels": l
 check("Vẽ tay: trung vị 4 giây, hai nhãn chưa đo đủ để riêng", g["box2d", "manual"] == one("box2d", "manual", 5, [2000, 6000, 4000]), g["box2d", "manual"])
 check("AI nhận nguyên dạng", g["box2d", "ai"] == one("box2d", "ai", 3, [500, 700, 900]), g["box2d", "ai"])
 check("AI đã sửa: cộng cả lần nhận và lần sửa, gửi lại không tính hai lần", g["box2d", "ai_edited"] == one("box2d", "ai_edited", 3, [2500, 3500, 10000]), g["box2d", "ai_edited"])
-check("Mặt nạ tô lại giữ thời gian cũ", g["mask2d", "manual"] == one("mask2d", "manual", 1, [4000]) and ("mask2d", "ai") not in g, g["mask2d", "manual"])
-check("Công đã bỏ để riêng", d["discarded"] == {"labels": 1, "unmeasured": 0, "total_ms": 8000}, d["discarded"])
+check("Mặt nạ tô lại giữ thời gian cũ, camera khác và lần vẽ lại sau đó tính riêng", g["mask2d", "manual"] == one("mask2d", "manual", 3, [4000, 600, 500]) and ("mask2d", "ai") not in g, g["mask2d", "manual"])
+check("Công đã bỏ để riêng", d["discarded"] == {"labels": 2, "unmeasured": 0, "total_ms": 10000}, d["discarded"])
 raw = int(sql(f"SELECT SUM(el.active_ms) FROM vam_event_label el JOIN vam_event e ON e.id=el.event_id WHERE e.task_id IN ({t},{tm});"))
 check("Tổng khớp sự kiện thô, trừ nhãn đo thiếu", raw == sum(x["total_ms"] or 0 for x in d["groups"]) + d["discarded"]["total_ms"] + 100, raw)
 expect("Mở lại việc thì nhãn rời khỏi số đo", step(tm, "reopen", M, reason="bài thử"), 200, "OK")

@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class VamWorkTimesTest {
 
-    private static VamWorkTimes.Row row(String object, String source, boolean deleted, Long ms) {
-        return new VamWorkTimes.Row(object, "mask2d", source, deleted, ms);
+    private static VamWorkTimes.Row row(String object, String source, long begun, Long ended, Long ms) {
+        return new VamWorkTimes.Row(object, "mask2d", source, begun, ended, ms);
     }
 
     @SuppressWarnings("unchecked")
@@ -28,7 +28,7 @@ class VamWorkTimesTest {
 
     @Test
     void unmeasuredLabelsAreCountedButNotAsZero() {
-        var group = groups(row("a", "manual", false, 2000L), row("b", "manual", false, null), row("c", "ai", false, null));
+        var group = groups(row("a", "manual", 1, null, 2000L), row("b", "manual", 1, null, null), row("c", "ai", 1, null, null));
         assertEquals(Map.of("kind", "mask2d", "source", "manual", "labels", 2, "measured", 1, "median_ms", 2000L, "total_ms", 2000L), group.get(1));
         assertEquals(1, group.get(0).get("labels"));
         assertNull(group.get(0).get("median_ms"));
@@ -37,7 +37,7 @@ class VamWorkTimesTest {
 
     @Test
     void repaintedMaskKeepsItsEarlierTime() {
-        var group = groups(row("a", "ai", true, 3000L), row("a", "manual", false, 1000L));
+        var group = groups(row("a", "ai", 1, 2L, 3000L), row("a", "manual", 2, 3L, 500L), row("a", "manual", 3, null, 500L));
         assertEquals(1, group.size());
         assertEquals("manual", group.get(0).get("source"));
         assertEquals(4000L, group.get(0).get("median_ms"));
@@ -45,8 +45,16 @@ class VamWorkTimesTest {
 
     @Test
     void deletedWorkIsApart() {
-        var all = VamWorkTimes.summary(List.of(row("a", "manual", true, 5000L), row("b", "manual", true, null)));
+        var all = VamWorkTimes.summary(List.of(row("a", "manual", 1, 2L, 5000L), row("b", "manual", 1, 2L, null), row("c", "manual", 1, 2L, 3000L), row("c", "manual", 2, 3L, null)));
         assertEquals(List.of(), all.get("groups"));
-        assertEquals(Map.of("labels", 2, "unmeasured", 1, "total_ms", 5000L), all.get("discarded"));
+        assertEquals(Map.of("labels", 3, "unmeasured", 2, "total_ms", 5000L), all.get("discarded"));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void maskDrawnAgainInALaterSaveIsNewWork() {
+        var all = VamWorkTimes.summary(List.of(row("a", "manual", 1, 2L, 3000L), row("a", "manual", 5, null, 1000L)));
+        assertEquals(1000L, ((List<Map<String, Object>>) all.get("groups")).get(0).get("median_ms"));
+        assertEquals(Map.of("labels", 1, "unmeasured", 0, "total_ms", 3000L), all.get("discarded"));
     }
 }

@@ -3,7 +3,7 @@ package ai.basic.x1.usecase.vam;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,46 +19,62 @@ final class VamWorkTimes {
     }
 
     /**
-     * One saved label with the time of all its changes. ms is null when at least one change was not measured.
+     * One saved label with the time of all its changes. begun and ended are the events that created and deleted it, ended is null
+     * for a label that is still there. ms is null when at least one change was not measured.
      */
     static final class Row {
         final String object;
         final String kind;
         final String source;
-        final boolean deleted;
+        final long begun;
+        final Long ended;
         final Long ms;
 
-        Row(String object, String kind, String source, boolean deleted, Long ms) {
+        Row(String object, String kind, String source, long begun, Long ended, Long ms) {
             this.object = object;
             this.kind = kind;
             this.source = source;
-            this.deleted = deleted;
+            this.begun = begun;
+            this.ended = ended;
             this.ms = ms;
         }
     }
 
     /**
-     * Repainting a mask deletes its label and creates another one, so the time of both belongs to the mask that stays.
+     * Repainting a mask deletes its label and creates another one in the same save, so the time of both belongs to the mask that stays.
+     * A mask that is drawn again in a later save is new work, and the deleted one is discarded.
      * An object with no label left is discarded work and counts in no median.
      *
      * @param rows in the order the labels were created
      */
     static Map<String, Object> summary(Collection<Row> rows) {
-        var objects = new LinkedHashMap<String, List<Row>>();
-        rows.forEach(row -> objects.computeIfAbsent(row.object, key -> new ArrayList<>()).add(row));
+        var objects = new ArrayList<List<Row>>();
+        // What was deleted, by object and event, until the label that took its place is found.
+        var replaced = new HashMap<String, List<Row>>();
+        for (var row : rows) {
+            var parts = replaced.remove(row.object + " " + row.begun);
+            if (parts == null) {
+                parts = new ArrayList<>();
+                objects.add(parts);
+            }
+            parts.add(row);
+            if (row.ended != null) {
+                replaced.put(row.object + " " + row.ended, parts);
+            }
+        }
         var groups = new TreeMap<String, Map<String, Object>>();
         var times = new TreeMap<String, List<Long>>();
         int discarded = 0;
         int discardedUnmeasured = 0;
         long discardedMs = 0;
-        for (var parts : objects.values()) {
-            var kept = parts.stream().filter(row -> !row.deleted).reduce((first, last) -> last).orElse(null);
+        for (var parts : objects) {
+            var kept = parts.get(parts.size() - 1);
             boolean measured = parts.stream().allMatch(row -> row.ms != null);
             long ms = parts.stream().mapToLong(row -> row.ms == null ? 0 : row.ms).sum();
-            if (kept == null) {
+            if (kept.ended != null) {
                 discarded++;
                 discardedUnmeasured += measured ? 0 : 1;
-                discardedMs += ms;
+                discardedMs += measured ? ms : 0;
                 continue;
             }
             var key = kept.kind + " " + kept.source;
