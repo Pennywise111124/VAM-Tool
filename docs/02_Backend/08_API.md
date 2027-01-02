@@ -69,6 +69,7 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | GET hoặc PATCH /tasks/{t}/annotations | Không có tham số thì đọc mọi mốc đã lưu. `frame=42` đọc một khung, `interpolated=true` kèm hộp được tính. Ghi theo ví dụ dưới | Nhãn và phiên bản. Mọi thay đổi trong gói cùng thành công hoặc cùng hủy |
 | PUT /tasks/{t}/uploads/{key} | Tệp nhị phân và mã khóa | 201 mã tệp tạm. Gắn tệp bằng PATCH sau kiểm tra |
 | GET /tasks/{t}/annotations/{mã nhãn}/mask | Thêm rev để đọc bản cũ | 200 tệp PNG của mặt nạ cho người đọc được nhiệm vụ |
+| GET /tasks/{t}/points/{khung} | Không có tham số thì đọc tệp đang dùng của khung. Thêm label để đọc tệp của nhãn đó, thêm cả rev để đọc bản cũ | 200 tệp điểm `application/gzip` cho người đọc được nhiệm vụ. 204 khi khung chưa lưu điểm nào. 403 khi khung ngoài việc, việc khác loại hoặc không có nhãn, phiên bản đó. Gửi rev mà thiếu label trả 400 |
 | POST /tasks/{t}/submit, /approve, /return, /reopen | Các hậu tố cùng dưới nhiệm vụ. task_rev, client_op. Thêm lease_id khi nộp, reason khi trả, mở lại, hoặc nộp mà còn cảnh báo QC hay khung chưa kiểm được. Trả bài cần ít nhất một lỗi đang mở của vòng đó. Nộp lại cần trả lời hết lỗi đang mở | 200 state, task_rev, assignee. Quyền theo [02 · Quy tắc nghiệp vụ và phân quyền](../01_PM_BA/02_Nghiep_vu.md) |
 | GET, POST /projects/{p}/samples | POST gửi percent từ 1 đến 99, task_ids tối đa 1.000, reason bắt buộc | Quản lý xem được mọi lần bốc: sample_id, percent, reason, người và lúc bốc, lúc dừng, tasks gồm task_id, picked, state. Lead đồng thời là quản lý dự án mới bốc được, nhận 201. Trả 409 kèm task_ids nếu có việc của dự án khác, đã tới vòng 2, đã nghiệm thu, đã hủy hoặc từng được bốc, kể cả khi lần bốc đó đã dừng |
 | POST /projects/{p}/samples/{s}/stop | Không có | Lead đồng thời là quản lý dự án nhận 200. Việc chưa nghiệm thu của lần bốc đó trở lại hai vòng |
@@ -213,7 +214,7 @@ Gửi tệp trước bằng `PUT /tasks/15/uploads/42.label.gz`, `Content-Type: 
 {"client_op":"create-15","lease_id":"l-15","task_rev":2,"ops":[{"op":"create","base_rev":0,"id":"p17","kind":"points3d","frame":42,"class":"vehicle","track":"xe-17","source":"manual","data":{"cloud":"c42","instance":17,"point_count":3}}],"point_files":[{"frame":42,"upload_id":"up-15-42"}]}
 ```
 
-`ops` phải liệt kê đúng các vật có đổi điểm, lớp hoặc bị xóa. Khai thiếu hoặc thừa trả 422 INVALID_LABEL kèm mã nhãn, không ghi gì. Sửa điểm của vật đã có dùng `op=update` với `frame`, `base_rev` và `point_count` mới. Đọc tệp đang dùng bằng `GET /tasks/15/points/42`, thêm `label` và `rev` để lấy tệp của một phiên bản cũ. Phần gắn tệp và đọc tệp chưa có trong mã. `point_files` trong việc khác loại trả 422.
+`ops` phải liệt kê đúng các vật có đổi điểm, lớp hoặc bị xóa. Khai thiếu hoặc thừa trả 422 INVALID_LABEL kèm mã nhãn, không ghi gì. Sửa điểm của vật đã có dùng `op=update` với `frame`, `base_rev` và `point_count` mới. Đọc tệp đang dùng bằng `GET /tasks/15/points/42`, thêm `label` và `rev` để lấy tệp của một phiên bản cũ. Tệp đang dùng là tệp được gắn vào nhãn sau cùng của khung, cùng cách xác định với bản nghiệm thu. Khung chưa lưu điểm nào trả 204, `vamFile()` khi đó cho một Blob rỗng. Phần gắn tệp vào nhãn chưa có trong mã, nên trên dữ liệu thật mọi khung vẫn trả 204. `point_files` trong việc khác loại trả 422.
 
 ### Việc 16 · Làn và vạch trong cùng một lô
 

@@ -21,7 +21,7 @@ Các bài này gọi máy chủ thật, tạo tài khoản và dữ liệu giả
 | `kiem_tra_ke_hoach.py` | Hạn làm, ưu tiên, ghi chú, tiến độ, hủy và khôi phục nhiệm vụ | Sau K18 | địa chỉ, container MySQL, tệp trạng thái |
 | `kiem_tra_lay_mau.py` | Lấy mẫu vòng duyệt 2: quyền, bốc đúng 10 trên 20 việc, nghiệm thu sau vòng 1, mở lại, dừng (TC-22) | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_qc.py` | QC lúc nộp: còn cảnh báo thì phải ghi lý do, lý do vào lịch sử, hết cảnh báo thì không đòi | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
-| `kiem_tra_mo_duong.py` | Lớp và mã số lớp, mỗi đoạn một việc bản đồ, nguồn AI, thời gian thao tác, tệp điểm tạm, gói có hai loại việc mới | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
+| `kiem_tra_mo_duong.py` | Lớp và mã số lớp, mỗi đoạn một việc bản đồ, nguồn AI, thời gian thao tác, tệp điểm tạm, đọc tệp điểm của khung, gói có hai loại việc mới | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_datasets.py` | Bấm dữ liệu ở trang Datasets: tự tạo việc, quyền mở, tải thêm, xóa, chuyển dự án, nộp khi chưa có người duyệt | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_noi_track.py` | Nối track giữa hai việc kề nhau: gợi ý, nối, gỡ, quyền, xuất và nhập | H6 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_nhieu_nguoi.py` | Đổi máy giữa chừng, mất mạng rồi người khác lưu xen, trả bài và duyệt lại từ máy khác, bốn phiên cùng lưu | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, số giây cùng lưu nếu khác 120 |

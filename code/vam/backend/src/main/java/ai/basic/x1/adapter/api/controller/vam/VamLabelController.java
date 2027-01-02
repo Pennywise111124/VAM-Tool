@@ -74,4 +74,15 @@ public class VamLabelController {
                      @LoggedUser LoggedUserDTO user, HttpServletResponse response) throws Exception {
         responses.send(labels.mask(taskId, labelId, rev, user.getId()), response);
     }
+
+    @GetMapping("/tasks/{taskId}/points/{frame}")
+    public void points(@PathVariable Long taskId, @PathVariable Integer frame, @RequestParam(required = false) String label,
+                       @RequestParam(required = false) Long rev, @LoggedUser LoggedUserDTO user, HttpServletResponse response) throws Exception {
+        var file = labels.points(taskId, frame, label, rev, user.getId());
+        if (file == null) {
+            response.setStatus(HttpStatus.NO_CONTENT.value());
+            return;
+        }
+        responses.send(file, response);
+    }
 }
