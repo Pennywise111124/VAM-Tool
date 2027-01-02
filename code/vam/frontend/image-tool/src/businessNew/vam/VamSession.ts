@@ -13,6 +13,7 @@ import {
 import { Cuboid, Ellipse, Line, Points, Polygon, Rect, Tag } from 'image-editor';
 import { ShapeRoot } from 'image-editor/ImageView';
 import { readLabels, startAtIssue } from '../../../../shared/work';
+import { Source, afterEdit } from '../../../../shared/results';
 import { v4 as uuid } from 'uuid';
 import type Editor from '../common/Editor';
 import pageModes from '../configs/mode';
@@ -47,6 +48,7 @@ interface ILabel {
   id: string;
   rev: number;
   kind: ImageKind;
+  source: Source;
   /** Name of the track on the server, empty for a shape of one frame */
   track: string;
   classKey: string;
@@ -270,6 +272,7 @@ export default class VamSession {
         id: e.id,
         rev: e.rev,
         kind: e.kind,
+        source: e.source,
         track: e.track || '',
         classKey: e.class,
         keyframes: new Map(e.data.keyframes.map((k: Keyframe) => [k.frame, k])),
@@ -290,6 +293,10 @@ export default class VamSession {
   /** The label of a shape, undefined for a new one */
   labelId(object: any) {
     return this.labelOf(object.userData.trackId, kindOf(object.className))?.id;
+  }
+  /** How the label of a shape was made, undefined for a new one */
+  sourceOf(object: any) {
+    return this.labelOf(object.userData.trackId, kindOf(object.className))?.source;
   }
   /** Number and class of a label of the server, empty when it is gone */
   nameOf(id: string) {
@@ -521,7 +528,7 @@ export default class VamSession {
           source: 'manual',
           data: { camera: this.camera, ...about, excluded_frames: [], keyframes: [...frames.values()] },
         });
-        change.after.set(id, { id, rev: 0, kind, track, classKey, keyframes: frames, computed: new Map(), excluded: new Set(), attributes, group });
+        change.after.set(id, { id, rev: 0, kind, source: 'manual', track, classKey, keyframes: frames, computed: new Map(), excluded: new Set(), attributes, group });
         change.created.set(id, trackId);
         shapes.forEach((e) => change.homes.set(e, id));
         return;
@@ -734,7 +741,9 @@ export default class VamSession {
     }
     answer.changed.forEach((e: any) => {
       const label = change.after.get(e.id);
-      if (label) label.rev = e.rev;
+      if (!label) return;
+      label.rev = e.rev;
+      label.source = afterEdit(label.source);
     });
     change.created.forEach((trackId, labelId) => this.trackOfLabel.set(labelId, trackId));
     this.labels = change.after;

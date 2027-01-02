@@ -83,7 +83,7 @@
   import ObjectCard from '../../../shared/ObjectCard.vue';
   import ResultsBar from '../../../shared/ResultsBar.vue';
   import LockIcon from '../../../shared/LockIcon.vue';
-  import { EMPTY, STATES, isEmpty, matches, united } from '../../../shared/results';
+  import { EMPTY, STATES, isEmpty, matches, sourceNote, united } from '../../../shared/results';
   import ObjectMenu from '../../../shared/ObjectMenu.vue';
   import { onClick, finishTyping } from '../../../shared/stillClick';
   async function go(frame?:number,track?:string) {
@@ -97,7 +97,8 @@
   import { askBeforeSubmit } from '../../../shared/quality';
   // The header and panel mount while the editor is still loading annotations.
   const labelsReady = ref(!!editor.vam?.taskRev);
-  function ready() { labelsReady.value = !!editor.vam?.taskRev; }
+  /** A save can change how a label was made, which the list and its filter show. */
+  function ready() { labelsReady.value = !!editor.vam?.taskRev; tick.value++; }
   onMounted(() => {
     ready();
     window.addEventListener('vam-labels-loaded',ready);
@@ -107,7 +108,7 @@
     const t=session?.task;
     return t && t.permission.role===t.state && ['review1','review2'].includes(t.state);
   });
-  const flags=(b:any)=>[b.userData.single?'Shape':'',session.isComputed(b)?'Filled in':'',b.userData.occluded?'Occluded':'',b.userData.outside?'Outside':'',
+  const flags=(b:any)=>[sourceNote(session.sourceOf(b)),b.userData.single?'Shape':'',session.isComputed(b)?'Filled in':'',b.userData.occluded?'Occluded':'',b.userData.outside?'Outside':'',
     b.userData.group?'Group '+b.userData.group:''].filter(Boolean).join(' · ');
   const issues=ref<any[]>([]), texts=ref<Record<number,string>>({});
   const reply=new Reply();
@@ -132,7 +133,7 @@
   const list=ref<any>(), filter=ref({...EMPTY});
   function fits(b:any) {
     const {trackId,trackName,classId}=b.userData;
-    return matches(filter.value,{track:trackId,name:String(trackName||trackId),classId,data:b.userData,
+    return matches(filter.value,{track:trackId,name:String(trackName||trackId),classId,data:b.userData,source:session.sourceOf(b),
       hidden:session.tools.isVeiled(trackId),locked:session.tools.locks.has(trackId)},session.definitions(b));
   }
   /** What the filter leaves, or nothing without a filter. The selected box stays, so a change does not make it vanish. */

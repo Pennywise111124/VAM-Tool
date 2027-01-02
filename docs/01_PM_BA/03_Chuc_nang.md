@@ -150,7 +150,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | G6 | Gợi ý vạch đường từ cường độ LiDAR | Chưa có, làm nháp |
 | G7 | Vẽ đường song song với đường có sẵn | Chưa có |
 | G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Có cho hộp 2D và mặt nạ, phần tính đã qua bài thử |
-| G9 | Lọc nhãn theo nguồn tạo | Chưa có, cùng FR-34 |
+| G9 | Lọc nhãn theo nguồn tạo | Đã có ở trang 2D, mặt nạ và 3D |
 | G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Chưa có |
 | G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Chưa có |
 | G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Chưa có |
