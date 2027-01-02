@@ -10,7 +10,7 @@ Bản sao lưu có mật khẩu dạng băm và dữ liệu gốc: giữ ở nơ
 """
 import argparse, gzip, hashlib, json, re, shutil, subprocess, sys, tarfile, tempfile, time
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 DATA, BUCKET, DATABASE = "/bitnami/minio/data", "xtreme1", "xtreme1"
 SQL, FILES, MANIFEST = "csdl.sql.gz", "tep.tar", "manifest.json"
@@ -103,6 +103,16 @@ def referenced(mysql):
     return {r[0].lstrip("/") for r in query(mysql, " UNION ".join(parts))}
 
 
+def unknown(mysql, minio, tables):
+    """Số tệp trong kho mà cơ sở dữ liệu không trỏ tới. Dataset mẫu của máy vừa cài đều được trỏ tới nên không tính."""
+    names = docker("exec", minio, "sh", "-c", f"cd {DATA} && if [ -d {BUCKET} ]; then find {BUCKET} -type f -print0; fi").split("\0")
+    paths = [PurePosixPath(n[len(BUCKET) + 1:]) for n in names if n]
+    # Đối tượng lớn có thêm tệp phần nằm dưới thư mục có xl.meta, chỉ đếm một lần.
+    whole = {p.parent for p in paths if p.name == "xl.meta"}
+    found = whole | {p for p in paths if whole.isdisjoint(p.parents)}
+    return len({str(p) for p in found} - (referenced(mysql) if "file" in tables else set()))
+
+
 def sha(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -193,7 +203,8 @@ def restore(path, project, overwrite):
         # Bản vừa cài có sẵn tài khoản admin chưa ai dùng và hai dataset mẫu. Có gì hơn thế là máy đã được dùng.
         for t, name, where in (("user", "tài khoản", "id<>1 OR last_login_at IS NOT NULL"), ("vam_project", "dự án", "1=1"), ("dataset", "dataset", "created_by IS NOT NULL AND created_by<>1")):
             if t in have and (n := query(mysql, f"SELECT COUNT(*) FROM `{t}` WHERE {where}")[0][0]) != "0": full.append(f"{n} {name}")
-        if "user" not in have and docker("exec", minio, "sh", "-c", f"cd {DATA} && if [ -d {BUCKET} ]; then find {BUCKET} -type f -print -quit; fi"): full.append("kho tệp có dữ liệu")
+        # MySQL có thể vừa cài lại trong khi kho tệp còn của bản cũ, nên phải xem riêng kho tệp.
+        if n := unknown(mysql, minio, have): full.append(f"{n} tệp trong kho mà cơ sở dữ liệu không trỏ tới")
         if full: raise Loi(f"Máy đích {project} đã có dữ liệu: {', '.join(full)}. Muốn xóa hết dữ liệu ở đó để khôi phục thì thêm --ghi-de")
     was_up = bool(backend) and running(backend)
     if was_up: print("Dừng backend của máy đích", flush=True); docker("stop", backend)

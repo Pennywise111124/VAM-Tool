@@ -242,6 +242,12 @@ need("Token cũ vẫn dùng được ở nguồn", call("GET", "/vam/v1/projects
 
 try:
     chung.BASE, chung.DB = URL.rstrip("/"), target_db
+    # Chỉ MySQL được cài lại, kho tệp còn dữ liệu của bản cũ.
+    store, old_file = target["minio"]["Id"], "/bitnami/minio/data/xtreme1/tc46-ban-cu"
+    shell = lambda script: subprocess.run(["docker", "exec", store, "sh", "-c", script]).returncode
+    need("Đặt tệp của bản cũ vào kho đích", shell(f"mkdir {old_file} && echo x > {old_file}/xl.meta") == 0)
+    run("khoi-phuc", path, dest, error="1 tệp trong kho")
+    need("Từ chối thì giữ nguyên tệp của bản cũ", shell(f"test -f {old_file}/xl.meta && rm -r {old_file}") == 0)
     a, m, restored = restore()
     lease = lock(task, a, "dich")[1]["data"]["lease_id"]
     try:
