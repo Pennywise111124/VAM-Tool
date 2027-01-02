@@ -86,14 +86,14 @@ Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩ
 | Nhóm | Đã có | Còn thiếu |
 |---|---|---|
 | Tài khoản và quy trình, FR-01 đến FR-10, FR-21 | Lead cấp tài khoản, đổi mật khẩu tạm ở lần đăng nhập đầu, vai theo dự án, giao việc, hạn, ưu tiên, tiến độ, hủy và khôi phục việc, hai vòng duyệt khác người, góp ý, trả bài mở thẳng chỗ lỗi, nghiệm thu, mở lại, khóa sửa và kiểm tra phiên bản | So hai bản khi xung đột |
-| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D. Mở trình vẽ thẳng từ trang Datasets | Nút nhập gói, nhập nhãn có sẵn của Waymo. Gói cho điểm và làn. COCO, KITTI. Bản đồ |
+| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D, xuất và nhập ngay trên trang dự án. Mở trình vẽ thẳng từ trang Datasets | Nhập nhãn có sẵn của Waymo. Gói cho điểm và làn. COCO, KITTI. Bản đồ |
 | Ảnh, FR-16a, FR-16b | Hộp, đa giác, đường, điểm, elip, thẻ khung, cọ, tẩy, bắt điểm, giảm đỉnh, lỗ, cắt, nối | Nội suy cho hình khác hộp và cho mặt nạ |
 | Hộp 3D, FR-16c, FR-23, FR-24, FR-38 | Kéo vùng tự căn, ba góc nhìn, track, mốc, nội suy trong hệ thế giới, bị che, ra khỏi cảnh, gộp, tách | Đo lại FR-23, FR-24 trên bản VAM |
 | Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Lớp, mã số lớp, trang tạo việc. Việc mở được ở trang 3D để xem | Lưu, trình vẽ, duyệt, xuất |
 | Chiếu và camera, FR-18, FR-31, FR-35 | Hiện hộp 3D trên ảnh theo mô hình lỗ kim | Bù chuyển động, hộp 2D nháp, chế độ tập trung |
 | Thao tác theo track, FR-25, FR-36 | Track có ở mọi khung từ mốc đầu tới khi đánh dấu Outside | Đổi kích thước cả track, xem nhiều khung, chọn nhiều vật |
 | AI, FR-26, FR-28, FR-29 | Đường nối thử ngoài việc VAM, mô hình ảnh nhỏ chạy trên CPU | Nháp trong việc VAM, SAM, lan mặt nạ |
-| QC và số đo, FR-19, FR-34 | QC cho hộp 2D và 3D, bắt ghi lý do khi nộp còn cảnh báo. Trang vẽ ảnh, mặt nạ và hộp 3D gửi thời gian thao tác, quản lý xem trung vị theo nguồn ở tab Working time | Thời gian duyệt, lọc nhãn theo nguồn |
+| QC và số đo, FR-19, FR-34 | QC cho hộp 2D và 3D, bắt ghi lý do khi nộp còn cảnh báo. Trang vẽ ảnh, mặt nạ và hộp 3D gửi thời gian thao tác, quản lý xem trung vị theo nguồn ở tab Working time | Thời gian duyệt |
 | Lưu và phím, FR-22, FR-33 | Tự lưu khi chuyển khung và mỗi phút một lần, kể cả mặt nạ, gửi lại an toàn khi mất phản hồi, chuyển sang chỉ xem khi có người lưu xen | Nháp khi mất mạng, đổi phím |
 | Giao diện chung | Một bộ màu đủ tương phản, menu, danh sách và nút dùng được bằng bàn phím, quy ước ở [mục 12](../04_Frontend_2D/12_UI_UX.md) | Vài nút nhỏ chưa dùng được bằng phím, chưa thử Firefox, Safari và trình đọc màn hình |
 | Vận hành, NFR | Giới hạn mạng, máy chung. Sao lưu và khôi phục, so khớp xong mới thay dữ liệu máy đích, đã thử 89/89. 5 phiên giả lập trong 30 phút, 2.982 lần lưu không lỗi, p95 44 ms | 5 người thật cùng lúc, tải 100 phiên, khôi phục với kho lớn |
@@ -150,7 +150,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | G6 | Gợi ý vạch đường từ cường độ LiDAR | Chưa có, làm nháp |
 | G7 | Vẽ đường song song với đường có sẵn | Chưa có |
 | G8 | Lưới ảnh nhỏ theo lớp để soát sai lớp | Có cho hộp 2D và mặt nạ, phần tính đã qua bài thử |
-| G9 | Lọc nhãn theo nguồn tạo | Chưa có, cùng FR-34 |
+| G9 | Lọc nhãn theo nguồn tạo | Đã có ở trang 2D, mặt nạ và 3D |
 | G10 | Bàn phím chỉ để điền thuộc tính, tự nhảy vật kế | Chưa có |
 | G11 | Tia nhìn từ một điểm trên ảnh sang đám mây điểm | Chưa có |
 | G12 | Bảng tổng hợp lỗi hay gặp cho người gán | Chưa có |
@@ -163,7 +163,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | H6 | Nối track của hai việc kề nhau | Có, đã qua bài thử máy chủ. Gợi ý theo vị trí, quản lý chọn, không sửa nhãn |
 | H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | Chưa có |
 | H8 | Hướng dẫn gán ngay trong trang vẽ | Chưa có |
-| H9 | Nút nhập gói trên trang dự án | Chưa có, TC-12 |
+| H9 | Nút nhập gói trên trang dự án | Đã có, kiểm tra trước khi ghi. Phần sửa nhãn sau khi nhập của TC-12 chưa thử trên giao diện |
 | H10 | Buộc đổi mật khẩu lần đầu | Có từ V13, TC-01 |
 
 ## Quy tắc chấm và phạm vi thử nghiệm

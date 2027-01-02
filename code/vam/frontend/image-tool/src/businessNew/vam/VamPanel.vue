@@ -128,7 +128,7 @@
   import { keepDraft } from '../../../../shared/draft';
   import ResultsBar from '../../../../shared/ResultsBar.vue';
   import LockIcon from '../../../../shared/LockIcon.vue';
-  import { EMPTY, STATES, isEmpty, matches, sorted, united } from '../../../../shared/results';
+  import { EMPTY, STATES, isEmpty, matches, sorted, sourceNote, united } from '../../../../shared/results';
   import ObjectMenu from '../../../../shared/ObjectMenu.vue';
   import { onClick } from '../../../../shared/stillClick';
   /** What the card of an object needs. Its buttons work on that object, selected or not. */
@@ -162,7 +162,8 @@
   import Quality from '../../../../shared/Quality.vue';
   // The header and panel mount while the editor is still loading annotations.
   const labelsReady = ref(!!editor.vam?.taskRev);
-  function ready() { labelsReady.value = !!editor.vam?.taskRev; }
+  /** A save can change how a label was made, which the list and its filter show. */
+  function ready() { labelsReady.value = !!editor.vam?.taskRev; version.value++; }
   onMounted(() => {
     ready();
     window.addEventListener('vam-labels-loaded',ready);
@@ -232,13 +233,13 @@
     if (vam.value.kind === 'mask2d') {
       return editor.vam!.masks.list.filter(m => m.frame === frame.vamFrame).map((m, index) =>
         ({key:m.track, mask:m, name:'#' + (index+1) + ' ' + (state.classTypes.find(c=>c.label === m.classKey)?.name || m.classKey), color:props.mask?.colorOf(m),
-          flags:[m.group ? 'Group ' + m.group : '', m.changed || m.noted ? 'Not saved yet' : ''].filter(Boolean).join(' · '), id:m.rev ? m.id : ''}));
+          flags:[sourceNote(m.source), m.group ? 'Group ' + m.group : '', m.changed || m.noted ? 'Not saved yet' : ''].filter(Boolean).join(' · '), id:m.rev ? m.id : ''}));
     }
     return (editor.dataManager.getFrameObject(frame.id) || []).map((shape:any) => {
       const u = editor.getUserData(shape);
       return {key:u.trackId, name:shortName(u) + ' ' + (editor.getClassType(u.classId)?.name || 'No class'),
         id:editor.vam?.labelId(shape), shape, color:editor.mainView.colorOf(u, editor.getClassType(u.classId)?.color),
-        flags:[shapeName(shape), shape.userData.single ? 'Shape' : '', editor.vam?.isComputed(shape) ? 'Filled in' : '', shape.userData.occluded ? 'Occluded' : '',
+        flags:[shapeName(shape), sourceNote(editor.vam?.sourceOf(shape)), shape.userData.single ? 'Shape' : '', editor.vam?.isComputed(shape) ? 'Filled in' : '', shape.userData.occluded ? 'Occluded' : '',
           shape.userData.outside ? 'Outside' : '', shape.userData.group ? 'Group ' + shape.userData.group : ''].filter(Boolean).join(' · ')};
     });
   });
@@ -258,7 +259,7 @@
   function fits(obj:any) {
     // A mask is on one frame and keeps all its attributes in one place.
     const data = obj.shape ? obj.shape.userData : {single:true, fixed:obj.mask.attributes, values:obj.mask.attributes};
-    return matches(filter.value, {track:obj.key, name:obj.shape ? String(data.trackName || data.trackId) : obj.name.split(' · ').pop(), classId:classIdOf(obj), data,
+    return matches(filter.value, {track:obj.key, name:obj.shape ? String(data.trackName || data.trackId) : obj.name.split(' · ').pop(), classId:classIdOf(obj), data, source:obj.shape ? editor.vam!.sourceOf(obj.shape) : obj.mask.source,
       hidden:box.value.isVeiled(obj.key), locked:box.value.locks.has(obj.key)}, definitionsOf(obj));
   }
   /** The selected object stays in the list, so a change does not make it vanish. */

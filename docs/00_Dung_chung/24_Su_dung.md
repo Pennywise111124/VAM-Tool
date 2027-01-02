@@ -14,7 +14,7 @@
 5. Danh sách **Tasks** lọc được theo trạng thái. Chọn một hoặc nhiều việc để đổi người, đổi hạn, hủy hoặc khôi phục. Hủy việc không xóa nhãn.
 6. Đoạn dài chia thành nhiều việc thì cùng một xe có mã khác nhau ở mỗi việc. Mục **Track links** gợi ý cặp vật ở chỗ chia, xem lại rồi bấm **Link selected**. Nhãn không đổi, gói xuất có kèm liên kết.
 7. Mục **Working time** cho biết thời gian trung vị mỗi nhãn theo cách tạo: vẽ tay, AI, AI đã sửa. Chỉ tính các việc đã nghiệm thu.
-8. Sau nghiệm thu, mục **Export** chọn bản đã khóa rồi bấm **Export VAM package**. Nhập gói vào dự án trống hiện làm qua [API](../02_Backend/08_API.md). Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
+8. Sau nghiệm thu, mục **Import and export** chọn bản đã khóa rồi bấm **Export VAM package**. Cũng ở đây, nhập gói vào dự án khác: đăng ký đoạn ở mục **Data** trước, chọn tệp zip, đọc báo cáo rồi bấm **Import**. Khi chỉ kiểm tra thì chưa ghi gì. Việc vừa nhập chưa có người, giao ở mục **Tasks**. Cần sửa tiếp thì dùng **Reopen task**, ghi lý do. Bản cũ vẫn giữ nguyên.
 
 ## Người gán
 
@@ -66,7 +66,7 @@ Cả ba trang xếp vật dưới lớp của nó, kèm số vật. Bấm tên l
 
 **Tag của khung.** Ở trang 2D, bấm nút Tag (Shift+T) rồi chọn tên để mô tả cả khung, ví dụ thời tiết. Tag có thuộc tính riêng, nằm ở mục Frame tags phía trên danh sách vật. Quản lý thêm Tag và thuộc tính của nó trên trang Create của dự án.
 
-**Khung có nhiều vật.** Thanh phía trên danh sách dùng để tìm theo ID, lọc theo lớp, trạng thái hoặc thuộc tính và đổi thứ tự. Khi đang lọc, cảnh cũng chỉ hiện các vật khớp, như CVAT. Vật đang chọn vẫn được giữ lại dù sau khi sửa không còn khớp. Bấm một vật trong cảnh thì danh sách tự cuộn tới thẻ của vật đó. Ba nút bên cạnh ẩn, khóa và thu gọn mọi vật đang liệt kê. Bản 3D xếp vật theo lớp nên mỗi lớp cũng có nút ẩn và khóa.
+**Khung có nhiều vật.** Thanh phía trên danh sách dùng để tìm theo ID, lọc theo lớp, trạng thái, nguồn hoặc thuộc tính và đổi thứ tự. Ô **Source** tách nhãn vẽ tay (Manual), nhãn AI nhận nguyên dạng (AI) và nhãn AI đã được sửa (AI edited). Hai loại AI có chữ nhỏ cạnh tên trong danh sách. Nhãn vừa vẽ tính là Manual, nhãn AI vừa sửa chỉ thành AI edited sau khi lưu. Riêng mặt nạ AI bị tô lại hoặc đổi lớp thì lưu thành nhãn mới, tính là Manual. Khi đang lọc, cảnh cũng chỉ hiện các vật khớp, như CVAT. Vật đang chọn vẫn được giữ lại dù sau khi sửa không còn khớp. Bấm một vật trong cảnh thì danh sách tự cuộn tới thẻ của vật đó. Ba nút bên cạnh ẩn, khóa và thu gọn mọi vật đang liệt kê. Bản 3D xếp vật theo lớp nên mỗi lớp cũng có nút ẩn và khóa.
 
 **Khóa vật.** Vật bị khóa vẫn chọn và xem được nhưng không dời, sửa, đổi lớp hay xóa được. Khóa chỉ để tránh sửa nhầm trong tab đang mở, không lưu vào nhãn và mất khi tải lại trang, giống CVAT.
 

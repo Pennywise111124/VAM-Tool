@@ -312,6 +312,7 @@
             <p v-if="d.output">{{ progress(d.output) }}</p>
             <button v-if="d.output?.state==='done'" @click="run(download)">Download ZIP</button>
         </section>
+        <PackageImport v-if="tab==='export'" :project-id="id" :imported="imported"/>
         <button v-if="job && job.state!=='done'" @click="run(()=>poll(job))">Check progress</button>
       </fieldset>
     </div>
@@ -331,6 +332,7 @@ import FrameTags from './FrameTags.vue';
 import ReviewSample from './ReviewSample.vue';
 import TrackLinks from './TrackLinks.vue';
 import WorkTime from './WorkTime.vue';
+import PackageImport from './PackageImport.vue';
 import { PRIORITIES, PROGRESS_HELP, found, kept, progressText, usePages, dueOf } from './lists';
 import { boundChoice, pages, prepareSequence } from './catalogue';
 import { crumb } from './crumb';
@@ -341,7 +343,7 @@ import './manage.less';
 const route=useRoute(), router=useRouter();
 const id=Number(route.params.id), path='/projects/'+id;
 crumb.value='';
-const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',time:'Working time',members:'Members',export:'Export'};
+const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',time:'Working time',members:'Members',export:'Import and export'};
 /** The tab is part of the address, so Back, reload and a shared link open the same place. */
 const tab=computed(()=>{
   const name=String(route.params.tab || 'overview');
@@ -536,6 +538,16 @@ async function perform(action: () => Promise<void>) {
     // The message is at the top, the button may be far below it.
     if(notice.value) nextTick(()=>noticeBox.value?.scrollIntoView?.({block:'nearest'}));
   }
+}
+/** A package also brings attributes and frame tags. */
+async function imported(){
+  while(busy.value) await running;
+  if(!disposed) run(async()=>{
+    const taxonomy=await vam('GET',path+'/classes');
+    classes.value=taxonomy.classes;
+    tags.value=taxonomy.tags || [];
+    await refresh();
+  });
 }
 async function refresh(){
   tasks.value=(await listTasks(true)).filter(t=>t.project_id===id);

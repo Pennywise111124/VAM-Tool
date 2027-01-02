@@ -1,4 +1,5 @@
 import { MAP_KINDS, readLabels, startAtIssue } from '../../../shared/work';
+import type { Source } from '../../../shared/results';
 import * as THREE from 'three';
 import { Box } from 'pc-render';
 import { Event, IClassType, IDataResource, IFrame, IObject, SourceType, StatusType, utils } from 'pc-editor';
@@ -50,6 +51,7 @@ interface ILabel {
     /** Name of the object in the editor. A shape of one frame has none on the server and uses its own id. */
     track: string;
     single: boolean;
+    source: Source;
     classKey: string;
     size: number[];
     keyframes: IKeyframe[];
@@ -223,6 +225,7 @@ export default class VamSession {
             rev: e.rev,
             track: this.trackOfLabel.get(e.id) || e.track || e.id,
             single: !e.track,
+            source: e.source,
             classKey: e.class,
             size: e.data.size,
             keyframes: e.data.keyframes,
@@ -606,6 +609,10 @@ export default class VamSession {
         this.homes = new Map(this.boxes().map((e) => [e.uuid, ids.get(e.userData.trackId) as string]));
     }
 
+    /** How the label of a box was made, undefined for a new one */
+    sourceOf(box: Box) {
+        return this.labels.find((e) => e.track === box.userData.trackId)?.source;
+    }
     /** Number and class of a label of the server, empty when it is gone */
     nameOf(id: string) {
         const label = this.labels.find((e) => e.id === id);
