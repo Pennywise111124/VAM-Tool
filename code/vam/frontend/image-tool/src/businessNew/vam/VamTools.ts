@@ -2,7 +2,7 @@ import { cloneDeep } from 'lodash';
 import { AnnotateObject, Event, IFrame, IUserData, MsgType, Polygon, Tag, utils } from 'image-editor';
 import type Editor from '../common/Editor';
 import type VamSession from './VamSession';
-import { IMAGE_KINDS, ImageKind, areaOf, hits, kindOf, simplified, slicePolygon } from '../../../../shared/shapes';
+import { IMAGE_KINDS, ImageKind, areaOf, hits, kindOf, simplified, slicePolygon, toAttrs } from '../../../../shared/shapes';
 import { LOCKED, Locks } from '../../../../shared/locks';
 import { FOLLOWING, ONE_FRAME, TrackItem, deletion, keyframeProblem, mergeProblem, outsideProblem, redundant, splitProblem } from '../../../../shared/tracks';
 import { Definition, Note, Notes, carried, clampOrder, leave, raised, regroup } from '../../../../shared/attributes';
@@ -387,13 +387,38 @@ export default class VamTools implements Notes {
     const [object] = this.chosen;
     const { computed, occluded, values, z } = object.userData as any;
     if (computed) return this.group(() => this.setData([object], { computed: false } as any));
-    const transform: any = {};
-    ['x', 'y', 'width', 'height', 'rotation', 'points', 'innerPoints'].filter((e) => e in object.attrs).forEach((e) => (transform[e] = object.attrs[e]));
-    const dropped = { frame: this.frame.vamFrame, ...this.session.geometry(object), occluded: !!occluded, outside: false };
+    const attrs = object.attrs as any;
+    const now: any = {};
+    ['x', 'y', 'width', 'height', 'rotation', 'points', 'innerPoints'].filter((e) => e in attrs).forEach((e) => (now[e] = cloneDeep(attrs[e])));
+    const { session, frame } = this;
+    const served = () => session.served(object);
     return this.group(() => {
-      // Nothing moves now. A save puts the computed shape here, and undo needs to know what was before.
-      this.editor.cmdManager.execute('update-transform', { objects: [object], transforms: [cloneDeep(transform)] });
-      this.setData([object], { computed: true, dropped, occluded, values, z } as any);
+      // The shape goes where the server has it computed. Without that nothing moves until a save puts it there.
+      // Redo asks again, because a save in between may have brought a new one.
+      this.editor.cmdManager.execute('update-transform', {
+        objects: [object],
+        get transforms() {
+          const shape = served();
+          return [{ ...cloneDeep(now), ...(shape && toAttrs(kindOf(object.className) as ImageKind, shape)) }];
+        },
+      } as any);
+      this.setData([object], {
+        computed: true,
+        get occluded() {
+          return (served() || { occluded }).occluded;
+        },
+        get values() {
+          const shape = served();
+          return shape ? { ...shape.attributes } : values;
+        },
+        get z() {
+          const shape = served();
+          return shape ? shape.z || 0 : z;
+        },
+        get dropped() {
+          return { frame: frame.vamFrame, ...session.geometry(object), occluded: !!this.occluded, outside: false };
+        },
+      } as any);
     });
   }
   /** Out of the scene on this frame. The shape is kept faint until the page is loaded again. */

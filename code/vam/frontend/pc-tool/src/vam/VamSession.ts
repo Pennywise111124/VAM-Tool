@@ -307,12 +307,16 @@ export default class VamSession {
     shapeOf(box: Box) {
         return toKeyframe(this.numberOf((box as any).frame), box, [0, 0, 0]);
     }
-    /** What a computed box is compared with: as it was when it stopped being a key frame, or as the server worked it out */
-    origin(box: Box): IKeyframe | undefined {
+    /** The box the server worked out for this frame, if it has one */
+    served(box: Box): IKeyframe | undefined {
         const frame = this.numberOf((box as any).frame);
         const label = this.labels.find((e) => e.track === box.userData.trackId);
         const computed = label?.computed.find((e) => e.frame === frame);
-        return box.userData.dropped || (computed && { ...computed, size: computed.size || label!.size });
+        return computed && { ...computed, size: computed.size || label!.size };
+    }
+    /** What a computed box is compared with: as it was when it stopped being a key frame, or as the server worked it out */
+    origin(box: Box): IKeyframe | undefined {
+        return box.userData.dropped || this.served(box);
     }
     /** True when nobody moved the box after the server worked it out or after it stopped being a key frame */
     isComputed(box: Box) {

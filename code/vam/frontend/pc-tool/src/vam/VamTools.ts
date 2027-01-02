@@ -296,10 +296,33 @@ export default class VamTools implements Notes {
         const box = this.box as Box;
         const { computed, occluded, values } = box.userData;
         if (computed) return this.group(() => this.setData([box], { computed: false }));
+        const { session } = this;
+        const served = () => session.served(box);
+        const position = box.position.clone();
         return this.group(() => {
-            // Nothing moves now. A save puts the computed box here, and undo needs to know what was before.
-            this.editor.cmdManager.execute('update-transform', { object: box, transform: { position: box.position.clone() } });
-            this.setData([box], { computed: true, dropped: this.session.shapeOf(box), occluded, values } as any);
+            // The box goes where the server has it computed. Without that nothing moves until a save puts it there.
+            // Redo asks again, because a save in between may have brought a new one.
+            this.editor.cmdManager.execute('update-transform', {
+                object: box,
+                get transform() {
+                    const shape = served();
+                    return shape ? transformOf(shape) : { position };
+                },
+            });
+            this.setData([box], {
+                computed: true,
+                get occluded() {
+                    return (served() || { occluded }).occluded;
+                },
+                get values() {
+                    const shape = served();
+                    return shape ? { ...shape.attributes } : values;
+                },
+                // As the box stands now, so the rounding of a turn does not look like a move.
+                get dropped() {
+                    return { ...session.shapeOf(box), occluded: !!this.occluded };
+                },
+            } as any);
         });
     }
     /** Out of the scene on this frame. The box is kept grey until the page is loaded again. */
@@ -309,4 +332,14 @@ export default class VamTools implements Notes {
         const outside = !box.userData.outside;
         return this.group(() => this.setData([box], { outside, computed: false, ...(outside ? { occluded: false } : {}) }));
     }
+}
+
+/** A box of the server as the command that moves a box takes it */
+function transformOf({ center, rotation, size }: NonNullable<ReturnType<VamSession['served']>>) {
+    const [w, x, y, z] = rotation as number[];
+    return {
+        position: new THREE.Vector3().fromArray(center as number[]),
+        rotation: new THREE.Euler().setFromQuaternion(new THREE.Quaternion(x, y, z, w)),
+        scale: new THREE.Vector3().fromArray(size as number[]),
+    };
 }

@@ -337,10 +337,13 @@ export default class VamSession {
     } as any;
     return shape;
   }
+  /** The shape the server worked out for this frame, if it has one */
+  served(object: any): Keyframe | undefined {
+    return this.labelOf(object.userData.trackId, kindOf(object.className))?.computed.get(object.frame?.vamFrame);
+  }
   /** What a computed shape is compared with: as it was when it stopped being a key frame, or as the server worked it out */
   origin(object: any): Keyframe | undefined {
-    const label = this.labelOf(object.userData.trackId, kindOf(object.className));
-    return object.userData.dropped || label?.computed.get(object.frame?.vamFrame);
+    return object.userData.dropped || this.served(object);
   }
   /** True when nobody moved the box after the server worked it out or after it stopped being a key frame */
   isComputed(object: any) {

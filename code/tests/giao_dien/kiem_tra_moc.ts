@@ -65,7 +65,7 @@ function page(is3D: boolean, isNew = false) {
   };
   let group: any[] | undefined;
   const read = () => (is3D ? { position: box.position.clone() } : JSON.parse(JSON.stringify(box.attrs)));
-  const write = (e: any) => (is3D ? e.position && box.position.copy(e.position) : Object.assign(box.attrs, JSON.parse(JSON.stringify(e))));
+  const write = (e: any) => (is3D ? (e.position && box.position.copy(e.position), e.rotation && box.quaternion.setFromEuler(e.rotation), e.scale && box.scale.copy(e.scale)) : Object.assign(box.attrs, JSON.parse(JSON.stringify(e))));
   session.markFrames = () => {};
   session.editor.pc = { render() {}, selection: [] };
   session.editor.getCurrentFrame = () => frames[1];
@@ -81,8 +81,8 @@ function page(is3D: boolean, isNew = false) {
     execute(name: string, e: any) {
       if (name === 'update-transform') {
         const old = read();
-        const next = [e.transform || e.transforms].flat()[0];
-        return run(() => write(next), () => write(old), group);
+        // Lệnh thật đọc lại dữ liệu mỗi lần làm lại.
+        return run(() => write([e.transform || e.transforms].flat()[0]), () => write(old), group);
       }
       const old = Object.fromEntries(Object.keys(e.data).map((k) => [k, box.userData[k]]));
       run(() => Object.assign(box.userData, e.data), () => Object.assign(box.userData, old), group);
@@ -167,7 +167,7 @@ function page(is3D: boolean, isNew = false) {
   p.undo();
   check(`${name}: hoàn tác K sau khi lưu thì mốc về đúng chỗ cũ`, p.x() === 105 && p.sent().length === 1 && /^update .*105/.test(p.sent()[0]), [p.x(), p.sent()]);
   p.redo();
-  check(`${name}: làm lại K sau khi lưu thì không gửi gì`, !p.sent().length, p.sent());
+  check(`${name}: làm lại K sau khi lưu thì về chỗ máy chủ tính, không gửi gì`, !p.sent().length && p.x() === 140, [p.x(), p.sent()]);
 
   p = page(is3D);
   p.key();
@@ -175,7 +175,9 @@ function page(is3D: boolean, isNew = false) {
   p.key();
   p.move(300);
   p.key();
-  check(`${name}: hộp tự tính, K, kéo, K thì trả về tự tính`, !p.sent().length, p.sent());
+  check(`${name}: hộp tự tính, K, kéo, K thì về đúng chỗ máy chủ tính`, !p.sent().length && p.x() === 140, [p.x(), p.sent()]);
+  p.undo();
+  check(`${name}: hoàn tác K cuối thì trả lại chỗ vừa kéo`, p.x() === 300 && p.sent().length === 1 && /^update .*300/.test(p.sent()[0]), [p.x(), p.sent()]);
 
   p = page(is3D);
   p.key();
@@ -187,6 +189,19 @@ function page(is3D: boolean, isNew = false) {
   p.move(300);
   check(`${name}: đặt mốc bằng K, lưu, hoàn tác rồi kéo thì giữ chỗ vừa kéo`, p.sent().length === 1 && /^update .*300/.test(p.sent()[0]), p.sent());
 });
+// Xe nằm gần thẳng đứng: đổi qua góc Euler bị làm tròn, không được coi là đã dịch.
+{
+  const p = page(true);
+  p.key();
+  p.saved(140);
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (89.99 * Math.PI) / 180, Math.PI / 2));
+  p.session.labels[0].computed[0].rotation = [turn.w, turn.x, turn.y, turn.z];
+  p.box.quaternion.copy(turn);
+  p.key();
+  p.move(300);
+  p.key();
+  check('3D: góc gần thẳng đứng, K, kéo, K thì không thành mốc', !p.sent().length && p.x() === 140, p.sent());
+}
 failed.forEach((e) => console.log('HỎNG', e));
 console.log(`${passed}/${passed + failed.length} mục đạt`);
 process.exit(failed.length ? 1 : 0);
