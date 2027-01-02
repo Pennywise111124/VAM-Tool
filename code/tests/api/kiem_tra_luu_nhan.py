@@ -95,7 +95,8 @@ check("Việc 12 và 13 trên cùng dataId lưu đồng thời", (x[0], y[0]) ==
 s, b = call("GET", f"/vam/v1/tasks/{t13}/annotations/m17/mask", tok=R, plain=True); im = Image.open(io.BytesIO(b)); check("Đọc lại mặt nạ đúng từng byte, 96 pixel và lỗ 2×2", b == good and sum(1 for p in im.getdata() if p) == 96, hashlib.sha256(b).hexdigest()[:12])
 r = patch(t13, C, L13, v13, [mask(u["upload_id"])], "create-13"); check("Gửi lặp sau khi tệp đã dùng vẫn trả kết quả cũ", r[0] == 200 and r[1]["data"] == y[1]["data"]); expect("Người ngoài không đọc được mặt nạ", call("GET", f"/vam/v1/tasks/{t13}/annotations/m17/mask", tok=login("ngoai")), 403, "FORBIDDEN")
 expect("Không dùng lại tệp cho nhãn khác", patch(t13, C, L13, rev(t13), [mask(u["upload_id"], "m18") | {"track": "xe-18"}]), 422, "INVALID_LABEL")
-up2 = lambda: put(png(pix[1:]))[1]["data"]["upload_id"]; expect("Hai mặt nạ mới cho cùng một vật trong một gói", patch(t13, C, L13, rev(t13), [mask(up2(), "m20") | {"track": "xe-20"}, mask(up2(), "m21") | {"track": "xe-20"}]), 422, "INVALID_LABEL")
+up2 = lambda: put(png(pix[1:]))[1]["data"]["upload_id"]; old = up2(); sql(f"UPDATE vam_upload SET created_at=UTC_TIMESTAMP(6)-INTERVAL 25 HOUR WHERE id='{old}';"); expect("Tệp tải lên quá 24 giờ không gắn được vào nhãn", patch(t13, C, L13, rev(t13), [mask(old, "m19") | {"track": "xe-19"}]), 422, "INVALID_LABEL")
+expect("Hai mặt nạ mới cho cùng một vật trong một gói", patch(t13, C, L13, rev(t13), [mask(up2(), "m20") | {"track": "xe-20"}, mask(up2(), "m21") | {"track": "xe-20"}]), 422, "INVALID_LABEL")
 expect("Thay mặt nạ bằng xóa rồi tạo trong một gói", patch(t13, C, L13, rev(t13), [{"op": "delete", "scope": "object", "id": "m17", "base_rev": 1}, mask(up2(), "m17b")]), 200, "OK"); check("Chỉ còn mặt nạ mới", list(labels(t13, R)) == ["m17b"])
 
 print("-- Hộp 3D nghiêng")

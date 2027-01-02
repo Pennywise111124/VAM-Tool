@@ -337,12 +337,19 @@ export default class VamSession {
     } as any;
     return shape;
   }
-  /** True when the box on the screen is still the one the server worked out */
+  /** The shape the server worked out for this frame, if it has one */
+  served(object: any): Keyframe | undefined {
+    return this.labelOf(object.userData.trackId, kindOf(object.className))?.computed.get(object.frame?.vamFrame);
+  }
+  /** What a computed shape is compared with: as it was when it stopped being a key frame, or as the server worked it out */
+  origin(object: any): Keyframe | undefined {
+    return object.userData.dropped || this.served(object);
+  }
+  /** True when nobody moved the box after the server worked it out or after it stopped being a key frame */
   isComputed(object: any) {
     if (!object.userData.computed) return false;
-    const label = this.labelOf(object.userData.trackId, kindOf(object.className));
-    const computed = label?.computed.get(object.frame?.vamFrame);
-    return !computed || this.toKeyframe(object, label!.kind, object.frame, computed) === computed;
+    const origin = this.origin(object);
+    return !origin || this.toKeyframe(object, kindOf(object.className) as ImageKind, object.frame, origin) === origin;
   }
   /** After a save the boxes between the key frames are new, and some of them may have become key frames. */
   private async refreshComputed() {
@@ -367,13 +374,18 @@ export default class VamSession {
           return;
         }
         if (!object.userData.computed) return;
-        const old = before.get(label.id)?.computed.get(now);
+        const { dropped } = object.userData;
+        const old = dropped || before.get(label.id)?.computed.get(now);
+        const moved = !!old && this.toKeyframe(object, label.kind, frame, old) !== old;
+        // It stopped being a key frame while the save was on its way, and the next save tells the server.
+        if (keyframe && dropped && !moved) return;
         if (keyframe) object.userData.computed = false;
         // Somebody may have moved it while the save was on its way.
-        else if (old && this.toKeyframe(object, label.kind, frame, old) !== old) return;
+        else if (moved) return;
         else if (computed) {
           object.setAttrs(toAttrs(label.kind, computed));
           Object.assign(object.userData, { occluded: computed.occluded, values: { ...computed.attributes }, z: computed.z || 0 });
+          delete object.userData.dropped;
         } else {
           gone.push({ object, frame });
           return;
@@ -457,11 +469,8 @@ export default class VamSession {
         if (!object.userData.computed) {
           const keyframe = this.toKeyframe(object, kind, frame, before || computed);
           track.frames.set(now, keyframe);
-        } else if (before) track.removed.push(now);
-        else if (computed) {
-          const keyframe = this.toKeyframe(object, kind, frame, computed);
-          if (keyframe !== computed) track.frames.set(now, keyframe);
-        }
+        } else if (!this.isComputed(object)) track.frames.set(now, this.toKeyframe(object, kind, frame, before || computed));
+        else if (before) track.removed.push(now);
       });
     });
 

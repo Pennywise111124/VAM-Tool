@@ -83,6 +83,10 @@ export default class VamTools implements Notes {
                 })),
         );
     }
+    /** Like items, but a computed box that a person moved since the last save counts as drawn. */
+    private drawn(track?: string): IItem[] {
+        return this.items(track).map((e) => ({ ...e, computed: e.computed && this.session.isComputed(e.box) }));
+    }
 
     /** Frames where a person decided the box of the object */
     keyframes(track = '') {
@@ -125,11 +129,11 @@ export default class VamTools implements Notes {
             case 'merge':
                 if (!other) return '';
                 if (other === track) return 'Select two different objects';
-                return mergeProblem(this.items(track), this.items(other));
+                return mergeProblem(this.drawn(track), this.drawn(other));
             case 'split':
                 return splitProblem(this.items(track), this.now);
             case 'outside':
-                return box.userData.outside ? '' : outsideProblem(this.items(track), 'box3d', this.now);
+                return box.userData.outside ? '' : outsideProblem(this.drawn(track), 'box3d', this.now);
             case 'keyframe':
                 return keyframeProblem(this.items(track), 'box3d', this.now);
             case 'occluded':
@@ -149,6 +153,8 @@ export default class VamTools implements Notes {
         return true;
     }
     private setData(objects: Box[], data: IUserData) {
+        // A computed box remembers where the server put it. Another track, or a save before an undo, would lose that.
+        objects.forEach((e) => e.userData.computed && (e.userData.dropped = this.session.origin(e)));
         if (objects.length) this.editor.cmdManager.execute('update-object-user-data', { objects, data });
     }
     private drop(items: IItem[]) {
@@ -244,9 +250,10 @@ export default class VamTools implements Notes {
         if (!other || !this.ready('merge', other)) return false;
         const { editor } = this;
         const { trackId, trackName, classId, classType } = editor.getObjectUserData(this.box!);
-        const [own, taken] = [this.items(trackId), this.items(other)];
+        const [own, taken] = [this.drawn(trackId), this.drawn(other)];
         const extra = redundant(own, taken);
-        const moved = taken.filter((e) => !extra.includes(e)).map((e) => e.box);
+        const rest = taken.filter((e) => !extra.includes(e));
+        const moved = rest.map((e) => e.box);
         const done = this.group(() => {
             this.drop(extra);
             this.setData(moved, { trackId, trackName, classId, classType, ...this.about(trackId as string) } as any);
@@ -265,7 +272,7 @@ export default class VamTools implements Notes {
         if (!this.ready('split')) return false;
         const { editor, now } = this;
         const { trackId, classId, classType } = editor.getObjectUserData(this.box!);
-        const later = this.items(trackId).filter((e) => e.frame >= now);
+        const later = this.drawn(trackId).filter((e) => e.frame >= now);
         const fresh = { trackId: editor.createTrackId(), trackName: editor.getId(), classId, classType };
         const done = this.group(() => {
             editor.cmdManager.execute('add-track', { ...fresh });
@@ -287,7 +294,36 @@ export default class VamTools implements Notes {
     toggleKeyframe() {
         if (!this.ready('keyframe')) return false;
         const box = this.box as Box;
-        return this.group(() => this.setData([box], { computed: !box.userData.computed }));
+        const { computed, occluded, values } = box.userData;
+        if (computed) return this.group(() => this.setData([box], { computed: false }));
+        const { session } = this;
+        const served = () => session.served(box);
+        const position = box.position.clone();
+        return this.group(() => {
+            // The box goes where the server has it computed. Without that nothing moves until a save puts it there.
+            // Redo asks again, because a save in between may have brought a new one.
+            this.editor.cmdManager.execute('update-transform', {
+                object: box,
+                get transform() {
+                    const shape = served();
+                    return shape ? transformOf(shape) : { position };
+                },
+            });
+            this.setData([box], {
+                computed: true,
+                get occluded() {
+                    return (served() || { occluded }).occluded;
+                },
+                get values() {
+                    const shape = served();
+                    return shape ? { ...shape.attributes } : values;
+                },
+                // As the box stands now, so the rounding of a turn does not look like a move.
+                get dropped() {
+                    return { ...session.shapeOf(box), occluded: !!this.occluded };
+                },
+            } as any);
+        });
     }
     /** Out of the scene on this frame. The box is kept grey until the page is loaded again. */
     toggleOutside() {
@@ -296,4 +332,14 @@ export default class VamTools implements Notes {
         const outside = !box.userData.outside;
         return this.group(() => this.setData([box], { outside, computed: false, ...(outside ? { occluded: false } : {}) }));
     }
+}
+
+/** A box of the server as the command that moves a box takes it */
+function transformOf({ center, rotation, size }: NonNullable<ReturnType<VamSession['served']>>) {
+    const [w, x, y, z] = rotation as number[];
+    return {
+        position: new THREE.Vector3().fromArray(center as number[]),
+        rotation: new THREE.Euler().setFromQuaternion(new THREE.Quaternion(x, y, z, w)),
+        scale: new THREE.Vector3().fromArray(size as number[]),
+    };
 }

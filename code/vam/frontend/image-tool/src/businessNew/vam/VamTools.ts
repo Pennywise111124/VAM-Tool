@@ -2,7 +2,7 @@ import { cloneDeep } from 'lodash';
 import { AnnotateObject, Event, IFrame, IUserData, MsgType, Polygon, Tag, utils } from 'image-editor';
 import type Editor from '../common/Editor';
 import type VamSession from './VamSession';
-import { IMAGE_KINDS, ImageKind, areaOf, hits, kindOf, simplified, slicePolygon } from '../../../../shared/shapes';
+import { IMAGE_KINDS, ImageKind, areaOf, hits, kindOf, simplified, slicePolygon, toAttrs } from '../../../../shared/shapes';
 import { LOCKED, Locks } from '../../../../shared/locks';
 import { FOLLOWING, ONE_FRAME, TrackItem, deletion, keyframeProblem, mergeProblem, outsideProblem, redundant, splitProblem } from '../../../../shared/tracks';
 import { Definition, Note, Notes, carried, clampOrder, leave, raised, regroup } from '../../../../shared/attributes';
@@ -85,6 +85,18 @@ export default class VamTools implements Notes {
     });
     return items;
   }
+  /** Like items, but a computed shape that a person moved since the last save counts as drawn. */
+  private drawn(track: string): IItem[] {
+    return this.items(track).map((e) => ({ ...e, computed: e.computed && this.untouched(e.object) }));
+  }
+  private untouched(object: AnnotateObject) {
+    try {
+      return this.session.isComputed(object);
+    } catch {
+      // The server never gives a shape that cannot be saved, so a person moved it there.
+      return false;
+    }
+  }
 
   /** Frames where a person decided the box of the object */
   keyframes(track = '') {
@@ -135,12 +147,12 @@ export default class VamTools implements Notes {
       case 'merge':
         if (!other) return '';
         if (other === this.track) return 'Select two different objects';
-        return mergeProblem(items, this.items(other)) || this.unfit(selection[0], [...items, ...this.items(other)]);
+        return mergeProblem(this.drawn(this.track), this.drawn(other)) || this.unfit(selection[0], [...items, ...this.items(other)]);
       case 'split':
         return splitProblem(items, now);
       case 'outside':
         if (selection[0].userData.outside) return '';
-        return outsideProblem(items, kindOf(selection[0].className) as string, now);
+        return outsideProblem(this.drawn(this.track), kindOf(selection[0].className) as string, now);
       case 'keyframe':
         if (kindOf(selection[0].className) === 'tag2d') return 'A frame tag belongs to its own frame';
         return keyframeProblem(items, kindOf(selection[0].className) as string, now);
@@ -179,6 +191,8 @@ export default class VamTools implements Notes {
     return true;
   }
   private setData(objects: AnnotateObject[], data: IUserData) {
+    // A computed shape remembers where the server put it. Another track, or a save before an undo, would lose that.
+    objects.forEach((e) => (e.userData as any).computed && ((e.userData as any).dropped = this.session.origin(e)));
     if (objects.length) this.editor.cmdManager.execute('update-user-data', { objects, data });
   }
   private drop(items: IItem[]) {
@@ -324,9 +338,10 @@ export default class VamTools implements Notes {
     if (!other || !this.ready('merge', other)) return false;
     const { editor, track } = this;
     const { classId, classType, trackName } = editor.getUserData(this.chosen[0]);
-    const [own, taken] = [this.items(track), this.items(other)];
+    const [own, taken] = [this.drawn(track), this.drawn(other)];
     const extra = redundant(own, taken);
-    const moved = taken.filter((e) => !extra.includes(e)).map((e) => e.object);
+    const rest = taken.filter((e) => !extra.includes(e));
+    const moved = rest.map((e) => e.object);
     const done = this.group(() => {
       this.drop(extra);
       this.setData(moved, { trackId: track, trackName, classId, classType, ...this.about(track) } as any);
@@ -347,7 +362,7 @@ export default class VamTools implements Notes {
     const { editor, track } = this;
     const now = this.frame.vamFrame;
     const { classId, classType } = editor.getUserData(this.chosen[0]);
-    const later = this.items(track).filter((e) => e.frame >= now);
+    const later = this.drawn(track).filter((e) => e.frame >= now);
     const fresh = { trackId: utils.createTrackId(), trackName: editor.getId(), classId, classType };
     const done = this.group(() => {
       editor.cmdManager.execute('add-track', [{ ...fresh }] as any);
@@ -370,7 +385,41 @@ export default class VamTools implements Notes {
   toggleKeyframe() {
     if (!this.ready('keyframe')) return false;
     const [object] = this.chosen;
-    return this.group(() => this.setData([object], { computed: !object.userData.computed } as any));
+    const { computed, occluded, values, z } = object.userData as any;
+    if (computed) return this.group(() => this.setData([object], { computed: false } as any));
+    const attrs = object.attrs as any;
+    const now: any = {};
+    ['x', 'y', 'width', 'height', 'rotation', 'points', 'innerPoints'].filter((e) => e in attrs).forEach((e) => (now[e] = cloneDeep(attrs[e])));
+    const { session, frame } = this;
+    const served = () => session.served(object);
+    return this.group(() => {
+      // The shape goes where the server has it computed. Without that nothing moves until a save puts it there.
+      // Redo asks again, because a save in between may have brought a new one.
+      this.editor.cmdManager.execute('update-transform', {
+        objects: [object],
+        get transforms() {
+          const shape = served();
+          return [{ ...cloneDeep(now), ...(shape && toAttrs(kindOf(object.className) as ImageKind, shape)) }];
+        },
+      } as any);
+      this.setData([object], {
+        computed: true,
+        get occluded() {
+          return (served() || { occluded }).occluded;
+        },
+        get values() {
+          const shape = served();
+          return shape ? { ...shape.attributes } : values;
+        },
+        get z() {
+          const shape = served();
+          return shape ? shape.z || 0 : z;
+        },
+        get dropped() {
+          return { frame: frame.vamFrame, ...session.geometry(object), occluded: !!this.occluded, outside: false };
+        },
+      } as any);
+    });
   }
   /** Out of the scene on this frame. The shape is kept faint until the page is loaded again. */
   toggleOutside() {

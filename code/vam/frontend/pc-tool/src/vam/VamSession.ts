@@ -303,13 +303,26 @@ export default class VamSession {
         const at = (e: IKeyframe) => e.frame === this.numberOf(frame);
         return label.keyframes.find(at) || label.computed.find(at);
     }
-    /** True when the box on the screen is still the one the server worked out */
-    isComputed(box: Box) {
-        if (!box.userData.computed) return false;
+    /** The box as it is now. It has its own size, so it does not need the one of the track. */
+    shapeOf(box: Box) {
+        return toKeyframe(this.numberOf((box as any).frame), box, [0, 0, 0]);
+    }
+    /** The box the server worked out for this frame, if it has one */
+    served(box: Box): IKeyframe | undefined {
         const frame = this.numberOf((box as any).frame);
         const label = this.labels.find((e) => e.track === box.userData.trackId);
         const computed = label?.computed.find((e) => e.frame === frame);
-        return !computed || toKeyframe(frame, box, label!.size, computed) === computed;
+        return computed && { ...computed, size: computed.size || label!.size };
+    }
+    /** What a computed box is compared with: as it was when it stopped being a key frame, or as the server worked it out */
+    origin(box: Box): IKeyframe | undefined {
+        return box.userData.dropped || this.served(box);
+    }
+    /** True when nobody moved the box after the server worked it out or after it stopped being a key frame */
+    isComputed(box: Box) {
+        if (!box.userData.computed) return false;
+        const origin = this.origin(box);
+        return !origin || toKeyframe(origin.frame, box, [], origin) === origin;
     }
     /** After a save the boxes between the key frames are new, and some of them may have become key frames. */
     private refreshComputed(before: ILabel[]) {
@@ -332,20 +345,26 @@ export default class VamSession {
                     if (!keyframe || keyframe.outside || !like) return;
                     const created = new Box();
                     created.userData = JSON.parse(JSON.stringify({ ...like.userData, id: created.uuid, backId: '', pointN: 0 }));
-                    Object.assign(created.userData, { occluded: keyframe.occluded, outside: false, computed: !isKey, values: { ...keyframe.attributes } });
+                    Object.assign(created.userData, { occluded: keyframe.occluded, outside: false, computed: !isKey, dropped: undefined, values: { ...keyframe.attributes } });
                     place(created, keyframe, label.size);
                     fresh.push(created);
                     return;
                 }
                 if (!box.userData.computed) return;
                 const old = before.find((e) => e.id === label.id)?.computed.find((e) => e.frame === now);
+                const { dropped } = box.userData;
+                const from = dropped || old;
+                const moved = !!from && toKeyframe(now, box, label.size, from) !== from;
+                // It stopped being a key frame while the save was on its way, and the next save tells the server.
+                if (isKey && dropped && !moved) return;
                 if (isKey) box.userData.computed = false;
                 // Somebody may have moved it while the save was on its way.
-                else if (old && toKeyframe(now, box, label.size, old) !== old) return;
+                else if (moved) return;
                 else if (keyframe) {
                     place(box, keyframe, label.size);
                     box.userData.occluded = keyframe.occluded;
                     box.userData.values = { ...keyframe.attributes };
+                    delete box.userData.dropped;
                 } else {
                     gone.push(box);
                     return;

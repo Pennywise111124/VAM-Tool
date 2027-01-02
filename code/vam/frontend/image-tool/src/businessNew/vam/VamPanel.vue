@@ -344,7 +344,7 @@
     if (obj.shape) return editor.vam!.tools.delete([obj.key]);
     pick(obj);
     await nextTick();
-    props.mask.remove();
+    props.mask.remove([obj.key]);
   }
   async function jump(issue:any) {
     if (editor.vam?.maskInProgress || editor.bsState.doing.saving) return;

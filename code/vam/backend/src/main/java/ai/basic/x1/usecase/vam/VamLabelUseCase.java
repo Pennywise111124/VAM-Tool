@@ -10,6 +10,7 @@ import ai.basic.x1.usecase.exception.UsecaseCode;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -88,6 +89,8 @@ public class VamLabelUseCase {
     private VamMapUseCase map;
     @Autowired
     private VamTrackLinkUseCase trackLinks;
+    @Value("${vam.upload.keep-hours}")
+    private int keepHours;
 
     /**
      * A label while a request is being applied
@@ -479,8 +482,10 @@ public class VamLabelUseCase {
         only(id, data, List.of("camera", "width", "height", "upload_id", "attributes", "group", "z"));
         var frame = frameInTask(task, id, op.getFrame());
         var size = imageSize(task, id, frame, data.get("camera"));
-        var uploads = jdbc.queryForList("SELECT * FROM vam_upload WHERE id = :i AND task_id = :t AND owner = :u AND session_ref = :s AND used_at IS NULL FOR UPDATE",
-                Map.of("i", String.valueOf(data.get("upload_id")), "t", task.getId(), "u", userId, "s", sessionRef));
+        var uploads = jdbc.queryForList("SELECT * FROM vam_upload WHERE id = :i AND task_id = :t AND owner = :u AND session_ref = :s AND used_at IS NULL " +
+                        // An older file may be on its way out of the storage.
+                        "AND created_at >= UTC_TIMESTAMP(6) - INTERVAL :h HOUR FOR UPDATE",
+                Map.of("i", String.valueOf(data.get("upload_id")), "t", task.getId(), "u", userId, "s", sessionRef, "h", keepHours));
         if (uploads.isEmpty()) {
             throw invalid(id, "upload_id", frame, "The uploaded file was not found or is already used");
         }

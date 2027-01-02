@@ -15,7 +15,7 @@
 
 | Công cụ | Quy tắc | Trường hợp thử |
 |---|---|---|
-| Đa giác | Ít nhất 3 đỉnh phân biệt. Bấm lại điểm đầu, bấm đúp hoặc Enter để khép, báo cạnh tự cắt | Di chuyển một đỉnh rồi hoàn tác, đỉnh khác không đổi |
+| Đa giác | Ít nhất 3 đỉnh phân biệt. Bấm lại điểm đầu, bấm đúp hoặc Enter để khép, báo cạnh tự cắt. Ở trang mặt nạ, còn điểm vẽ dở thì chưa đổi công cụ, chọn, tạo, xóa mặt nạ hay làm lại được | Di chuyển một đỉnh rồi hoàn tác, đỉnh khác không đổi |
 | Cọ và tẩy | Cọ tròn hoặc vuông, vòng cỡ cọ đi theo chuột. Vẽ lên mặt nạ độ phân giải gốc, giữ lỗ và nhiều vùng rời của cùng cá thể. Có thể chọn cho nét mới thay phần chồng lên mặt nạ khác, trừ mặt nạ bị khóa | Tô hình vuông 10×10, tẩy vùng trong 2×2. Còn 96 pixel khi dùng mẫu nhị phân thẳng hàng |
 | Gợi ý, chưa có | Hiện lớp nháp riêng. Nhận thì tạo thay đổi, Esc hủy | Tắt AI vẫn dùng đa giác, cọ và tẩy |
 | Xóa | Track xóa ở mọi khung, Shape và mặt nạ xóa ở khung đang mở. Luôn hỏi trước, báo số khung | Hoàn tác một bước thì hình về đủ mọi khung |
@@ -48,4 +48,4 @@ Nút cuối cột trái có độ sáng, tương phản, làm mượt ảnh, đ�
 
 Ở việc mới, track có mặt từ mốc đầu tới khi đánh dấu ra khỏi cảnh. Trước mốc đầu không có hộp. Việc ở chế độ `manual` chỉ hiện hộp tại mốc. Chuyển khung thì phần mềm tự lưu để các khung khác cập nhật ngay, trừ khi lần lưu đó xóa cả vật hoặc vẽ lại khung đã xóa vì cần người gán xác nhận. Chỉnh một hộp được tính sẽ tạo mốc mới. Phím O đánh dấu bị che và giữ hộp. Shift+O đánh dấu ra khỏi cảnh đến mốc hiện tiếp theo.
 
-Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Dấu loại theo khung chỉ còn trong dữ liệu cũ hoặc dữ liệu nhập, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).
+Delete xóa track ở mọi khung, hoặc xóa Shape ở khung của nó, luôn hỏi trước và hoàn tác được. Khung không thấy vật thì đánh dấu ra khỏi cảnh, không xóa riêng khung. Phím K bỏ mốc có mốc liền trước ở trong cảnh và cho phép tính lại. Kéo hộp sau khi bấm K thì giữ chỗ vừa kéo làm mốc. Gộp và tách coi hộp được tính mà người gán vừa kéo là mốc. Dấu loại theo khung có từ dữ liệu cũ, dữ liệu nhập hoặc khi tách vật, gỡ bằng cách xác nhận vẽ lại. Xem [mẫu và quy tắc khôi phục](../03_Data/09_Du_lieu.md).

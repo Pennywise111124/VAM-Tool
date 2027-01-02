@@ -153,6 +153,16 @@ def state(tok):
     return rev(task), labels(task, tok), read(task, "events", tok)
 
 
+def ready():
+    """Đợi backend của đích trả lời sau khi được bật lại."""
+    for _ in range(120):
+        try:
+            if call("GET", "/vam/v1/projects")[0] == 401: return True
+        except (OSError, ValueError): pass
+        time.sleep(1)
+    return False
+
+
 def restore(overwrite=False):
     start = time.monotonic()
     run("khoi-phuc", path, dest, *(["--ghi-de"] if overwrite else []))
@@ -242,6 +252,12 @@ need("Token cũ vẫn dùng được ở nguồn", call("GET", "/vam/v1/projects
 
 try:
     chung.BASE, chung.DB = URL.rstrip("/"), target_db
+    # Chỉ MySQL được cài lại, kho tệp còn dữ liệu của bản cũ.
+    store, old_file = target["minio"]["Id"], "/bitnami/minio/data/xtreme1/tc46-ban-cu"
+    shell = lambda script: subprocess.run(["docker", "exec", store, "sh", "-c", script]).returncode
+    need("Đặt tệp của bản cũ vào kho đích", shell(f"mkdir {old_file} && echo x > {old_file}/xl.meta") == 0)
+    run("khoi-phuc", path, dest, error="1 tệp trong kho")
+    need("Từ chối thì giữ nguyên tệp của bản cũ", shell(f"test -f {old_file}/xl.meta && rm -r {old_file}") == 0)
     a, m, restored = restore()
     lease = lock(task, a, "dich")[1]["data"]["lease_id"]
     try:
@@ -252,6 +268,21 @@ try:
     old = counts()
     run("khoi-phuc", path, dest, error="tài khoản")
     need("Không ghi đè, giữ nguyên dữ liệu đích", counts() == old and state(a) == changed and sample(m) == before)
+    # Nạp được hết nhưng so không khớp, là lỗi muộn nhất trước khi thay dữ liệu.
+    bad = Path(shutil.copytree(path, work / "ban-loi"))
+    wrong = json.loads((bad / "manifest.json").read_text(encoding="utf-8"))
+    wrong["files"]["digest"] = "0" * 64
+    (bad / "manifest.json").write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
+    same = lambda: counts() == old and state(a) == changed and sample(m) == before
+    run("khoi-phuc", bad, dest, "--ghi-de", error="Kho tệp sau khi nạp khác")
+    need("Khôi phục lỗi giữa chừng thì dữ liệu đích còn nguyên, backend chạy lại", ready() and same())
+    # Lần trước bị ngắt khi đã tráo kho tệp mà chưa tráo cơ sở dữ liệu.
+    sql("CREATE DATABASE xtreme1_moi; CREATE TABLE xtreme1_moi.t (i INT);")
+    need("Dựng cảnh bị ngắt giữa lúc thay", shell("cd /bitnami/minio/data && mv xtreme1 xtreme1_cu && mkdir xtreme1") == 0)
+    run("khoi-phuc", path, dest, error="phần dở của lần khôi phục bị ngắt")
+    run("khoi-phuc", bad, dest, "--ghi-de", error="Kho tệp sau khi nạp khác")
+    need("Lần chạy sau trả lại kho tệp cũ", ready() and same())
+    need("Không để lại chỗ tạm", sql("SHOW DATABASES LIKE 'xtreme1\\_%';") == "" and shell("ls -d /bitnami/minio/data/xtreme1_*") != 0)
     chung.BASE, chung.DB = BASE, DB
     need("Ghi đích không ảnh hưởng nguồn", state(A) == latest and sample(M) == before)
     need("Vẫn đúng bộ đích", all(target[k]["Id"] == v["Id"] for k, v in machine(dest).items()))

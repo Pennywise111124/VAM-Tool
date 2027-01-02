@@ -10,6 +10,12 @@
 
 `kiem_tra_luoi.ts` kiểm tra phần tính của trang lưới ảnh nhỏ theo lớp: mã việc trên đường dẫn, mốc được chọn và vùng cắt.
 
+`kiem_tra_gop.ts` kiểm tra nút gộp và nút tách vật của trang 2D và 3D khi có hộp tự tính vừa bị kéo mà chưa lưu. Bài này cần thêm `vue@3.2`, `lodash@4`, `three@0.137` và `splaytree@3`.
+
+`kiem_tra_moc.ts` kiểm tra phím K, kéo hộp, hoàn tác và làm lại trước khi lưu, với `VamSession` và `VamTools` thật của trang 2D và 3D, lịch sử lệnh là bản giả. Bài này cần thêm các gói như bài gộp.
+
+`kiem_tra_nhap.ts` kiểm tra chữ góp ý chưa gửi được giữ riêng cho từng người trên cùng một tab. Bài này cần thêm `vue@3.2`.
+
 Chạy từ thư mục `code`, cần Docker:
 
 ```powershell

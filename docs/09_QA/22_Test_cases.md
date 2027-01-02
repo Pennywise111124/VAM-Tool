@@ -130,7 +130,7 @@ Mỗi lượt dùng bản sao dữ liệu có thể khôi phục. Ghi mã lần 
 
 **Đạt khi** — 100% nhãn hợp lệ, track và quan hệ làn giữ nguyên. Cờ cùng đúng được nhập thành outside=true, occluded=false kèm cảnh báo ghi giá trị cũ, mã vật và khung. PATCH trực tiếp bị từ chối với 422, không tăng phiên bản. Cả hai track giữ đúng các mốc 40, 42, 43, đủ hai cờ ở mỗi mốc. Ở chế độ gán tay, khung 41 báo “Chưa gán”, không vẽ hộp và không tự tạo mốc khi mở lại.
 
-**Thử thêm trên bản sao của cả hai track.** Tạo thủ công một mốc tại 41, lưu, rồi xóa riêng 41 bằng API với `scope=frame`. Xuất và nhập lại sang dự án trống. Kiểm tra `excluded_frames=[41]`, hai mốc 40 và 42 giữ nguyên hình học, 42 vẫn bị che, 43 vẫn outside. Thử hoàn tác trên bản làm việc còn lịch sử và xác nhận khôi phục đúng hình học, cờ và mảng loại rỗng. Gói có cùng khung trong cả hai danh sách phải bị từ chối.
+**Thử thêm trên bản sao của cả hai track.** Tạo thủ công một mốc tại 41, lưu, rồi xóa riêng 41 bằng API với `scope=frame`. Xuất và nhập lại sang dự án trống. Kiểm tra `excluded_frames=[41]`, hai mốc 40 và 42 giữ nguyên hình học, 42 vẫn bị che, 43 vẫn outside. Thử hoàn tác trên bản làm việc còn lịch sử và xác nhận khôi phục đúng hình học, cờ và mảng loại rỗng. Gói có cùng khung trong cả hai danh sách phải bị từ chối. Gói thiếu khung trong `frames.jsonl`, ghi một khung hai lần hoặc trùng mã việc trả 400.
 
 <a id="tc-13"></a>
 
@@ -318,7 +318,7 @@ Mỗi lượt dùng bản sao dữ liệu có thể khôi phục. Ghi mã lần 
 
 **Đạt khi** — Góc đi qua ±180°. Không sinh hộp ở khung 43–45 và giữ đúng mã khi xuất hiện lại ở 46.
 
-**Thử lại sau khi bật nội suy.** Với mốc 40 và 42 cách đều thời gian và không có dấu xóa, 41 có hộp nội suy (x=98 px trên ảnh). Xóa riêng 41, tính lại toàn track, chạy gợi ý theo lô và nhập lại gói. Khung 41 vẫn trống, có dấu loại và giữ nguyên mốc hai bên. Trong bản đối chứng, tạo mốc tay 41 rồi bỏ mốc bằng K. Khung 41 được tính lại vì không có dấu xóa. Thử thêm thời điểm lệch trong mục 09, x phải bằng 97 px. Chạy cả hai loại hộp.
+**Thử lại sau khi bật nội suy.** Với mốc 40 và 42 cách đều thời gian và không có dấu xóa, 41 có hộp nội suy (x=98 px trên ảnh). Xóa riêng 41, tính lại toàn track, chạy gợi ý theo lô và nhập lại gói. Khung 41 vẫn trống, có dấu loại và giữ nguyên mốc hai bên. Trong bản đối chứng, tạo mốc tay 41 rồi bỏ mốc bằng K. Khung 41 được tính lại vì không có dấu xóa. Làm lại, bấm K rồi kéo hộp trước khi lưu: 41 là mốc ở chỗ vừa kéo, hoàn tác và làm lại từng bước vẫn đúng. Thử thêm thời điểm lệch trong mục 09, x phải bằng 97 px. Chạy cả hai loại hộp.
 
 Thử mốc giữa có hình học khác đường nội suy với các mốc 40, 42, 44. Ghi lại hình ở 41 và 43, xóa 42. Sau tính lại, 42 trống, 41 và 43 có hình như trước, hoàn tác khôi phục đúng tập mốc ban đầu. Đặt hai hướng tương đương q và −q ở hai đầu trong hệ xe đứng yên, khung giữa phải giữ nguyên độ nghiêng và không có giá trị vô định.
 
@@ -495,6 +495,8 @@ Lớp thuộc về cả track, nên đổi lớp luôn áp dụng cho mọi khun
 3. **Đối chiếu** — Mô phỏng mất máy bằng một máy thử trống, không xóa máy đang dùng. So nhãn, quyền và lịch sử.
 
 **Đạt khi** — Khôi phục trong tối đa 1 giờ và mất tối đa 24 giờ cập nhật theo NFR-05. Mọi nhãn, quyền, sự kiện có tại mốc sao lưu còn nguyên.
+
+**Thử thêm khi khôi phục không trọn.** Máy đích chỉ cài lại MySQL mà kho còn tệp cũ thì lệnh phải từ chối. Khôi phục lỗi hoặc bị ngắt trước khi thay xong thì dữ liệu máy đích còn nguyên.
 
 <a id="tc-47"></a>
 

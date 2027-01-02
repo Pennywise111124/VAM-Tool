@@ -45,11 +45,15 @@ Phím chính trên bản web, xem đủ bằng phím **?** trong trình vẽ:
 
 Khi bấm nút vẽ, chọn **Track** nếu theo dõi vật qua nhiều khung, **Shape** nếu chỉ vẽ ở một khung.
 
+**Vẽ đa giác cho mặt nạ.** Còn điểm đang vẽ dở thì chưa đổi công cụ, chọn, tạo, xóa mặt nạ hay làm lại được. Nhấn Enter để khép, cần ít nhất ba điểm, hoặc Ctrl+Z để bỏ từng điểm. Đóng trang lúc đó thì phần mềm hỏi trước.
+
 **Tự lưu.** Phần mềm tự lưu khi sang khung, và lưu mỗi phút một lần nếu còn thay đổi. Đang vẽ dở, đang kéo hoặc đang gõ thuộc tính thì chờ xong mới lưu. Xóa cả track thì phải bấm Save để xác nhận.
 
 **Settings.** Bấm nút Settings ở thanh trên hoặc F2 để tắt hoặc đổi thời gian tự lưu, chọn bước nhảy khung, tốc độ phát, giữ mức zoom, nội dung và cỡ chữ trên vật. Trang 2D và mặt nạ có thêm độ bão hòa màu. Các mục được nhớ trên máy đang dùng. Độ sáng, tương phản và cách tô màu vẫn ở nút View hoặc bánh răng của cột công cụ.
 
-**Khi chuyển khung.** Track hiện từ khung vẽ đầu tiên tới trước khung đánh dấu ra khỏi cảnh, trừ những khung đã xóa riêng. Đánh dấu vật trở lại thì track hiện tiếp. Sửa hộp ở khung nào thì khung đó thành mốc và phần mềm tính các khung ở giữa. Dùng Shift+O ở khung mà xe đã ra khỏi cảnh, K để bỏ mốc và cho phép tính lại. O giữ hộp khi xe bị che. Delete xóa track ở mọi khung, còn Shape chỉ có một khung. Cả hai đều hỏi trước và hoàn tác được bằng Ctrl+Z.
+**Khi chuyển khung.** Track hiện từ khung vẽ đầu tiên tới trước khung đánh dấu ra khỏi cảnh, trừ những khung đã xóa riêng. Đánh dấu vật trở lại thì track hiện tiếp. Sửa hộp ở khung nào thì khung đó thành mốc và phần mềm tính các khung ở giữa. Dùng Shift+O ở khung mà xe đã ra khỏi cảnh, K để bỏ mốc và cho phép tính lại, kéo hộp sau khi bấm K thì khung đó lại thành mốc ở chỗ vừa kéo. O giữ hộp khi xe bị che. Delete xóa track ở mọi khung, còn Shape chỉ có một khung. Cả hai đều hỏi trước và hoàn tác được bằng Ctrl+Z.
+
+**Khi gộp và tách.** Hộp tự tính vừa được kéo thì giữ như mốc, kể cả khi chưa lưu. Hai vật cùng có hình cùng loại do người sửa ở một khung thì không gộp được.
 
 **Thẻ trong Results.** Mỗi vật mở và đóng chi tiết riêng bằng mũi tên. Nút trên thẻ nào thì sửa vật của thẻ đó. Ẩn vật chỉ đổi cách hiển thị, không đổi nhãn.
 
@@ -76,7 +80,7 @@ Soát sai lớp nhanh hơn bằng nút **Labels by class** ở trang chi tiết 
 ## Khi gặp sự cố
 
 - Chỉ xem được thì kiểm tra vai, bước và người đang giữ khóa. Không mở thêm tab để cố ghi.
-- Mất mạng thì giữ tab, chờ kết nối rồi bấm lưu lại. Đóng hoặc tải lại tab trước khi báo đã lưu thì mất phần chưa lưu, vì phần mềm chưa giữ nháp trên máy.
+- Mất mạng thì giữ tab, chờ kết nối rồi bấm lưu lại. Đóng hoặc tải lại tab trước khi báo đã lưu thì mất nhãn chưa lưu, vì phần mềm chưa giữ nháp nhãn trên máy. Chữ góp ý và trả lời chưa gửi được giữ trong tab, riêng cho từng tài khoản.
 - Nếu có người lưu xen, trang chuyển sang chỉ xem và nêu lý do. Ghi lại phần của mình rồi tải lại trang. Chưa có màn hình so hai bản.
 - Khung không tải được thì trang ở lại khung cũ. Kiểm tra mạng rồi chuyển khung lại.
 - Gặp lỗi hoặc muốn đổi cách dùng thì gửi theo [hướng dẫn góp ý](../Gop_y.md): mã việc, khung, thời điểm, thao tác cuối và thông báo. Không gửi mật khẩu, ảnh có dữ liệu Waymo hoặc địa chỉ máy chung.

@@ -203,7 +203,7 @@ public class VamPackageUseCase {
             var manifest = manifest(files);
             var sequence = map(manifest.get("sequence"));
             var target = sequence(projectId, sequence, manifest.get("class_version"));
-            frames(files.get("frames.jsonl"), target);
+            var listed = frames(files.get("frames.jsonl"), target);
             for (var item : manifest.get("classes") == null ? List.<Map<String, Object>>of() : maps(manifest.get("classes"))) {
                 if (VamTagUseCase.KIND.equals(item.get("kinds"))) {
                     tags.merge(projectId, item.get("key"), item.get("name"));
@@ -217,16 +217,16 @@ public class VamPackageUseCase {
             var batches = new LinkedHashMap<Object, VamLabelUseCase.Batch>();
             for (var source : maps(manifest.get("tasks"))) {
                 var number = source.get("task");
+                if (events.containsKey(number) || skipped.contains(number)) {
+                    throw broken("The task " + number + " appears twice");
+                }
                 var part = labels.part(source.get("kind"));
                 if (!(KINDS.contains(source.get("kind")) || part != null && part.isReady()) || !(source.get("box_mode") == null || Set.of("manual", "interpolate").contains(source.get("box_mode")))) {
                     unsupported.add(result("task", number, "kind", source.get("kind"), "box_mode", source.get("box_mode"), "reason", "VAM cannot import this task type yet"));
                     skipped.add(number);
                     continue;
                 }
-                if (events.containsKey(number)) {
-                    throw broken("The task " + number + " appears twice");
-                }
-                var task = createTask(source, target);
+                var task = createTask(source, target, listed);
                 created.put(number, task);
                 events.put(number, tasks.event(task.getId(), userId, "import", null, "unassigned", "source task " + number + ", package " + digest, 1, null));
                 if (part != null) {
@@ -364,22 +364,35 @@ public class VamPackageUseCase {
         return rows.get(0);
     }
 
-    private void frames(byte[] file, Map<String, Object> target) {
+    /**
+     * The frames that the package lists, each of them known to the project with the same time
+     */
+    private Set<Object> frames(byte[] file, Map<String, Object> target) {
+        var listed = new HashSet<>();
         var known = new LinkedHashMap<Object, Object>();
         jdbc.queryForList("SELECT idx, timestamp_us FROM vam_frame WHERE sequence_id = :s", Map.of("s", target.get("id"))).forEach(row -> known.put(row.get("idx"), row.get("timestamp_us")));
         for (var frame : lines(file)) {
             if (known.get(frame.get("frame")) == null || (Long) known.get(frame.get("frame")) != ((Number) frame.get("timestamp_us")).longValue()) {
                 throw VamErrors.state("Frame " + frame.get("frame") + " is missing in the project or has another time", Map.of("sequence_id", target.get("id")));
             }
+            if (!listed.add(frame.get("frame"))) {
+                throw broken("The frame " + frame.get("frame") + " appears twice in frames.jsonl");
+            }
         }
+        return listed;
     }
 
-    private VamTask createTask(Map<String, Object> source, Map<String, Object> target) {
+    private VamTask createTask(Map<String, Object> source, Map<String, Object> target, Set<Object> listed) {
         int first = (Integer) source.get("first_idx");
         int last = (Integer) source.get("last_idx");
         var frames = jdbc.queryForObject("SELECT COUNT(*) FROM vam_frame WHERE sequence_id = :s AND idx BETWEEN :f AND :l", Map.of("s", target.get("id"), "f", first, "l", last), Long.class);
         if (first > last || frames != (long) last - first + 1) {
             throw broken("Task " + source.get("task") + " covers frames that are not in the project");
+        }
+        for (int frame = first; frame <= last; frame++) {
+            if (!listed.contains(frame)) {
+                throw broken("Task " + source.get("task") + " needs frame " + frame + ", which frames.jsonl does not list");
+            }
         }
         tasks.requireOnlyMap(((Number) target.get("id")).longValue(), source.get("kind"));
         var isBox = VamTaskUseCase.BOX_KINDS.contains(source.get("kind"));

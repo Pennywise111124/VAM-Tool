@@ -230,6 +230,8 @@
   function restore(redo = false) {
     if (!vam.value?.editing || frozen.value || last) return;
     if (!redo && points.value.length) { points.value = points.value.slice(0,-1); return; }
+    // Redo may select another mask, which would get the polygon.
+    if (drawing()) return;
     const { masks } = editor.vam!;
     if (redo ? masks.canRedo : masks.canUndo) rebuilt(masks.restore(redo) || active.value);
   }
@@ -304,7 +306,7 @@
   }
   /** For the tool column, which has no state of its own */
   defineExpose({
-    join, slice, lookAt, focus, veil, isVeiled, locks, lock, sift, notesOf, restore, choose, add, remove, fit, finish, setClass, pickClass, colorOf,
+    join, slice, lookAt, focus, veil, isVeiled, locks, lock, sift, notesOf, restore, choose, add: () => drawing() || add(), remove, fit, finish, setClass, pickClass, colorOf,
     tool, size, square, cover, idle, points, classKey, items, active, steps, frozen, scale, notes, maskAt,
   });
   function pickMask(e:any) {
@@ -339,18 +341,19 @@
     window.removeEventListener('keydown', shortcuts, true);
     window.removeEventListener('vam-mask-select', pickMask);
   });
-  /** Gives false when a polygon is half done, because another tool would lose its points. */
+  /** True, with a message, when a polygon is half done, because another tool or mask would lose its points. */
+  function drawing() {
+    const half = !!points.value.length;
+    if (half) editor.showMsg(MsgType.warning, 'Finish the polygon with Enter, or take its points back with Ctrl+Z');
+    return half;
+  }
   function choose(key: ITool, fresh = false) {
-    if (points.value.length && (fresh || key !== tool.value)) {
-      editor.showMsg(MsgType.warning, 'Finish the polygon with Enter, or take its points back with Ctrl+Z');
-      return false;
-    }
+    if ((fresh || key !== tool.value) && drawing()) return false;
     tool.value = key;
     return true;
   }
   function select(item?: IMask) {
-    active.value = item;
-    points.value = [];
+    if (item !== active.value && !drawing()) active.value = item;
   }
   function add() {
     if (!classKey.value) return;
@@ -360,6 +363,7 @@
   }
   /** Deletes the selected mask, or those of the given objects on this frame. Asks first. */
   async function remove(tracks?: string[]) {
+    if (drawing()) return;
     const wanted = tracks ? items.value.filter((e) => tracks.includes(e.track)) : [active.value as IMask].filter(Boolean);
     const free = wanted.filter((e) => !locks.has(e.track));
     if (!free.length) return void kept(wanted[0]);
@@ -493,7 +497,10 @@
   }
   function finish() {
     if (frozen.value || !vam.value?.editing) return;
-    if (points.value.length >= 3 && !kept(active.value as IMask)) {
+    // A double click puts two points on one place, and they stay.
+    if (points.value.length && new Set(points.value.map(String)).size < 3) return editor.showMsg(MsgType.warning, 'A polygon needs at least three points');
+    if (points.value.length) {
+      if (kept(active.value as IMask)) return;
       if (crosses(points.value)) return editor.showMsg(MsgType.warning, 'Two sides of the polygon cross. Take points back with Ctrl+Z and draw them again');
       if (active.value) editor.vam!.masks.remember([active.value as IMask]);
       else add();

@@ -63,7 +63,7 @@ Khóa chính mới dùng bigint hoặc UUID theo quy ước từng bảng. Mã c
 | snapshot | id, task_id, rev, manifest_uri, digest, accepted_by, at | Duy nhất theo task và rev. Đóng băng chế độ hiển thị, danh sách khung loại và dữ liệu nguồn của bản đó. Tệp phiên bản riêng, không trỏ đến tệp làm việc có thể thay đổi |
 | operation | task_id, actor, client_op, request_digest, result | Duy nhất theo ba trường đầu. Cùng mã khác nội dung trả 409 |
 | class, class_mapping | class_version, class_key, name, kinds, position, code, counted và ánh xạ sang classId của từng dataset | Danh mục lớp của VAM, từ V4. `code` và `counted` có từ V12, chỉ dành cho lớp của tệp điểm, theo [mục 09](../03_Data/09_Du_lieu.md#ma-lop). `code` duy nhất trong một phiên bản danh mục. Lớp của mặt nạ hiện chỉ có Vehicle, xem mục 13 |
-| upload | task_id, mã tệp tạm, băm, frame, thời điểm | Tệp mặt nạ hoặc tệp điểm tải lên trước khi gắn vào nhãn, từ V5. `frame` có từ V12, chỉ dành cho tệp điểm. Bản hiện tại mới nhận tệp điểm tải lên, chưa gắn vào nhãn được. Tệp không dùng bị xóa sau 24 giờ |
+| upload | task_id, mã tệp tạm, băm, frame, thời điểm | Tệp mặt nạ hoặc tệp điểm tải lên trước khi gắn vào nhãn, từ V5. `frame` có từ V12, chỉ dành cho tệp điểm. Bản hiện tại mới nhận tệp điểm tải lên, chưa gắn vào nhãn được. Tệp không dùng quá 24 giờ được dọn theo từng đợt, mỗi giờ tối đa 500 tệp |
 | background_job | id, project_id, owner, kind, state, progress, input_rev, report, error, output_uri | Theo dõi nạp, xuất, AI. Không dùng mã này thay cho dataId hoặc mã nhiệm vụ |
 
 ## Ánh xạ từ lưu trữ đến gói xuất
