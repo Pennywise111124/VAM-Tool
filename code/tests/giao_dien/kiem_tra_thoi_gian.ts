@@ -95,6 +95,11 @@ const change: any = { created: new Map([['m2', 'moi']]), after: new Map(), homes
 noted = made.note(change.ops, (op) => session.timeKeyOf(op, change));
 check('2D: nhãn cũ và nhãn mới đúng thời gian, hình khác loại là chưa đo', change.ops.map((e: any) => e.active_ms), [1500, 500, undefined]);
 
+// Mặt nạ bị khóa trong lúc chờ lưu, hộp thì vẫn sửa được
+const waits = (kind: string, saving: boolean, unconfirmed: boolean) =>
+  Object.assign(Object.create(Session2D.prototype), { editor: { bsState: { vam: { kind, unconfirmed }, doing: { saving } } } }).waits;
+check('chờ lưu chỉ dừng đồng hồ của mặt nạ', [waits('mask2d', true, false), waits('mask2d', false, true), waits('mask2d', false, false), waits('box2d', true, true)], [true, true, false, false]);
+
 // Mặt nạ: cử động lúc đang tô thuộc về mặt nạ đó, không dồn sang cái sau
 (async () => {
   const c = clock();

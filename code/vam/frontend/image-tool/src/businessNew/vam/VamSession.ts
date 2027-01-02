@@ -109,7 +109,7 @@ export default class VamSession {
   /** Label that each shape was in at the last save. A shape that was read keeps the label in its own id. */
   private homes: Map<string, string> = new Map();
   /** Working time of each shape of a track, or of each mask */
-  private clock: WorkClock<any> = new WorkClock<any>(() => this.state.editing && !this.answering);
+  private clock: WorkClock<any> = new WorkClock<any>(() => this.state.editing && !this.answering && !this.waits);
 
   constructor(editor: Editor, taskId: string) {
     this.editor = editor;
@@ -120,6 +120,10 @@ export default class VamSession {
   }
   get state() {
     return this.editor.bsState.vam!;
+  }
+  /** Masks cannot be changed while a save is on its way. Boxes can, and that work goes into the next save. */
+  private get waits() {
+    return this.state.kind === 'mask2d' && (this.editor.bsState.doing.saving || this.state.unconfirmed);
   }
   /** A task with shapes on the image, a box or any other kind. Masks are not shapes. */
   get isBox() {
