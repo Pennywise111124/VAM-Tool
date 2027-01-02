@@ -77,7 +77,7 @@ Dấu ngoặc nhọn là giá trị thay thế. Các mã t, p, s, i và j lần 
 | POST /issues/{i}/answer, /close, /reopen | body, task_rev, client_op. Người gán gửi thêm lease_id khi trả lời | 200 lỗi cập nhật cùng phiên bản nhiệm vụ |
 | GET /tasks/{t}/snapshots, GET /tasks/{t}/snapshots/{rev} | Không có | Danh sách bản nghiệm thu gồm rev, thời điểm, băm. Bản cụ thể trả nguyên tệp đã đóng băng |
 | GET /tasks/{t}/qc | Không có. Kiểm bản đã lưu, không ghi gì | 200 task_rev đã kiểm, findings gồm code, label_id, track, camera, frame, value, limit, message, và unchecked_frames là các khung thiếu tư thế xe. Luật ở [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) |
-| **Chưa có.** GET /projects/{p}/stats | Phạm vi thống kê | Số việc và thời gian theo nguồn |
+| GET /projects/{p}/stats | Không | 200 cho quản lý: số việc theo trạng thái và thời gian thao tác theo loại nhãn và nguồn, xem dưới mục PATCH nhãn |
 | **Chưa có.** POST /ai/detect, /ai/sam/predict, /ai/sam/propagate | task_id, frames, input_rev, điểm gợi ý nếu có. Vòng đời của nháp ở [mục 16](../07_AI_QC/16_Tu_dong_hoa.md) | 202 job_id cho tác vụ nền, 200 mặt nạ nháp nếu đồng bộ |
 | GET /projects/{p}/track-links, GET /projects/{p}/track-links/pair?left={t}&right={t} | Hai việc cùng loại nhãn, cùng đoạn, việc sau bắt đầu ngay sau khung cuối của việc trước. Chỉ quản lý | 200 danh sách cặp kề nhau, hoặc một cặp gồm vật hai bên, liên kết đã có và gợi ý. Hộp 3D gợi ý khi cách nhau tối đa 2 m sau khi tính bước đi cuối, hình 2D khi độ chồng từ 0,3. Mặt nạ và điểm 3D nối tay |
 | POST /projects/{p}/track-links, POST /projects/{p}/track-links/{mã}/remove | left_task, right_task, links gồm left_track và right_track. Gỡ thì không gửi gì | 201 hoặc 200 trả lại cả cặp. Khác lớp, vật không có hoặc đã nối thì trả 409 và không ghi cặp nào. Người gán tách hoặc gộp một vật đã nối thì liên kết theo mã đang giữ phần ở khung sát mép |
@@ -185,6 +185,12 @@ Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. 
 Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấp khóa riêng. Sau PATCH thành công, task_rev là 3 và các nhãn mới có rev 1. Các mã khóa chỉ minh họa. Không dùng lại giữa nhiệm vụ. Tất cả PATCH dưới đây gọi `/tasks/{t}/annotations`.
 
 Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md). `active_ms` là thời gian thao tác, số nguyên từ 0, đặt ở lệnh đầu của mỗi nhãn. Không gửi thì máy chủ ghi là chưa đo, khác với 0. `model_version` bắt buộc khi `source` là `ai` hoặc `ai_edited`, không được có khi `source` là `manual`. Nhãn `ai` được sửa thì máy chủ đổi nguồn thành `ai_edited` và giữ phiên bản mô hình.
+
+`GET /projects/{p}/stats` cộng `active_ms` theo từng nhãn của các việc đang nghiệm thu. `labels` là số nhãn, `measured` là số nhãn mà mọi lần sửa đều có đo. `median_ms` và `total_ms` chỉ tính trên `measured`, là null khi chưa nhãn nào đo đủ. `discarded` là nhãn đã xóa, `total_ms` ở đó cũng chỉ cộng nhãn đo đủ, là null khi chưa nhãn nào đo đủ.
+
+```json
+{"project_id":3,"tasks":{"accepted":2,"review1":1},"groups":[{"kind":"box2d","source":"manual","labels":5,"measured":3,"median_ms":4000,"total_ms":12000}],"discarded":{"labels":1,"unmeasured":0,"total_ms":8000}}
+```
 
 ### Việc 13 · Tải mặt nạ rồi gắn vào nhãn
 

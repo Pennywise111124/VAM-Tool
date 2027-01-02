@@ -4,7 +4,7 @@
 
 **Quy tắc chung.** Giữ gợi ý trong vùng nháp theo task, phiên bản đầu vào, thuật toán và tham số. Người gán có thể nhận từng vật, sửa, bỏ hoặc hủy cả đợt. Kiểm tra lại khóa và phiên bản khi nhận. Nếu người khác đã sửa, đánh dấu gợi ý cũ. Không để gợi ý chưa nhận xuất hiện trong bản xuất.
 
-**Hiện trạng ngày 31/12/2026.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Đã có QC tự động cho hộp 2D và 3D. Chưa có gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím. Máy chủ đã nhận nguồn nhãn, phiên bản mô hình và thời gian thao tác, trình vẽ chưa gửi thời gian và chưa có báo cáo. Bài thử TC tương ứng chưa chấm chính thức.
+**Hiện trạng ngày 02/01/2027.** Đã có căn hộp khi kéo, nội suy hộp 2D và 3D, đánh dấu bị che, ra khỏi cảnh, tô màu theo độ cao và cường độ. Đã có QC tự động cho hộp 2D và 3D. Chưa có gợi ý AI trong việc VAM, sửa kích thước cả track, đổi phím. Máy chủ đã nhận nguồn nhãn, phiên bản mô hình và thời gian thao tác, trang vẽ đã gửi thời gian, quản lý xem ở tab Working time. Bài thử TC tương ứng chưa chấm chính thức.
 
 ## Căn hộp trong pc-tool
 
@@ -42,6 +42,7 @@ SAM 2.1, SAM 3 và mô hình tìm vật trả cùng dạng nháp này, nên đ�
 - Tính `active_ms` từ khi bắt đầu thao tác tới khi kết thúc chỉnh sửa, trừ các khoảng dừng, chờ và mất tiêu điểm đã ghi. Gộp các khoảng chồng nhau. Khi một lệnh áp dụng cho nhiều nhãn, chia đều thời gian thao tác lô cho các nhãn bị thay đổi và giữ tổng để so lại. Không tính lại khi gửi lại cùng `client_op`.
 - **Cách đo hiện tại**, `WorkClock` trong `frontend/shared/worktime.ts`. Thời gian từ lần sửa trước tới lần sửa này tính cho nhãn vừa sửa, gồm cả lúc tìm vật và chuyển khung khi tay còn cử động. Dừng tay quá 5 giây thì bỏ cả khoảng dừng. Rời tab, sang cửa sổ khác hoặc chỉ xem thì không tính. Sửa rồi hoàn tác mà nhãn không đổi thì không gửi. Riêng mặt nạ, hoàn tác xong vẫn được lưu lại nên vẫn có thời gian. Lúc chờ lưu mặt nạ không tính vì trang đang khóa. Khi gộp hoặc tách vật, nhãn không còn hình nào được đụng tới có thể là chưa đo.
 - Máy chủ ghi NULL khi không có `active_ms`, từ V16. Các dòng cũ ghi 0 đã chuyển thành NULL vì trước đó trang vẽ chưa gửi.
+- **Xem số đo** ở tab Working time của dự án, chỉ quản lý thấy. Chỉ tính nhãn của việc đang ở trạng thái nghiệm thu. Nhãn có một lần sửa chưa đo thì đếm là chưa đo, không lấy phần đo được làm số của cả nhãn. Mặt nạ tô lại thành nhãn mới trong cùng lần lưu vẫn giữ thời gian của lần tô trước. Xóa, lưu rồi mới vẽ lại thì mặt nạ cũ là công đã bỏ. Đổi lớp mặt nạ cũng vậy, vì vật có mã mới. Nhãn đã xóa để riêng thành công đã bỏ. Hộp nội suy không có thời gian thao tác nên không có dòng riêng. Phần duyệt và thời gian chờ chưa đo.
 - Cộng thời gian theo nhãn đã nghiệm thu rồi tính trung vị từng nguồn riêng. Tách phần người gán, phần duyệt, thời gian chờ và công đã bỏ. Với các giá trị 2, 6, 4 giây, trung vị là 4 giây. Với 2 và 6 giây, lấy trung bình của hai giá trị giữa, bằng 4 giây. Thiếu số liệu thì ghi chưa đo, không thay bằng 0.
 
 ## FR-19 · Kiểm tra tự động

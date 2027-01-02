@@ -1,5 +1,6 @@
 // Kiểm tra phần khai báo lớp, thuộc tính và đọc JSON nhãn của CVAT. Chạy như kiem_tra_logic.ts, xem README.md.
 import { problemsOf, readCvat, toAttributes, toCvat, toPreview, toRow } from '../../vam/frontend/main/src/views/vam/labels';
+import { discardedTime, duration, sourceName } from '../../vam/frontend/main/src/views/vam/times';
 import { listsOf, summary } from '../../vam/frontend/main/src/views/vam/packages';
 
 let passed = 0;
@@ -64,6 +65,10 @@ const rows = [toRow({ name: 'A', type: 'select' }), toRow({ name: 'a', type: 'te
 check('báo lỗi theo từng hàng', Object.keys(problemsOf(rows)).length === 2, problemsOf(rows));
 check('xem trước bỏ hàng chưa đủ', toPreview(rows).length === 1);
 
+check('chưa đo khác với 0 giây', duration(null) === 'Not measured' && duration(0) === '0 s');
+check('công đã bỏ chưa đo không thành 0 giây', discardedTime({ unmeasured: 2, total_ms: null }) === 'not measured' && discardedTime({ unmeasured: 1, total_ms: 3000 }) === '3 s of measured work, 1 not measured' && discardedTime({ unmeasured: 0, total_ms: 3000 }) === '3 s of measured work');
+check('thời gian theo giây, phút, giờ', [1540, 59940, 59960, 61000, 3600000, 3725000].map(duration).join() === '1.5 s,59.9 s,1 min,1 min 1 s,1 h,1 h 2 min 5 s', [1540, 59940, 59960, 61000, 3600000, 3725000].map(duration));
+check('nguồn từ gói ngoài giữ tên gốc', sourceName('ai_edited') === 'AI edited' && sourceName('waymo') === 'Imported: waymo');
 const report = { valid: true, tasks: [{ source_task: 7, task_id: null, kind: 'box3d' }], labels: 2, masks: 0, errors: [] as any[], warnings: [{ task: 99, id: 'a17', track: 'xe-17', frame: 41, message: 'Both flags are true' }], unsupported: [{ task: 8, kind: 'lane', reason: 'Not yet' }] };
 check('tóm tắt gói', summary(report) === '1 task (3D), 2 labels.', summary(report));
 check('phần bị bỏ qua hiện trước cảnh báo', listsOf(report).map((l) => l.lines[0]).join('|') === 'Task 8, HD Map: Not yet|label a17, track xe-17, frame 41: Both flags are true', listsOf(report));
