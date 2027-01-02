@@ -142,6 +142,48 @@ for t, token, kind in ((mask, H, "mặt nạ"), (lane, L, "bản đồ")):
 saved = sql(f"SELECT id, width, height FROM vam_upload WHERE task_id IN ({pts},{lane},{mask});")
 check("Chỉ lưu tệp điểm, hai kích thước đều NULL", saved == f"{up.get('upload_id')}\tNULL\tNULL")
 check("Tải tệp không tăng phiên bản", rev(pts) == v)
+
+print("-- Đọc tệp điểm của khung")
+OUT = login("ngoai")
+
+
+def points(t=pts, frame=42, tok=A, query=""):
+    return call("GET", f"/vam/v1/tasks/{t}/points/{frame}{query}", tok=tok, plain=True)
+
+
+check("Tệp tải lên mà chưa gắn thì khung vẫn trống", points() == (204, {}))
+first_file = up.get("upload_id")
+gz2 = gzip.compress(bytes(36) + b"\x01\x00\x11\x00")
+second_file = (expect("Tải tệp thứ hai của khung", put(pts, Q, body=gz2), 201, "OK") or {}).get("upload_id")
+# Máy chủ chưa gắn tệp vào nhãn, nên ghi thẳng hai phiên bản của một nhãn như lúc lưu xong.
+key = f"CONCAT('vam/tasks/{pts}/', '%s', '.label.gz')"
+sql(f"""UPDATE vam_upload SET used_at=UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE WHERE id='{first_file}';
+        INSERT INTO vam_label_ref (task_id, kind, external_id, track_id, class_key, source, rev)
+        VALUES ({pts}, 'points3d', 'p17', 'xe-17', 'vehicle', 'manual', 2);
+        SET @l = LAST_INSERT_ID();
+        INSERT INTO vam_label_version (label_id, rev, payload, asset_key, digest)
+        VALUES (@l, 1, '{{"data":{{"frame":42}}}}', {key % first_file}, REPEAT('0', 64)),
+               (@l, 2, '{{"data":{{"frame":42}}}}', {key % second_file}, REPEAT('0', 64));""")
+check("Chỉ tệp đã gắn được đọc", points() == (200, gz))
+sql(f"UPDATE vam_upload SET used_at=UTC_TIMESTAMP(6) WHERE id='{second_file}';")
+for who, token in (("Người gán", A), ("Người duyệt 1", R1), ("Người duyệt 2", R2), ("Quản lý", M)):
+    check(f"{who} đọc đúng từng byte của tệp dùng sau cùng", points(tok=token) == (200, gz2))
+check("Khung khác chưa có điểm", points(frame=41) == (204, {}))
+check("Đọc tệp của nhãn ở bản hiện tại", points(query="?label=p17") == (200, gz2))
+check("Đọc tệp của nhãn ở bản cũ", points(query="?label=p17&rev=1") == (200, gz))
+expect("Người ngoài dự án", points(tok=OUT), 403, "FORBIDDEN")
+expect("Người ngoài dự án hỏi khung trống", points(frame=41, tok=OUT), 403, "FORBIDDEN")
+good("POST", f"/vam/v1/projects/{p}/members", {"user_id": P["ngoai"]["id"], "role": "annotator", "active": True}, M)
+expect("Thành viên dự án không được giao việc", points(tok=OUT), 403, "FORBIDDEN")
+check("Chưa đăng nhập", points(tok=None)[0] == 401)
+expect("Khung ngoài việc", points(frame=99), 403, "FORBIDDEN")
+expect("Việc không có", points(t=999999999), 403, "FORBIDDEN")
+expect("Việc mặt nạ", points(t=mask), 403, "FORBIDDEN")
+expect("Nhãn không có", points(query="?label=p18"), 403, "FORBIDDEN")
+expect("Phiên bản không có", points(query="?label=p17&rev=9"), 403, "FORBIDDEN")
+expect("Nhãn không nằm ở khung đó", points(frame=41, query="?label=p17"), 403, "FORBIDDEN")
+expect("Có phiên bản mà thiếu nhãn", points(query="?rev=1"), 400, "PARAM_ERROR")
+check("Đọc tệp không tăng phiên bản", rev(pts) == v)
 for t, token in ((pts, Q), (lane, L), (mask, H)):
     free(t, A, "tab", token)
 

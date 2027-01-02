@@ -1123,6 +1123,35 @@ public class VamLabelUseCase {
         return Map.of("bucket_name", minioProp.getBucketName(), "path", rows.get(0), "type", "image/png", "size", size);
     }
 
+    /**
+     * The point file of a frame, for anyone who may read the task. Without a label it is the file the frame has now, the last one
+     * that was taken, as VamSnapshotUseCase freezes it. With a label it is the file that label had at a revision.
+     *
+     * @return null while nothing was saved on the frame
+     */
+    public Map<String, Object> points(long taskId, int frame, String labelId, Long rev, long userId) {
+        var task = access.requireTask(taskId, userId, false);
+        if (!"points3d".equals(task.getKind()) || frame < task.getFirstIdx() || frame > task.getLastIdx()) {
+            throw VamErrors.forbidden();
+        }
+        if (labelId == null && rev != null) {
+            throw VamErrors.param("A revision needs the label it belongs to");
+        }
+        var params = new MapSqlParameterSource().addValue("t", taskId).addValue("f", frame).addValue("e", labelId).addValue("r", rev);
+        var rows = labelId == null
+                ? jdbc.queryForList("SELECT object_key, content_type, size FROM vam_upload WHERE task_id = :t AND frame = :f AND used_at IS NOT NULL ORDER BY used_at DESC LIMIT 1", params)
+                : jdbc.queryForList("SELECT u.object_key, u.content_type, u.size FROM vam_label_ref l JOIN vam_label_version v ON v.label_id = l.id AND v.rev = COALESCE(:r, l.rev) " +
+                        "JOIN vam_upload u ON u.object_key = v.asset_key AND u.frame = :f WHERE l.task_id = :t AND l.external_id = :e AND l.kind = 'points3d'", params);
+        if (rows.isEmpty()) {
+            if (labelId == null) {
+                return null;
+            }
+            throw VamErrors.forbidden();
+        }
+        var file = rows.get(0);
+        return Map.of("bucket_name", minioProp.getBucketName(), "path", file.get("object_key"), "type", file.get("content_type"), "size", file.get("size"));
+    }
+
     private static String sessionRef(String token) {
         return SecureUtil.sha256(token);
     }
