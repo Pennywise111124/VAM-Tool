@@ -162,7 +162,8 @@
   import Quality from '../../../../shared/Quality.vue';
   // The header and panel mount while the editor is still loading annotations.
   const labelsReady = ref(!!editor.vam?.taskRev);
-  function ready() { labelsReady.value = !!editor.vam?.taskRev; }
+  /** A save can change how a label was made, which the list and its filter show. */
+  function ready() { labelsReady.value = !!editor.vam?.taskRev; version.value++; }
   onMounted(() => {
     ready();
     window.addEventListener('vam-labels-loaded',ready);
