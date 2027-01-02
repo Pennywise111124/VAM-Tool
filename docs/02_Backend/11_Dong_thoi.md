@@ -4,7 +4,7 @@
 
 ## Hai cơ chế khác nhau
 
-Khóa cho biết ai đang được sửa. Phiên bản phát hiện hai yêu cầu sửa dựa trên cùng dữ liệu cũ ngay trong một tab. Giữ khóa 90 giây và gia hạn mỗi 30 giây theo đồng hồ máy chủ. Mỗi nhiệm vụ chỉ có một khóa sửa hợp lệ tại một thời điểm. Mỗi lần cấp khóa gắn với nhiệm vụ, tài khoản, phiên đăng nhập và tab. Máy chủ kiểm tra mã đã cấp cùng phiên, không dùng riêng tab_id do trình duyệt gửi làm căn cứ cấp quyền. Tab khác phải đợi khóa được nhả hoặc hết hạn rồi xin mã mới. Khi mất kết nối, hiện thời điểm lưu cuối. Hiện thay đổi chỉ được giữ trong tab đang mở. FR-22 sẽ bổ sung nháp cục bộ khôi phục được sau khi đóng tab. Luôn xác minh lại khóa trước khi gửi thay đổi mới.
+Khóa cho biết ai đang được sửa. Phiên bản phát hiện hai yêu cầu sửa dựa trên cùng dữ liệu cũ ngay trong một tab. Giữ khóa 90 giây và gia hạn mỗi 30 giây theo đồng hồ máy chủ. Mỗi nhiệm vụ chỉ có một khóa sửa hợp lệ tại một thời điểm. Mỗi lần cấp khóa gắn với nhiệm vụ, tài khoản, phiên đăng nhập và tab. Máy chủ kiểm tra mã đã cấp cùng phiên, không dùng riêng tab_id do trình duyệt gửi làm căn cứ cấp quyền. Tab khác phải đợi khóa được nhả hoặc hết hạn rồi xin mã mới. Khi mất kết nối, hiện thời điểm lưu cuối. Hiện thay đổi chỉ được giữ trong tab đang mở. Chữ góp ý chưa gửi cũng chỉ giữ trong tab, riêng cho từng tài khoản. FR-22 sẽ bổ sung nháp nhãn khôi phục được sau khi đóng tab. Luôn xác minh lại khóa trước khi gửi thay đổi mới.
 
 ## Thứ tự ghi một gói
 

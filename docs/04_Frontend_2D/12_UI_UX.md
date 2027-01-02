@@ -20,7 +20,7 @@ Mở danh sách và trang quản lý từ main, ảnh từ image-tool, hộp 3D,
 
 ## Thanh thời gian của hộp 2D và 3D
 
-Hiển thị bằng chữ và ký hiệu riêng cho khung đã gán, hộp nội suy, khung chưa gán, khung bị xóa và vật ra khỏi cảnh. Khung chưa gán không được tính là người dùng đã xác nhận không có vật. Việc hộp mới dùng nội suy: track có mặt ở mọi khung từ mốc đầu tới khi ra khỏi cảnh, khung giữa hai mốc được tính. Có nút nhảy tới mốc trước, mốc sau và tới khung trống kế tiếp.
+Hiển thị bằng chữ và ký hiệu riêng cho khung đã gán, hộp nội suy, khung chưa gán, khung bị xóa và vật ra khỏi cảnh. Khung chưa gán không được tính là người dùng đã xác nhận không có vật. Việc hộp mới dùng nội suy: track có mặt ở mọi khung từ mốc đầu tới khi ra khỏi cảnh, khung giữa hai mốc được tính. Có nút nhảy tới mốc trước, mốc sau và tới khung trống kế tiếp. Ô số khung để trống thì giữ khung đang mở.
 
 Trước khi xác nhận Delete, hiện mã vật, camera nếu có, số khung và các mốc lân cận cần chốt. Sau khi xóa, cho phép hoàn tác. K chỉ thay đổi mốc, Shift+O đánh dấu ra khỏi cảnh. Tắt thao tác không phù hợp với trạng thái. Xem [quy tắc dữ liệu](../03_Data/09_Du_lieu.md).
 

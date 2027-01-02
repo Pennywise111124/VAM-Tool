@@ -25,9 +25,9 @@ Các bài này gọi máy chủ thật, tạo tài khoản và dữ liệu giả
 | `kiem_tra_datasets.py` | Bấm dữ liệu ở trang Datasets: tự tạo việc, quyền mở, tải thêm, xóa, chuyển dự án, nộp khi chưa có người duyệt | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_noi_track.py` | Nối track giữa hai việc kề nhau: gợi ý, nối, gỡ, quyền, xuất và nhập | H6 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu |
 | `kiem_tra_nhieu_nguoi.py` | Đổi máy giữa chừng, mất mạng rồi người khác lưu xen, trả bài và duyệt lại từ máy khác, bốn phiên cùng lưu | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, số giây cùng lưu nếu khác 120 |
-| `kiem_tra_goi.py` | Xuất gói và nhập sang dự án trống | K16 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, tệp zip ra nếu cần giữ |
+| `kiem_tra_goi.py` | Xuất gói và nhập sang dự án trống, từ chối gói thiếu khung, lặp khung, trùng mã việc | K16 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, tệp zip ra nếu cần giữ |
 | `kiem_tra_waymo.py` | Nạp một đoạn Waymo thật, lưu và đọc lại hộp 3D gốc | K17 | địa chỉ, container MySQL, tệp trạng thái, thư mục do [waymo_sang_xtreme1.py](../../tools/waymo_sang_xtreme1.py) tạo |
-| `kiem_tra_sao_luu.py` | TC-46, sao lưu khi đang có người lưu, khôi phục sang bộ Docker trống, so số lượng và nội dung | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, địa chỉ máy đích, dự án Compose đích, thư mục ra ngoài repo |
+| `kiem_tra_sao_luu.py` | TC-46, sao lưu khi đang có người lưu, khôi phục sang bộ Docker trống, so số lượng và nội dung, kho đích còn tệp cũ, khôi phục lỗi hoặc bị ngắt giữa chừng | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, địa chỉ máy đích, dự án Compose đích, thư mục ra ngoài repo |
 | `kiem_tra_tai.py` | Nhiều phiên cùng lưu trong 30 phút, đo thời gian lưu | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, số phút, số phiên |
 | `chuan_bi_nhom.py` | Tạo tài khoản và nhiệm vụ cho buổi kiểm tra của nhóm | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục đoạn mẫu, địa chỉ thành viên mở, tệp ra |
 | `kiem_tra_mo_hinh.py` | Mô hình ảnh trên CPU và dịch vụ LiDAR giả qua luồng của Xtreme1 | Sau K18 | địa chỉ, container MySQL, tệp trạng thái, thư mục dữ liệu, container [model-thu](../../vam/model-thu/README.md) |
