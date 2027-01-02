@@ -311,6 +311,7 @@
             <p v-if="d.output">{{ progress(d.output) }}</p>
             <button v-if="d.output?.state==='done'" @click="run(download)">Download ZIP</button>
         </section>
+        <PackageImport v-if="tab==='export'" :project-id="id" @imported="run(refresh)"/>
         <button v-if="job && job.state!=='done'" @click="run(()=>poll(job))">Check progress</button>
       </fieldset>
     </div>
@@ -329,6 +330,7 @@ import LabelsEditor from './LabelsEditor.vue';
 import FrameTags from './FrameTags.vue';
 import ReviewSample from './ReviewSample.vue';
 import TrackLinks from './TrackLinks.vue';
+import PackageImport from './PackageImport.vue';
 import { PRIORITIES, PROGRESS_HELP, found, kept, progressText, usePages, dueOf } from './lists';
 import { boundChoice, pages, prepareSequence } from './catalogue';
 import { crumb } from './crumb';
@@ -339,7 +341,7 @@ import './manage.less';
 const route=useRoute(), router=useRouter();
 const id=Number(route.params.id), path='/projects/'+id;
 crumb.value='';
-const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',members:'Members',export:'Export'};
+const TABS:Record<string,string>={overview:'Overview',data:'Data',tasks:'Tasks',tracks:'Track links',members:'Members',export:'Import and export'};
 /** The tab is part of the address, so Back, reload and a shared link open the same place. */
 const tab=computed(()=>{
   const name=String(route.params.tab || 'overview');

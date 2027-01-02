@@ -5,6 +5,8 @@
 const BASE = '/api/vam/v1';
 const RENEW_MS = 30 * 1000;
 const TIMEOUT_MS = 30 * 1000;
+/** A package holds up to 200 MB and is read as a whole */
+const PACKAGE_MS = 10 * 60 * 1000;
 
 let token = '';
 export function setVamToken(value: string) {
@@ -36,9 +38,9 @@ export class VamError extends Error {
   }
 }
 
-async function send(method: string, path: string, body?: any, keepalive = false, extra = {}) {
+async function send(method: string, path: string, body?: any, keepalive = false, extra = {}, limit = TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), limit);
   let response: Response;
   let content: Blob;
   try {
@@ -74,6 +76,11 @@ export async function vam<T = any>(method: string, path: string, body?: any, kee
 /** Stores a file for a later save. It is not part of any label yet. */
 export async function vamUpload<T = any>(path: string, file: Blob, leaseId: string): Promise<T> {
   return read(await send('PUT', path, file, false, { 'Content-Type': file.type, 'X-VAM-Lease-Id': leaseId }));
+}
+
+/** Sends a VAM package to be checked or imported. */
+export async function vamPackage<T = any>(path: string, zip: Blob): Promise<T> {
+  return read(await send('POST', path, zip, false, { 'Content-Type': 'application/zip' }, PACKAGE_MS));
 }
 
 async function read({ response, content }: { response: Response; content: Blob }) {

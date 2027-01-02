@@ -86,7 +86,7 @@ Bảng này tổng hợp theo mã nguồn và minh chứng. “Đã có” nghĩ
 | Nhóm | Đã có | Còn thiếu |
 |---|---|---|
 | Tài khoản và quy trình, FR-01 đến FR-10, FR-21 | Lead cấp tài khoản, đổi mật khẩu tạm ở lần đăng nhập đầu, vai theo dự án, giao việc, hạn, ưu tiên, tiến độ, hủy và khôi phục việc, hai vòng duyệt khác người, góp ý, trả bài mở thẳng chỗ lỗi, nghiệm thu, mở lại, khóa sửa và kiểm tra phiên bản | So hai bản khi xung đột |
-| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D. Mở trình vẽ thẳng từ trang Datasets | Nút nhập gói, nhập nhãn có sẵn của Waymo. Gói cho điểm và làn. COCO, KITTI. Bản đồ |
+| Dữ liệu, FR-12 đến FR-15 | Ba đoạn Waymo, năm camera. Gói VAM cho hộp 2D, mặt nạ, hộp 3D, xuất và nhập ngay trên trang dự án. Mở trình vẽ thẳng từ trang Datasets | Nhập nhãn có sẵn của Waymo. Gói cho điểm và làn. COCO, KITTI. Bản đồ |
 | Ảnh, FR-16a, FR-16b | Hộp, đa giác, đường, điểm, elip, thẻ khung, cọ, tẩy, bắt điểm, giảm đỉnh, lỗ, cắt, nối | Nội suy cho hình khác hộp và cho mặt nạ |
 | Hộp 3D, FR-16c, FR-23, FR-24, FR-38 | Kéo vùng tự căn, ba góc nhìn, track, mốc, nội suy trong hệ thế giới, bị che, ra khỏi cảnh, gộp, tách | Đo lại FR-23, FR-24 trên bản VAM |
 | Điểm và làn, FR-16d, FR-16e, FR-30, FR-32 | Lớp, mã số lớp, trang tạo việc. Việc mở được ở trang 3D để xem | Lưu, trình vẽ, duyệt, xuất |
