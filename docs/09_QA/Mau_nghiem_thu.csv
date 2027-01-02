@@ -38,7 +38,7 @@ v1.0,TC-35,B,FR-30,"Ít nhất 17/20 xe đúng cụm. Với mỗi xe đạt, s�
 v1.0,TC-36,A,FR-31,Box sửa tay không đổi.,Chưa chạy,,,,,,,,,,,,
 v1.0,TC-37,A,FR-32,Trung vị độ lệch tuyệt đối theo chiều cao không quá 5 cm trên phần có đối chứng. Tập cạnh đúng mã và đúng chiều như nguồn. Thử thêm bắt dính và cảnh báo đầu mút gần chưa nối theo mục 15.,Chưa chạy,,,,,,,,,,,,
 v1.0,TC-38,B,FR-33,Báo trùng. Không kích hoạt lệnh.,Chưa chạy,,,,,,,,,,,,
-v1.0,TC-39,B,FR-34,Cả bốn nguồn khớp sự kiện và trung vị tính độc lập. Nhóm vẽ tay có trung vị 4 giây. Không tính thời gian chờ hay tính hai lần khi gửi lại.,Chưa chạy,,,,,,,,,,,,
+v1.0,TC-39,B,FR-34,"Cả ba nguồn khớp sự kiện và trung vị tính độc lập. Số hộp nội suy khớp số đếm riêng và không có thời gian, vì do máy chủ tính. Nhóm vẽ tay có trung vị 4 giây. Không tính thời gian chờ hay tính hai lần khi gửi lại.",Chưa chạy,,,,,,,,,,,,
 v1.0,TC-40,B,FR-35,"Một lần bấm để vào và một lần để ra. Ẩn điểm xung quanh, chọn đồng bộ hai chiều ảnh và điểm, ưu tiên camera thấy rõ trước khi ghim. Camera đã ghim không đổi. Khi thoát, khôi phục góc nhìn và mức phóng.",Chưa chạy,,,,,,,,,,,,
 v1.0,TC-41,A,FR-36,"Giữ ID, lớp và kích thước. Vị trí nháp theo vận tốc và thời gian giữa hai khung. Chép lại không tạo hộp trùng hoặc ghi đè nhãn tay.",Chưa chạy,,,,,,,,,,,,
 v1.0,TC-42,B,FR-37,"Đáy cách mặt đường không quá 5 cm ở ít nhất 18/20 xe trước khi sửa tay. Kiểm tra thêm khả năng sửa ở dốc, lọc nền và đổi màu theo độ cao hoặc cường độ.",Chưa chạy,,,,,,,,,,,,
