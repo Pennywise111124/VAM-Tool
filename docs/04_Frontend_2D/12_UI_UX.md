@@ -56,4 +56,6 @@ Quy ước chung cho trang quản lý và hai trình vẽ. Sửa giao diện th�
 
 Trong trình vẽ, nút được chọn bằng Tab nhận Enter và Space. Nút vừa bấm bằng chuột thì không, hai phím đó thuộc về vùng vẽ: Space kéo ảnh, Enter đóng vùng đang vẽ. Mép khung camera và khung góc nhìn phụ ở bản 3D đổi kích thước bằng phím mũi tên, Enter trả về cỡ thường. Cửa sổ nhỏ thì các khung phụ tự thu lại để chừa chỗ cho vùng 3D.
 
+**Còn thiếu.** Nút ba chấm trên cột công cụ cao 18 px, chuột phải vào công cụ cũng mở được bảng này. Nút nhích hộp ở ba góc nhìn phụ của trang 3D và nút Back ở trang chi tiết model chưa bấm được bằng phím. Mới thử trên trình duyệt nhân Chromium, chưa thử Firefox, Safari và trình đọc màn hình.
+
 Phím tắt không chạy khi đang gõ chữ. Hiện phím cố định, xem bằng phím **?**. FR-33 sẽ cho sửa, báo trùng và khôi phục mặc định. Luôn có nút tương đương. Dùng chữ hoặc biểu tượng kèm màu. Thử chuyển theo thứ tự bằng Tab, gõ lý do mà không kích hoạt công cụ, đổi kích thước cửa sổ rồi kiểm tra vị trí hộp với TC-13.

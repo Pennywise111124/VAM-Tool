@@ -34,11 +34,15 @@ Với 160.000 điểm và bốn trường 4 byte, phần dữ liệu chưa nén 
 
 Mỗi camera có nút kéo đổi chỗ và tắt ở bên trái, nút mắt ở bên phải. Trong khung nhỏ, lăn chuột để phóng tại con trỏ và kéo để di ảnh, hộp chiếu đi theo. Khi ảnh đã phóng hoặc di thì có nút đưa về vừa khung. Bấm đúp để mở ảnh lớn, nút X ở góc phải để đóng.
 
+Kéo mép khung camera và mép ba góc nhìn phụ để đổi kích thước, hoặc Tab tới mép rồi dùng phím mũi tên. Bấm đúp hoặc Enter để về cỡ thường. Kích thước không vượt quá phần cửa sổ còn trống, cửa sổ nhỏ thì hai khung tự thu lại để chừa chỗ cho vùng 3D.
+
 ## Hộp 3D
 
 Nhấn F rồi kéo một vùng quanh cụm điểm, hộp tự khít theo điểm. Công cụ còn cách khác là bấm một điểm để đặt hộp cỡ có sẵn. Kiểm tra mũi hộp theo hướng di chuyển. Sửa ở cửa sổ phụ và đồng bộ ảnh chiếu theo [10 · Hình học và hệ tọa độ](../06_Geometry_HDMap/10_Hinh_hoc.md). Kéo một cạnh giữ cố định cạnh đối diện. Ví dụ tăng mặt trước 0,4 m theo chiều dài thì tâm dịch 0,2 m cùng hướng và chiều dài tăng 0,4 m. Không đổi mã khi chọn qua camera.
 
 Khi kiểm TC-15, lưu và đọc lại một hộp ở góc gần ±180°. Đo chênh vị trí, từng kích thước và sai lệch toàn bộ hướng bằng quaternion theo [mục 10](../06_Geometry_HDMap/10_Hinh_hoc.md). Giới hạn dưới 1 mm và 0,01°. Tách kết quả này khỏi sai số cảm nhận của người vẽ. Không dùng bản nén mất độ chính xác để ghi tọa độ gốc.
+
+**Giới hạn đã biết.** Trình vẽ giữ hướng hộp bằng ba góc Euler. Hộp dốc gần 90° có thể lệch khoảng 0,01° sau ba lần bấm K, sát ngưỡng ở trên. Muốn hết hẳn thì trình vẽ phải giữ quaternion.
 
 ## Nhãn điểm
 
