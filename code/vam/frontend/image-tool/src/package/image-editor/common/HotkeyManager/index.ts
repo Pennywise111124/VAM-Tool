@@ -3,6 +3,7 @@ import Editor from '../../Editor';
 import type { IHotkeyConfig } from './type';
 import { IActionName } from '../ActionManager';
 import { Event, hotkeyConfig, seriesFrameHotKey } from '../../configs';
+import { onControl } from '../../../../../../shared/commands';
 
 export enum NameSpace {
   All = 'Hotkey_NameSapce_All',
@@ -50,6 +51,9 @@ export default class HotkeyManager {
 
   bindConfig(config: IHotkeyConfig) {
     hotkeys(config.key, (event, handler) => {
+      // A button that was reached with Tab takes Enter and Space, unless a shape is being drawn.
+      const press = ['space', 'enter'].includes(String(config.key).toLowerCase());
+      if (press && onControl(event) && !this.editor.mainView?.currentDrawTool?.doing()) return;
       event.preventDefault();
       console.log(config.key, '--> action:', config.action);
 

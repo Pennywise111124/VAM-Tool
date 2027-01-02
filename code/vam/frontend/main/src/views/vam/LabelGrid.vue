@@ -357,7 +357,8 @@
     &, * { box-sizing: border-box; min-width: 0; }
     .panel, select, textarea, button { color: var(--ink); background: var(--surface); border-color: var(--line); }
     button, select { max-width: 100%; white-space: normal; }
-    button:hover, button[aria-pressed=true], .chips button[aria-pressed=true] {
+    button:hover:not([aria-pressed=true]) { background: #eefaf7; color: var(--teal); border-color: var(--teal); }
+    button[aria-pressed=true], .chips button[aria-pressed=true] {
       background: var(--teal); color: var(--surface); border-color: var(--teal);
     }
     .summary { margin: 18px 0 8px; }

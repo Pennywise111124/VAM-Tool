@@ -1,5 +1,5 @@
 <template>
-    <div class="layout-main-container">
+    <div ref="root" class="layout-main-container">
         <div
             v-show="hasImages"
             :style="{ width: `${imgViewWidth}px` }"
@@ -8,11 +8,11 @@
             <div v-show="state.config.showImgView" style="width: 100%; height: 100%">
                 <slot name="img-view"></slot>
             </div>
-            <div ref="handleImg" class="handle-line-img" title="Drag to resize, double-click for the usual size"></div>
-            <div @click="toggleImgView" class="visible-handle img">
+            <div ref="handleImg" class="handle-line-img" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the camera images" :aria-valuenow="imgViewWidth" title="Drag or use the arrow keys to resize, double-click or Enter for the usual size"></div>
+            <button type="button" @click="toggleImgView" class="visible-handle img" aria-label="Camera images" title="Camera images" :aria-expanded="state.config.showImgView">
                 <RightOutlined v-if="state.config.showImgView" />
                 <LeftOutlined v-else />
-            </div>
+            </button>
         </div>
         <div
             class="main-view-container"
@@ -29,11 +29,11 @@
             <div v-show="state.config.showSideView" style="width: 100%; height: 100%">
                 <slot name="side-view"></slot>
             </div>
-            <div ref="handleSide" class="handle-line-side" title="Drag to resize, double-click for the usual size"></div>
-            <div @click="toggleSideView" class="visible-handle side">
+            <div ref="handleSide" class="handle-line-side" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Height of the side views" :aria-valuenow="sideViewHeight" title="Drag or use the arrow keys to resize, double-click or Enter for the usual size"></div>
+            <button type="button" @click="toggleSideView" class="visible-handle side" aria-label="Side views" title="Side views" :aria-expanded="state.config.showSideView">
                 <DownOutlined v-if="state.config.showSideView" />
                 <UpOutlined v-else />
-            </div>
+            </button>
             <!-- <slot name="side-view"></slot> -->
         </div>
         <Modal />
@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
     // import { PointCloud } from '../lib';
-    import { reactive, computed, ref, watch, onMounted, nextTick } from 'vue';
+    import { reactive, computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
     import { useInjectState } from '../../state';
     import { useInjectEditor } from '../../state';
     import { DownOutlined, LeftOutlined, RightOutlined, UpOutlined } from '@ant-design/icons-vue';
@@ -89,20 +89,30 @@
         }
     }
 
+    /** The room of all views. In a small window the panels give way to the 3D view, and the sizes that were set come back later. */
+    const root = ref<HTMLElement | null>(null);
+    const room = reactive({ width: 0, height: 0 });
+    const within = (size: number, all: number, main: number) => (all ? Math.min(size, Math.max(100, all - main)) : size);
+    const watcher = new ResizeObserver(([entry]) => {
+        room.width = entry.contentRect.width;
+        room.height = entry.contentRect.height;
+    });
     onMounted(() => {
         initResize();
+        if (root.value) watcher.observe(root.value);
     });
+    onBeforeUnmount(() => watcher.disconnect());
     const handleSide = ref<HTMLElement | null>(null);
     const handleImg = ref<HTMLElement | null>(null);
     // let imgViewRight = toolWidth + info.imgViewWidth;
     // let operationRight = 0;
-    let sideViewHeight = computed(() => (state.config.showSideView ? info.sideViewHeight : 0));
+    let sideViewHeight = computed(() => (state.config.showSideView ? within(info.sideViewHeight, room.height, 180) : 0));
     let hasImages = computed(
         () => !state.config.showSingleImgView && editor.state.imgViews.length > 0,
     );
     let imgViewWidth = computed(() => {
         let value = 0;
-        if (state.config.showImgView) value += info.imgViewWidth;
+        if (state.config.showImgView) value += within(info.imgViewWidth, room.width, 240);
         return value;
     });
     let mainViewRight = computed(() => (hasImages.value ? imgViewWidth.value : 0));
@@ -114,6 +124,8 @@
             state.config.showSideView,
             state.config.showSingleImgView,
             hasImages.value,
+            imgViewWidth.value,
+            sideViewHeight.value,
         ],
         () => {
             nextTick(() => {
@@ -134,6 +146,8 @@
     /** Drags the edge of a panel: 'x' changes its width, 'y' its height */
     function addEventListenerResize(dom: HTMLElement, axis: 'x' | 'y', callBack: Function) {
         const at = (event: MouseEvent) => (axis === 'x' ? event.screenX : event.screenY);
+        /** What the window leaves for the panel. Without it the edge would run on after the panel has stopped. */
+        const most = () => (axis === 'x' ? within(700, room.width, 240) : within(500, room.height, 180));
         let start = 0;
         let size = 0;
         let moved = false;
@@ -149,7 +163,7 @@
         };
         let onMouseMove = (event: MouseEvent) => {
             moved = true;
-            size += start - at(event);
+            size = Math.min(size + start - at(event), most());
             start = at(event);
             callBack(size);
         };
@@ -158,10 +172,23 @@
             dom.classList.remove('active');
             document.removeEventListener('mousemove', onMouseMove);
             document.removeEventListener('mouseup', onMouseUp);
-            if (!moved) return;
+            if (moved) keep();
+        };
+        const keep = () => {
             const key = axis === 'x' ? 'imgViewWidth' : 'sideViewHeight';
             saved[key] = info[key];
             localStorage.setItem(SAVED, JSON.stringify(saved));
+        };
+        /** The panels lie on the right and below, so left and up make them larger. */
+        const onKey = (event: KeyboardEvent) => {
+            const [more, less] = axis === 'x' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+            if (![more, less, 'Enter'].includes(event.key) || event.ctrlKey || event.altKey || event.shiftKey) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === 'Enter') return reset();
+            const now = axis === 'x' ? imgViewWidth.value : sideViewHeight.value;
+            callBack(Math.max(100, Math.min(most(), now + (event.key === more ? 10 : -10))));
+            keep();
         };
         const reset = () => {
             const key = axis === 'x' ? 'imgViewWidth' : 'sideViewHeight';
@@ -171,9 +198,11 @@
         };
         dom.addEventListener('mousedown', onMouseDown);
         dom.addEventListener('dblclick', reset);
+        dom.addEventListener('keydown', onKey);
         return () => {
             dom.removeEventListener('mousedown', onMouseDown);
             dom.removeEventListener('dblclick', reset);
+            dom.removeEventListener('keydown', onKey);
         };
     }
     function initResize() {
@@ -277,16 +306,27 @@
             }
         }
 
+        .handle-line-img:focus-visible,
+        .handle-line-side:focus-visible {
+            background-color: #ffce76;
+            outline: 0;
+        }
+
+        .visible-handle:focus-visible {
+            outline: 2px solid #ffce76;
+        }
+
         .visible-handle {
             position: absolute;
             background: #3a393e;
             padding: 10px 0;
+            border: 0;
             text-align: center;
-            width: 18px;
+            width: 20px;
             z-index: 1;
-            cursor: auto;
+            cursor: pointer;
             line-height: 24px;
-            color: #aaaaaa;
+            color: #dedee3;
 
             &:hover {
                 background: #2b2a2e;
@@ -313,7 +353,7 @@
                 top: 0;
                 width: 44px;
                 padding: 0;
-                line-height: 18px;
+                line-height: 20px;
                 transform: translate(-50%, -100%);
                 border-top-left-radius: 10px;
                 border-top-right-radius: 10px;

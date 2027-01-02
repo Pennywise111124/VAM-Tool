@@ -17,7 +17,7 @@
             <template v-if="hasType">
               <!-- <span v-if="isImage" class="image">{{ props.headerData.type }} </span>
               <span v-else class="lidar">{{ props.headerData.type }} </span> -->
-              <span v-if="isImage" class="image">{{ t('business.dataset.image') }} </span>
+              <span v-if="isImage" class="image">{{ datasetTypeFormater.IMAGE }} </span>
               <span v-else class="lidar">
                 {{ t('business.ontology.modal.datasetType.lidar') }}
               </span>
@@ -49,7 +49,7 @@
               style="width: 200px"
               :percent="headerData.quotaProgress"
               :strokeWidth="12"
-              strokeColor="#57CCEF"
+              strokeColor="#087568"
               trailColor="#aaa"
               :format="() => headerData.quotaText"
             />
@@ -75,6 +75,7 @@
   import { getDate } from '/@/utils/business/timeFormater';
   import { RouteEnum } from '/@/enums/routeEnum';
   import { IHeader } from './typing';
+  import { datasetTypeFormater } from '/@/utils/formatter/dataset';
   import { datasetTypeEnum } from '/@/api/business/model/datasetModel';
   import { Progress, Button, Input, message } from 'ant-design-vue';
   import { editModelApi } from '/@/api/business/models';
@@ -168,7 +169,7 @@
       span {
         font-size: 18px;
         line-height: 21px;
-        color: #57ccef;
+        color: #087568;
         margin-left: 4px;
       }
     }
@@ -212,11 +213,11 @@
           }
 
           .image {
-            background: #fcb17a;
+            background: #8a4b12;
           }
 
           .lidar {
-            background: #86affe;
+            background: #2f5fb3;
           }
         }
 

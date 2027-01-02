@@ -200,7 +200,7 @@
         justify-content: center;
         align-items: center;
         padding: 2px 8px;
-        background: #57ccef;
+        background: #087568;
         border-radius: 4px;
         font-size: 12px;
         line-height: 14px;

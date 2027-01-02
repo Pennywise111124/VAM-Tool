@@ -4,6 +4,7 @@
     v-if="!menuHasChildren(item) && getShowMenu"
     v-bind="$props"
     :class="getLevelClass"
+    :aria-label="getI18nName"
   >
     <Icon v-if="getIcon" :icon="getIcon" :size="24" />
     <div v-if="collapsedShowTitle && getIsCollapseParent" class="mt-1 collapse-title">

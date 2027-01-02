@@ -1,12 +1,19 @@
 <template>
   <div :class="`${prefixCls}`">
-    <Icon
-      @click="handleBack"
-      style="cursor: pointer; color: #cccccc"
-      icon="ic:outline-arrow-back"
-    />
+    <button type="button" class="back" aria-label="Back" title="Back" @click="handleBack">
+      <Icon icon="ic:outline-arrow-back" />
+    </button>
     <span class="breadcrumb">{{ breadcrumb }}</span>
-    <img v-show="!props.isDisabled" class="delete" :src="deleteSvg" @click="handleDelete" />
+    <button
+      v-show="!props.isDisabled"
+      type="button"
+      class="delete"
+      aria-label="Delete"
+      title="Delete"
+      @click="handleDelete"
+    >
+      <img :src="deleteSvg" alt="" />
+    </button>
   </div>
 </template>
 <script lang="ts" setup>
@@ -52,12 +59,22 @@
       color: #333333;
     }
 
+    .back {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+      color: #5c5c61;
+      cursor: pointer;
+    }
+
     .delete {
       display: flex;
       justify-content: center;
       align-items: center;
-      width: 14px;
-      height: 17px;
+      width: 24px;
+      height: 24px;
       cursor: pointer;
     }
   }

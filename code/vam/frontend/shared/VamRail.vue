@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import {computed,reactive,ref,onMounted,onBeforeUnmount,watch,nextTick} from 'vue';
 import {IMAGE_KINDS} from './shapes';
-import {NAMES,KEYS,USES,EditorKind,caps,toolOf} from './commands';
+import {NAMES,KEYS,USES,EditorKind,caps,onControl,toolOf} from './commands';
 import {icons,frameOf} from './icons';
 import {LOCKED} from './locks';
 import VamHelp from './VamHelp.vue';
@@ -319,6 +319,8 @@ function keys(e:KeyboardEvent){
     return;
   }
   if((e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable=true]'))return;
+  // Enter presses the button that was reached with Tab. Only a polygon that is being drawn takes it first.
+  if(['Enter',' '].includes(e.key)&&!e.ctrlKey&&!(isMask&&props.mask?.points.length)&&onControl(e))return;
   if(e.key==='Escape'){if(state.config.activeTranslate)rest();done();return}
   // These keys copied boxes in the original editor, and leave the page in a browser.
   if(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();return}
@@ -471,7 +473,7 @@ onBeforeUnmount(()=>{
 .vam-options .dismiss{width:28px;height:28px;font-size:18px;line-height:1;background:transparent}
 .vam-options label{display:block;margin:8px 0}
 .vam-options label.check{display:flex;align-items:center;gap:8px;line-height:18px}.vam-options label.check input{flex:none;width:16px;height:16px;margin:0;accent-color:#57ccef}
-.vam-options input:not([type=checkbox]),.vam-options select{display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid #57575c;border-radius:4px;background:#1e1f22;color:#fff;font:inherit;box-sizing:border-box}
+.vam-options input:not([type=checkbox]),.vam-options select{display:block;width:100%;margin-top:4px;padding:6px 8px;border:1px solid #8e8e98;border-radius:4px;background:#1e1f22;color:#fff;font:inherit;box-sizing:border-box}
 .vam-options input[type=range]{padding:0}
 .vam-options header~button,.vam-options .pair button{display:block;width:100%;margin-bottom:6px;padding:7px 10px;border-color:#57575c;text-align:left}
 .vam-options .pair{display:flex;gap:6px}.vam-options .pair button{text-align:center}

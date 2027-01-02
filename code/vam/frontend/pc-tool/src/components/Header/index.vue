@@ -216,7 +216,29 @@
 
             .task-header-icon {
                 margin-left: 10px;
-                cursor: pointer;
+            }
+        }
+        // The bar stays on one line. The state of the task gives way first, and its title has the whole text.
+        > .item-wrap:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+        > .item-wrap:last-child {
+            padding-right: 8px;
+        }
+        > .item-wrap:last-child,
+        .item-wrap > :not(.vam-feedback) {
+            flex: none;
+        }
+        #vam-feedback,
+        #vam-actions {
+            display: flex;
+        }
+        @media (max-width: 1400px) {
+            .vam-act {
+                margin-left: 6px;
+                padding: 0 8px;
+                font-size: 13px;
             }
         }
         .item-wrap {
@@ -344,9 +366,11 @@
 
 <style scoped>
   .vam-feedback {
-    display: inline-block;
-    max-width: 22vw;
-    white-space: normal;
+    min-width: 0;
+    margin: 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     line-height: 1.35;
     padding: 4px 9px;
     border-radius: 8px;

@@ -10,7 +10,7 @@
             height: 16px;
             padding-left: 2px;
             padding-top: 2px;
-            color: #57ccef;
+            color: #087568;
           "
           size="12"
           :icon="icon"

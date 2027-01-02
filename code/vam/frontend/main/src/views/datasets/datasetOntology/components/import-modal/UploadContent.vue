@@ -154,7 +154,7 @@
         height: 208px;
 
         background: #f9fcff;
-        border: 1px dashed #60a9fe;
+        border: 1px dashed #087568;
         border-radius: 10px;
 
         .ant-upload-btn {
@@ -206,7 +206,7 @@
       gap: 20px;
 
       background: #f9fcff;
-      border: 1px dashed #60a9fe;
+      border: 1px dashed #087568;
       border-radius: 10px;
 
       .tip {

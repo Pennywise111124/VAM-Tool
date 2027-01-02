@@ -48,10 +48,10 @@
         >
           <template #scene>
             <div key="scene" class="tool-info" v-if="type === PageTypeEnum.frame">
-              <div class="back-btn" @click="handleBack">
+              <button type="button" class="back-btn" @click="handleBack">
                 <Icon icon="ep:back" size="16" />
                 <span class="text">{{ t('common.back') }}</span>
-              </div>
+              </button>
               <div class="frame-name">{{ frameDetailName }}</div>
             </div>
           </template>
@@ -92,13 +92,13 @@
         <div class="custom-item font-bold mb-2 flex justify-between">
           <div class="font-bold">Filter and Sort</div>
 
-          <div class="cursor-pointer">
-            <SvgIcon @click="resetFilter" name="reload" />
-          </div>
+          <button type="button" class="icon-button" aria-label="Reset the filters" title="Reset the filters" @click="resetFilter">
+            <SvgIcon name="reload" />
+          </button>
         </div>
         <div>Sort with</div>
         <div class="custom-item">
-          <Select style="flex: 1" size="small" v-model:value="sortField">
+          <Select aria-label="Sort with" style="flex: 1" size="small" v-model:value="sortField">
             <Select.Option v-for="item in dataSortOption" :key="item.value" :value="item.value">
               {{ item.label }}
             </Select.Option>

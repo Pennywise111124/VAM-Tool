@@ -14,17 +14,23 @@
         </div>
         <ChangeRefVue v-show="canOperate()" />
         <div class="info" v-show="canOperate()">
-            <span
+            <button
+                type="button"
+                aria-label="Previous camera"
+                :aria-disabled="state.config.singleImgViewIndex <= 0"
                 :class="state.config.singleImgViewIndex <= 0 ? 'icon disable' : 'icon'"
                 @click="state.config.singleImgViewIndex <= 0 ? null : offsetImgIndex(-1)"
                 style="margin-right: 6px"
                 ><ArrowLeftOutlined
-            /></span>
+            /></button>
             <span class="name"
                 ><span class="file-name limit" :title="getFileName()">{{ getFileName() }}</span> -
                 {{ state.config.singleImgViewIndex }}</span
             >
-            <span
+            <button
+                type="button"
+                aria-label="Next camera"
+                :aria-disabled="state.config.singleImgViewIndex >= state.imgViews.length - 1"
                 :class="
                     state.config.singleImgViewIndex >= state.imgViews.length - 1
                         ? 'icon disable'
@@ -37,12 +43,12 @@
                 "
                 style="margin-left: 6px"
                 ><ArrowRightOutlined
-            /></span>
+            /></button>
         </div>
         <div class="tool" v-show="canOperate()">
-            <span class="icon" title="Close" data-camera="exit" @click="onBack"
+            <button type="button" class="icon" title="Close" aria-label="Close" data-camera="exit" @click="onBack"
                 ><CloseOutlined
-            /></span>
+            /></button>
         </div>
         <div class="label-container">
             <Labels :data="innerState.labels" v-show="editor.state.config.showLabel" />
@@ -369,7 +375,12 @@
             line-height: 28px;
             height: 28px;
             padding: 0px 6px;
+            border: 0;
             border-radius: 4px;
+            color: inherit;
+        }
+
+        .icon {
             cursor: pointer;
         }
 

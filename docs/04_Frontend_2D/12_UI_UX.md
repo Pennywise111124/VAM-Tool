@@ -38,4 +38,22 @@ Chữ trên giao diện viết bằng tiếng Anh. Cột giữa ghi ý của th�
 | Xung đột | Dữ liệu trên máy chủ đã đổi | Hiện chuyển sang chỉ xem và báo tải lại. FR-22 sẽ cho xem hai bản, giữ nháp trước khi chọn |
 | Chỉ xem | Người khác đang sửa hoặc bài đã khóa | Xem lịch sử, ẩn thao tác thay đổi |
 
+## Màu, chữ và bàn phím
+
+Quy ước chung cho trang quản lý và hai trình vẽ. Sửa giao diện thì giữ theo bảng này.
+
+| Mục | Quy ước |
+|---|---|
+| Màu chính trên nền sáng | `#087568`, chữ trắng trên màu này đạt 5,59:1. Khai báo ở `main/build/config/themeConfig.ts` và `main/src/design/color.less`, hai chỗ phải giống nhau |
+| Màu nhấn trên nền tối | `#57ccef` cho công cụ đang chọn và nút chính. Không dùng làm chữ trên nền trắng |
+| Màu lỗi trên nền sáng | `#aa3b2e` |
+| Tương phản | Chữ và chữ gợi ý trong ô nhập từ 4,5:1. Viền ô nhập từ 3:1 |
+| Trạng thái khung | Đã gán là màu đặc, chưa lưu có sọc chéo, đang tải có vạch dọc. Trình đọc màn hình nhận số khung và trạng thái bằng chữ |
+| Nút biểu tượng | Dùng thẻ `button`, có `aria-label` nói rõ hành động và vật |
+| Thao tác hiện khi rê chuột | Phải hiện cả khi dùng Tab tới và trên màn hình cảm ứng |
+| Vòng focus | Chỉ hiện khi dùng bàn phím. Không đặt `outline: none` cho cả trang |
+| Chuyển động | Tắt khi hệ điều hành đặt giảm chuyển động |
+
+Trong trình vẽ, nút được chọn bằng Tab nhận Enter và Space. Nút vừa bấm bằng chuột thì không, hai phím đó thuộc về vùng vẽ: Space kéo ảnh, Enter đóng vùng đang vẽ. Mép khung camera và khung góc nhìn phụ ở bản 3D đổi kích thước bằng phím mũi tên, Enter trả về cỡ thường. Cửa sổ nhỏ thì các khung phụ tự thu lại để chừa chỗ cho vùng 3D.
+
 Phím tắt không chạy khi đang gõ chữ. Hiện phím cố định, xem bằng phím **?**. FR-33 sẽ cho sửa, báo trùng và khôi phục mặc định. Luôn có nút tương đương. Dùng chữ hoặc biểu tượng kèm màu. Thử chuyển theo thứ tự bằng Tab, gõ lý do mà không kích hoạt công cụ, đổi kích thước cửa sổ rồi kiểm tra vị trí hộp với TC-13.

@@ -1,8 +1,8 @@
 <template>
   <div :class="prefixCls">
     <div class="h-50px flex items-center px-20px gap-4px cursor-pointer" @click="handleGoBack">
-      <Icon icon="eva:arrow-back-fill" size="14" color="#60A9FE" />
-      <span style="color: #60a9fe">Back</span>
+      <Icon icon="eva:arrow-back-fill" size="14" color="#087568" />
+      <span style="color: #087568">Back</span>
     </div>
     <div class="w-780px flex gap-80px py-45px px-60px relative" v-loading="isUpdating">
       <div class="flex flex-col items-center gap-10px">

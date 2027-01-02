@@ -4,24 +4,24 @@
 -->
 <template>
   <div class="anticon" :class="getAppLogoClass">
-    <div class="wrapper" :style="!getCollapsed ? { width: '100%', marginLeft: '7px' } : {}">
-      <img width="117" v-if="!getCollapsed" src="../../../assets/images/vam.svg" alt="VAM" @click="goHome" />
-      <SvgIcon
-        v-else
-        style="
-          transform: rotate(180deg);
-          color: #57ccef;
-          font-size: 20px;
-          cursor: pointer;
-          margin-left: 13px;
-        "
-        name="menuIcon"
-        @click="handleColl"
-      />
+    <div v-if="!getCollapsed" class="wrapper" style="width: 100%; margin-left: 7px">
+      <button type="button" class="plain" aria-label="VAM home" @click="goHome">
+        <img width="117" src="../../../assets/images/vam.svg" alt="" />
+      </button>
     </div>
-    <div v-if="!getCollapsed" @click="handleColl">
-      <SvgIcon style="color: #57ccef; font-size: 20px; cursor: pointer" name="menuIcon" />
-    </div>
+    <!-- One button for both states, so that it keeps the focus -->
+    <button
+      key="coll"
+      type="button"
+      class="plain coll"
+      :style="getCollapsed ? { marginLeft: '7px' } : {}"
+      :aria-label="getCollapsed ? 'Expand the menu' : 'Collapse the menu'"
+      :title="getCollapsed ? 'Expand the menu' : 'Collapse the menu'"
+      :aria-expanded="!getCollapsed"
+      @click="handleColl"
+    >
+      <SvgIcon :style="{ fontSize: '20px', transform: getCollapsed ? 'rotate(180deg)' : 'none' }" name="menuIcon" />
+    </button>
   </div>
 </template>
 <script lang="ts" setup>
@@ -77,10 +77,25 @@
     justify-content: space-between;
     align-items: center;
 
+    .plain {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: @primary-color;
+      cursor: pointer;
+    }
+
+    .coll {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+    }
+
     .wrapper {
       display: flex;
       align-items: center;
-      cursor: pointer;
 
       .title-text {
         background: linear-gradient(162.3deg, #57ccef 0%, #86e5c9 83.83%);

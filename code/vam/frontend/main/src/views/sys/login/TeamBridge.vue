@@ -5,13 +5,13 @@
       <div class="choose-list">
         <div class="choose-item" @click="handleChangeJoin">
           <div :class="getJoinCheckboxClass">
-            <Icon style="color: #57ccef" icon="mdi:check-circle" size="20" />
+            <Icon style="color: #087568" icon="mdi:check-circle" size="20" />
           </div>
           <span class="text">Join an existing team</span>
         </div>
         <div class="choose-item" @click="handleChangeCreate">
           <div :class="getCreateCheckboxClass">
-            <Icon style="color: #57ccef" icon="mdi:check-circle" size="20" />
+            <Icon style="color: #087568" icon="mdi:check-circle" size="20" />
           </div>
           <span class="text">Create a new team</span>
         </div>

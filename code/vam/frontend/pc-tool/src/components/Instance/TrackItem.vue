@@ -8,9 +8,14 @@
             <a-collapse-panel :key="data.key" :show-arrow="!data.invisible">
                 <template #header>
                     <span class="track-title">
-                        <span class="track-name" @click.stop="onTrackTool('select')">{{
-                            data.name
-                        }}</span>
+                        <button
+                            type="button"
+                            class="track-name"
+                            :aria-pressed="track === data.id"
+                            @keydown.enter.stop
+                            @keypress.stop
+                            @click.stop="onTrackTool('select')"
+                            >{{ data.name }}</button>
                         <slot name="note"></slot>
                         <i
                             class="iconfont icon-tixing invisible"
@@ -20,30 +25,32 @@
                     </span>
                 </template>
                 <template #extra>
-                    <div class="extra-tool" style="padding-right: 4px">
-                        <EditOutlined
+                    <div class="extra-tool" style="padding-right: 4px" @keydown.enter.stop @keypress.stop>
+                        <button
+                            type="button"
+                            class="icon-tool"
                             :title="titleEdit"
+                            :aria-label="titleEdit + ' ' + data.name"
                             v-if="data.isTrackItem && canEdit() && !$slots.detail"
                             @click.stop="onTrackTool('edit')"
-                        />
+                            ><EditOutlined /></button>
                         <slot name="tool"></slot>
-                        <EyeOutlined
-                            class="tool-icon"
-                            :title="titleHide"
+                        <button
+                            type="button"
+                            class="icon-tool"
+                            :title="data.visible ? titleHide : titleShow"
+                            :aria-label="(data.visible ? titleHide : titleShow) + ' ' + data.name"
                             @click.stop="onTrackTool('toggleVisible')"
-                            v-if="data.visible"
-                        />
-                        <EyeInvisibleOutlined
-                            :title="titleShow"
-                            class="tool-icon"
-                            @click.stop="onTrackTool('toggleVisible')"
-                            v-else
-                        />
-                        <DeleteOutlined
+                            ><EyeOutlined v-if="data.visible" /><EyeInvisibleOutlined v-else
+                        /></button>
+                        <button
+                            type="button"
+                            class="icon-tool"
                             :title="titleDelete"
+                            :aria-label="titleDelete + ' ' + data.name"
                             v-if="canEdit()"
                             @click.stop="onTrackTool('delete')"
-                        />
+                            ><DeleteOutlined /></button>
                     </div>
                 </template>
                 <slot v-if="$slots.detail && data.active.length" name="detail"></slot>
@@ -151,6 +158,11 @@
         .track-name {
             display: inline-block;
             padding: 0px 2px;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
             // min-width: 100px;
         }
 

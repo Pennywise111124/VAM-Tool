@@ -190,7 +190,7 @@
             font-weight: 500; //font-weight: 600;
 
             font-size: 18px;
-            background: linear-gradient(135deg, #57ccef 0%, #86e5c9 100%);
+            background: linear-gradient(135deg, #087568 0%, #087568 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -200,7 +200,7 @@
 
           .ant-tabs-ink-bar {
             height: 4px;
-            background: linear-gradient(180deg, #57ccef 0%, #86e5c9 100%);
+            background: linear-gradient(180deg, #087568 0%, #087568 100%);
           }
         }
 

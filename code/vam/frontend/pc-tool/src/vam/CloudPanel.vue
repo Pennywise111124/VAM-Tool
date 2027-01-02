@@ -41,7 +41,7 @@
           <small v-for="(msg,n) in issue.messages" :key="n">{{ msg.body }}</small>
         </button>
         <template v-if="editable && issue.state==='open'">
-          <textarea v-model.trim="texts[issue.issue_id]" placeholder="Answer this issue…" :disabled="busy || !!retry"></textarea>
+          <textarea v-model.trim="texts[issue.issue_id]" :aria-label="'Answer issue ' + issue.issue_id" placeholder="Answer this issue…" :disabled="busy || !!retry"></textarea>
           <button @click="answer(issue)" :disabled="busy || !texts[issue.issue_id] || (!!retry && retry !== issue.issue_id)">Answer</button>
         </template>
       </div>
@@ -67,7 +67,15 @@
   const closeFeedback=()=>{feedback.value=false};
   onMounted(()=>window.addEventListener('vam-quality-open',closeFeedback));
   onBeforeUnmount(()=>window.removeEventListener('vam-quality-open',closeFeedback));
-  watch(feedback,()=>{dropRight.value=window.innerWidth-(document.querySelector('.cloud-panel')?.getBoundingClientRect().left||0)+8});
+  /** Left of the panel. On a narrow window the panel is hidden and has no place, so the edge of the window counts. */
+  function placeDrop(){
+    const panel=document.querySelector('.cloud-panel')?.getBoundingClientRect();
+    const right=panel?.width?window.innerWidth-panel.left+8:8;
+    dropRight.value=Math.max(8,Math.min(right,window.innerWidth-Math.min(340,window.innerWidth-16)-8));
+  }
+  watch(feedback,placeDrop);
+  onMounted(()=>window.addEventListener('resize',placeDrop));
+  onBeforeUnmount(()=>window.removeEventListener('resize',placeDrop));
   const pending=ref<any>(), retry=ref(0);
   import Results from '../components/Operation/Results/index.vue';
   import Classification from '../components/Operation/Classification/index.vue';
@@ -296,9 +304,13 @@
 .cloud-panel, .cloud-panel .ant-collapse { font-family: -apple-system, 'Segoe UI', Arial, sans-serif; }
 .cloud-panel .instance-track-item { border-radius: 6px; }
 .cloud-panel .instance-track-item.active { border-color: #57ccef; }
+/* All buttons of a row on one line */
+.cloud-panel .instances .extra-tool { display: flex; align-items: center; }
+.cloud-panel .class-header { color: #dedee3; }
 .cloud-panel .class-header.active { background: #3a393e; }
 .cloud-panel .instances .instance-track-item .extra-tool .anticon { color: #dedee3; font-size: 15px; }
 .cloud-panel .instances .anticon { transition: color .15s; }
-.cloud-panel .instances .extra-tool .anticon:hover { color: #57ccef; }
-.cloud-panel .instances .extra-tool .anticon-delete:hover { color: #ff8a80; }
+.cloud-panel .instances .extra-tool button:hover .anticon { color: #57ccef; }
+.cloud-panel .instances .extra-tool button:hover .anticon-delete { color: #ff8a80; }
+.cloud-panel .instances :is(button, [role='button']):focus-visible { outline: 2px solid #ffce76; outline-offset: -2px; }
 </style>

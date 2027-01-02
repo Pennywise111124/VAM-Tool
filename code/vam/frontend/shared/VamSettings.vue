@@ -31,7 +31,7 @@
 <script setup lang="ts">
 /** Settings that the tool column does not have. The window does not dim the page, so every change is seen at once. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { EditorKind } from './commands';
+import { type EditorKind, usingTab } from './commands';
 import { SPEEDS, Settings, TEXTS, limited, resetSettings, settings, settingsOpen } from './settings';
 
 const props = defineProps<{ kind: EditorKind }>();
@@ -80,10 +80,15 @@ function keys(e: KeyboardEvent) {
   e.stopImmediatePropagation();
   settingsOpen.value = !settingsOpen.value;
 }
+let before: HTMLElement | null = null;
 watch(settingsOpen, async (open) => {
+  // Closed from inside, the focus goes back to what opened the window.
+  const inside = !open && box.value?.contains(document.activeElement);
+  if (open) before = document.activeElement as HTMLElement;
   spot.value = undefined;
   await nextTick();
   if (open) box.value?.focus();
+  else if (inside && usingTab() && before?.isConnected) before.focus();
 });
 onMounted(() => window.addEventListener('keydown', keys, true));
 onBeforeUnmount(() => window.removeEventListener('keydown', keys, true));
@@ -104,7 +109,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys, true));
 .vam-settings small { display: block; color: #a9abb3; font-size: 12px; }
 .vam-settings .line > i { min-width: 40px; color: #bec1ca; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .vam-settings input[type='number'] + i { min-width: 0; }
-.vam-settings input[type='number'], .vam-settings select { box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #57575c; border-radius: 6px; background: #1e1f22; color: #fff; font: inherit; }
+.vam-settings input[type='number'], .vam-settings select { box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid #8e8e98; border-radius: 6px; background: #1e1f22; color: #fff; font: inherit; }
 .vam-settings input[type='number'] { width: 62px; text-align: center; }
 .vam-settings input[type='range'] { width: 140px; margin: 0; accent-color: #57ccef; }
 .vam-settings input[role='switch'] { flex: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #5b5a61; appearance: none; cursor: pointer; transition: background-color .15s; }
@@ -112,7 +117,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', keys, true));
 .vam-settings input[role='switch']:checked { background: #2f9be0; }
 .vam-settings input[role='switch']:checked::after { transform: translateX(16px); }
 .vam-settings .part { padding: 3px 9px; border: 0; border-radius: 7px; background: #1e1f22; color: #bec1ca; font: inherit; cursor: pointer; }
-.vam-settings .part[aria-pressed='true'] { background: #2f6f94; color: #fff; }
+.vam-settings .part[aria-pressed='true'] { background: #57ccef; color: #10222b; }
 .vam-settings footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-top: 1px solid #47464c; color: #a9abb3; font-size: 12px; }
 .vam-settings footer button { padding: 5px 12px; border: 1px solid #57575c; border-radius: 7px; background: transparent; color: #fff; font-size: 13px; cursor: pointer; }
 .vam-settings header button:hover, .vam-settings footer button:hover { background: #4a494f; }

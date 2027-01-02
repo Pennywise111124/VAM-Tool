@@ -177,7 +177,7 @@
             background: #fafafa;
             border-radius: 4px;
             font-weight: 400;
-            color: #57ccef;
+            color: #087568;
             margin-right: 6px;
             padding: 4px;
           }

@@ -55,6 +55,19 @@ const SIGNS: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→', Del
 /** The keys of a combination, as they are written on the keyboard */
 export const caps = (combo = '') => (combo ? combo.split('+').map((e) => SIGNS[e] || e) : []);
 
+/** The person moves around with Tab. After the mouse the focus stays with the drawing and not with a button.
+    The browser's own :focus-visible turns on with any key, so it cannot tell the two apart. */
+let byTab = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (e) => { if (e.key === 'Tab') byTab = true; }, true);
+  window.addEventListener('pointerdown', () => { byTab = false; }, true);
+}
+export const usingTab = () => byTab;
+/** The key is for a button or link that was reached with Tab. One that was only clicked does not count,
+    because Space and Enter then still belong to the drawing. */
+export const onControl = (e: KeyboardEvent) =>
+  byTab && !!(e.target as HTMLElement)?.closest?.('button,a[href],summary,[role=button],[role=menuitem]');
+
 export function comboOf(e: KeyboardEvent) {
   const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
   if (key === '?') return '?';

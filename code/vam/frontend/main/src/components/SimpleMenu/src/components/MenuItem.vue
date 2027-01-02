@@ -1,5 +1,13 @@
 <template>
-  <li :class="getClass" @click.stop="handleClickItem" :style="getCollapse ? {} : getItemStyle">
+  <li
+    :class="getClass"
+    role="link"
+    :tabindex="disabled ? -1 : 0"
+    :aria-current="active ? 'page' : undefined"
+    :aria-disabled="disabled || undefined"
+    @click.stop="handleClickItem"
+    @keydown.enter.self.prevent="handleClickItem"
+    :style="getCollapse ? {} : getItemStyle">
     <Tooltip placement="right" v-if="showTooptip">
       <template #title>
         <slot name="title"></slot>
@@ -101,7 +109,7 @@
         { immediate: true },
       );
 
-      return { getClass, prefixCls, getItemStyle, getCollapse, handleClickItem, showTooptip };
+      return { active, getClass, prefixCls, getItemStyle, getCollapse, handleClickItem, showTooptip };
     },
   });
 </script>

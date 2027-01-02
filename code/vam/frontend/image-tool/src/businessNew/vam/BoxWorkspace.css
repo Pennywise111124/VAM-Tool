@@ -68,13 +68,14 @@
 .vam-inspector .class-head span { margin-left: 2px; }
 .vam-inspector :is(.head, .class-head) .arrow { flex: none; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; }
 .vam-inspector :is(.head, .class-head) svg { display: block; margin: auto; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform .15s; }
+@media (prefers-reduced-motion: reduce) { .vam-inspector :is(.head, .class-head) svg { transition: none; } }
 .vam-inspector :is(.head, .class-head) .arrow[aria-expanded='true'] svg { transform: rotate(90deg); }
 .vam-inspector :is(.head, .class-head) .eye svg { width: 16px; height: 16px; stroke-width: 1.8; }
 .vam-inspector :is(.head, .class-head) .eye[aria-pressed='true'] { color: #57ccef; }
 .vam-inspector :is(.head, .class-head) .item { display: flex; flex: 1; align-items: center; min-width: 0; height: 26px; padding: 0 6px 0 0; font-size: 13px; white-space: nowrap; }
 .vam-inspector :is(.head, .class-head) :is(.dot, b) { flex: none; }
 .vam-inspector :is(.class-head, .frame-tags .head) b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.vam-inspector :is(.head, .class-head) small { min-width: 0; margin: 0 0 0 6px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; }
+.vam-inspector :is(.head, .class-head) small { min-width: 0; margin: 0 0 0 6px; overflow: hidden; font-size: 12px; text-overflow: ellipsis; }
 .vam-inspector.vam-side .card .detail { padding: 4px 6px 6px; }
 .vam-inspector .box-empty { padding: 12px; font-size: 13px; }
 .vam-inspector .group b { font-weight: 400; }

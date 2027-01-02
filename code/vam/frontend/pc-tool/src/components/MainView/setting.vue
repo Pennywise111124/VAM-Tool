@@ -6,6 +6,7 @@
         <div class="item">
             <a-input-number
                 v-model:value="config.heightRange[0]"
+                aria-label="Lowest height"
                 size="small"
                 @change="update"
                 @blur="onBlur"
@@ -18,6 +19,7 @@
             <span>~</span>
             <a-input-number
                 v-model:value="config.heightRange[1]"
+                aria-label="Highest height"
                 size="small"
                 @change="update"
                 @blur="onBlur"

@@ -4,24 +4,17 @@
       <button type="button" class="guide" aria-label="Guide" @click="handleGoDocs">{{ type ? '?' : 'Guide ↗' }}</button>
     </div>
     <Divider />
-    <Popover placement="rightBottom">
+    <Popover placement="rightBottom" trigger="click" v-model:visible="opened">
       <template #content>
-        <p
-          class="cursor-pointer p-3 m-0 hover:bg-blue-50"
-          @click="
-            () => {
-              handleGo(RouteEnum.PROFILE);
-            }
-          "
-        >
-          <Icon style="color: #aaa" size="16" icon="ion:person-circle" />
+        <button type="button" class="account-action" @keydown.esc="close" @click="handleGo(RouteEnum.PROFILE)">
+          <Icon style="color: #5c5c61" size="16" icon="ion:person-circle" />
           {{ t('routes.profile.profile') }}
-        </p>
+        </button>
         <Divider style="margin: 0" />
-        <p class="cursor-pointer p-3 hover:bg-blue-50" @click="handleLoginOut">
-          <Icon style="color: #aaa" icon="icomoon-free:exit" />
+        <button type="button" class="account-action" @keydown.esc="close" @click="handleLoginOut">
+          <Icon style="color: #5c5c61" icon="icomoon-free:exit" />
           {{ t('layout.header.dropdownItemLoginOut') }}
-        </p>
+        </button>
       </template>
       <template #title>
         <div>
@@ -39,16 +32,23 @@
         </div>
       </template>
 
-      <div class="panel flex items-center">
+      <button
+        ref="trigger"
+        type="button"
+        class="panel flex items-center"
+        :aria-label="'Account menu of ' + (nickname || '')"
+        :aria-expanded="opened"
+        @keydown.esc="close"
+      >
         <!-- <img class="mr-2" width="36" :src="avatarUrl || ava" alt="" /> -->
         <ProfileAvatar class="mr-2" :avatarUrl="avatarUrl" :nickname="nickname" :size="31" />
         <div v-if="!type" class="panel-name">{{ nickname }}</div>
-      </div>
+      </button>
     </Popover>
   </div>
 </template>
 <script lang="ts" setup>
-  import { defineProps, onMounted, computed } from 'vue';
+  import { defineProps, onMounted, computed, ref } from 'vue';
   import { useI18n } from '/@/hooks/web/useI18n';
   import { useDesign } from '/@/hooks/web/useDesign';
   // import ava from '/@/assets/images/common/default-ava.png';
@@ -64,7 +64,14 @@
   const { t } = useI18n();
   // const user = userStore.getUserInfo || null;
   defineProps<{ type: boolean }>();
+  const opened = ref(false);
+  const trigger = ref<HTMLButtonElement>();
+  function close() {
+    opened.value = false;
+    trigger.value?.focus();
+  }
   function handleLoginOut() {
+    opened.value = false;
     userStore.confirmLoginOut();
   }
 
@@ -79,6 +86,7 @@
 
   const go = useGo();
   const handleGo = (route: RouteEnum) => {
+    opened.value = false;
     go(route);
   };
 
@@ -135,12 +143,36 @@
     }
     .panel {
       width: 100%;
+      min-height: 36px;
+      padding: 0 3px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
 
       .panel-name {
         flex: 1;
         text-overflow: ellipsis;
         overflow: hidden;
       }
+    }
+
+    :global(.account-action) {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    :global(.account-action:hover) {
+      background: #eefaf7;
+    }
+    :global(.account-action:focus-visible) {
+      outline-offset: -3px;
     }
 
     :global(.ant-popover-inner-content) {

@@ -35,13 +35,18 @@ body {
   }
 }
 
-a:focus,
-a:active,
+// The ring is for the keyboard. A click leaves none.
+:focus:not(:focus-visible) {
+  outline: none;
+}
+a[href],
 button,
-div,
-svg,
-span {
-  outline: none !important;
+summary,
+[role][tabindex='0'] {
+  &:focus-visible {
+    outline: 3px solid @primary-color !important;
+    outline-offset: 2px;
+  }
 }
 
 * {

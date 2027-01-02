@@ -19,7 +19,7 @@
               <small v-for="(msg, n) in issue.messages" :key="n">{{ msg.body }}</small>
             </button>
             <template v-if="vam.editing && issue.state === 'open'">
-              <textarea v-model.trim="texts[issue.issue_id]" placeholder="Answer this issue…" :disabled="!!retry || sending"></textarea>
+              <textarea v-model.trim="texts[issue.issue_id]" :aria-label="'Answer issue ' + issue.issue_id" placeholder="Answer this issue…" :disabled="!!retry || sending"></textarea>
               <button :disabled="sending || !texts[issue.issue_id] || (!!retry && retry !== issue.issue_id)" @click="answer(issue)">
                 {{ retry === issue.issue_id ? 'Send the answer again' : 'Answer' }}
               </button>
@@ -68,7 +68,7 @@
           :data-polygon="obj.shape && kindOf(obj.shape.className) === 'polygon2d' ? '' : undefined">
           <div class="head">
             <button class="arrow" :aria-expanded="opened.has(obj.key)" :aria-label="opened.has(obj.key) ? 'Close details' : 'Open details'" @click="toggle(obj.key)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
-            <button class="item" :title="obj.shape ? obj.key + ' · Double-click to zoom in' : ''" :aria-pressed="chosen(obj)" @click="pick(obj); anchor(obj.id)" @dblclick="obj.shape && editor.vam!.tools.zoomTo(obj.shape)">
+            <button class="item" :title="[obj.shape ? obj.key + ' · Double-click to zoom in' : '', obj.flags].filter(Boolean).join('\n')" :aria-label="[obj.name, obj.flags].filter(Boolean).join(', ')" :aria-pressed="chosen(obj)" @click="pick(obj); anchor(obj.id)" @dblclick="obj.shape && editor.vam!.tools.zoomTo(obj.shape)">
               <i v-if="state.config.colorByObject" class="dot" :style="{background:obj.color}"></i><b>{{ obj.name.split(' ')[0] }}</b><small v-if="obj.flags">{{ obj.flags }}</small>
             </button>
             <LockIcon v-if="vam.editing" :on="cardOf(obj).tools.locks.has(obj.key)" @click="cardOf(obj).tools.lock([obj.key])" />
