@@ -113,10 +113,10 @@ function slide(e: any) {
   go(n);
 }
 function jump(e: any) {
-  const want = Number(e.target.value);
+  const typed = e.target.value, want = Number(typed);
   const at = props.frames.reduce((best, f, n) => (Math.abs(f.frame - want) < Math.abs(props.frames[best].frame - want) ? n : best), 0);
-  e.target.value = props.frames[e.target.value === '' ? props.index : at].frame;
-  if (e.target.value !== '') go(at);
+  e.target.value = props.frames[typed === '' ? props.index : at].frame;
+  if (typed !== '') go(at);
 }
 async function open() {
   finding.value = !finding.value;

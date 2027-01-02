@@ -1,1 +1,1 @@
-{"compilerOptions":{"baseUrl":".","paths":{"/@/utils/auth":["./dang_nhap_gia.ts"]}}}
+{"compilerOptions":{"baseUrl":".","paths":{"/@/utils/auth":["./dang_nhap_gia.ts"],"image-editor":["./trinh_ve_gia.ts"],"pc-render":["./trinh_ve_gia.ts"],"pc-editor":["./trinh_ve_gia.ts"]}}}

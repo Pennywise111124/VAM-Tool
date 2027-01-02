@@ -10,6 +10,14 @@ let token = '';
 export function setVamToken(value: string) {
   token = value.replace(/^Bearer\s+/i, '');
 }
+/** Id of the signed-in person, as the token names them, or an empty text */
+export function vamUser(): string {
+  try {
+    return String(JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || '');
+  } catch {
+    return '';
+  }
+}
 
 export class VamError extends Error {
   /** 0 when no answer came back, so the server may or may not have done the work */

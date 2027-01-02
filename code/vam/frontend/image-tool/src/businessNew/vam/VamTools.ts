@@ -85,6 +85,25 @@ export default class VamTools implements Notes {
     });
     return items;
   }
+  /** Like items, but a computed shape that a person moved since the last save counts as drawn. */
+  private drawn(track: string): IItem[] {
+    return this.items(track).map((e) => ({ ...e, computed: e.computed && this.untouched(e.object) }));
+  }
+  /**
+   * The server computes other shapes for the object these go to, so what a person moved becomes a key frame.
+   * Undo leaves it one: after a save the server knows it as a key frame, and the flag would take it away again.
+   */
+  private settle(items: IItem[]) {
+    items.filter((e) => !e.computed).forEach((e) => ((e.object.userData as any).computed = false));
+  }
+  private untouched(object: AnnotateObject) {
+    try {
+      return this.session.isComputed(object);
+    } catch {
+      // The server never gives a shape that cannot be saved, so a person moved it there.
+      return false;
+    }
+  }
 
   /** Frames where a person decided the box of the object */
   keyframes(track = '') {
@@ -135,7 +154,7 @@ export default class VamTools implements Notes {
       case 'merge':
         if (!other) return '';
         if (other === this.track) return 'Select two different objects';
-        return mergeProblem(items, this.items(other)) || this.unfit(selection[0], [...items, ...this.items(other)]);
+        return mergeProblem(this.drawn(this.track), this.drawn(other)) || this.unfit(selection[0], [...items, ...this.items(other)]);
       case 'split':
         return splitProblem(items, now);
       case 'outside':
@@ -324,9 +343,11 @@ export default class VamTools implements Notes {
     if (!other || !this.ready('merge', other)) return false;
     const { editor, track } = this;
     const { classId, classType, trackName } = editor.getUserData(this.chosen[0]);
-    const [own, taken] = [this.items(track), this.items(other)];
+    const [own, taken] = [this.drawn(track), this.drawn(other)];
     const extra = redundant(own, taken);
-    const moved = taken.filter((e) => !extra.includes(e)).map((e) => e.object);
+    const rest = taken.filter((e) => !extra.includes(e));
+    const moved = rest.map((e) => e.object);
+    this.settle(rest);
     const done = this.group(() => {
       this.drop(extra);
       this.setData(moved, { trackId: track, trackName, classId, classType, ...this.about(track) } as any);
@@ -347,7 +368,8 @@ export default class VamTools implements Notes {
     const { editor, track } = this;
     const now = this.frame.vamFrame;
     const { classId, classType } = editor.getUserData(this.chosen[0]);
-    const later = this.items(track).filter((e) => e.frame >= now);
+    const later = this.drawn(track).filter((e) => e.frame >= now);
+    this.settle(later.filter((e) => e.frame !== now));
     const fresh = { trackId: utils.createTrackId(), trackName: editor.getId(), classId, classType };
     const done = this.group(() => {
       editor.cmdManager.execute('add-track', [{ ...fresh }] as any);

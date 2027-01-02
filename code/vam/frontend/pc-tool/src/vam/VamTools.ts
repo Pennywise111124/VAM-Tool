@@ -83,6 +83,18 @@ export default class VamTools implements Notes {
                 })),
         );
     }
+    /** Like items, but a computed box that a person moved since the last save counts as drawn. */
+    private drawn(track?: string): IItem[] {
+        return this.items(track).map((e) => ({ ...e, computed: e.computed && this.session.isComputed(e.box) }));
+    }
+
+    /**
+     * The server computes other boxes for the object these go to, so what a person moved becomes a key frame.
+     * Undo leaves it one: after a save the server knows it as a key frame, and the flag would take it away again.
+     */
+    private settle(items: IItem[]) {
+        items.filter((e) => !e.computed).forEach((e) => (e.box.userData.computed = false));
+    }
 
     /** Frames where a person decided the box of the object */
     keyframes(track = '') {
@@ -125,7 +137,7 @@ export default class VamTools implements Notes {
             case 'merge':
                 if (!other) return '';
                 if (other === track) return 'Select two different objects';
-                return mergeProblem(this.items(track), this.items(other));
+                return mergeProblem(this.drawn(track), this.drawn(other));
             case 'split':
                 return splitProblem(this.items(track), this.now);
             case 'outside':
@@ -244,9 +256,11 @@ export default class VamTools implements Notes {
         if (!other || !this.ready('merge', other)) return false;
         const { editor } = this;
         const { trackId, trackName, classId, classType } = editor.getObjectUserData(this.box!);
-        const [own, taken] = [this.items(trackId), this.items(other)];
+        const [own, taken] = [this.drawn(trackId), this.drawn(other)];
         const extra = redundant(own, taken);
-        const moved = taken.filter((e) => !extra.includes(e)).map((e) => e.box);
+        const rest = taken.filter((e) => !extra.includes(e));
+        const moved = rest.map((e) => e.box);
+        this.settle(rest);
         const done = this.group(() => {
             this.drop(extra);
             this.setData(moved, { trackId, trackName, classId, classType, ...this.about(trackId as string) } as any);
@@ -265,7 +279,8 @@ export default class VamTools implements Notes {
         if (!this.ready('split')) return false;
         const { editor, now } = this;
         const { trackId, classId, classType } = editor.getObjectUserData(this.box!);
-        const later = this.items(trackId).filter((e) => e.frame >= now);
+        const later = this.drawn(trackId).filter((e) => e.frame >= now);
+        this.settle(later.filter((e) => e.frame !== now));
         const fresh = { trackId: editor.createTrackId(), trackName: editor.getId(), classId, classType };
         const done = this.group(() => {
             editor.cmdManager.execute('add-track', { ...fresh });

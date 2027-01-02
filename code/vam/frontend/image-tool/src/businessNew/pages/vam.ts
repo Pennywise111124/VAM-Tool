@@ -57,7 +57,7 @@ export function vam(): IPageHandler {
   }
 
   async function onClose() {
-    if (editor.needSave()) {
+    if (editor.needSave() || bsState.vam?.maskInProgress) {
       const buttons = [ButtonCancel, ButtonDiscard];
       if (bsState.vam?.editing) buttons.push(ButtonSave);
       const action = await editor
