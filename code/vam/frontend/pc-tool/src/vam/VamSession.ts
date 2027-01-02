@@ -303,13 +303,19 @@ export default class VamSession {
         const at = (e: IKeyframe) => e.frame === this.numberOf(frame);
         return label.keyframes.find(at) || label.computed.find(at);
     }
-    /** True when the box on the screen is still the one the server worked out */
+    /** Boxes that stopped being key frames, as they were then. One that moved after that is a key frame again. */
+    private dropped = new WeakMap<Box, IKeyframe>();
+    drop(box: Box) {
+        // Without a size to compare with, the key frame keeps the size of this box.
+        this.dropped.set(box, toKeyframe(this.numberOf((box as any).frame), box, [0, 0, 0]));
+    }
+    /** True when the box on the screen is still the one the server worked out, or the one that stopped being a key frame */
     isComputed(box: Box) {
         if (!box.userData.computed) return false;
         const frame = this.numberOf((box as any).frame);
         const label = this.labels.find((e) => e.track === box.userData.trackId);
-        const computed = label?.computed.find((e) => e.frame === frame);
-        return !computed || toKeyframe(frame, box, label!.size, computed) === computed;
+        const computed = label?.computed.find((e) => e.frame === frame) || this.dropped.get(box);
+        return !computed || toKeyframe(frame, box, label?.size || [], computed) === computed;
     }
     /** After a save the boxes between the key frames are new, and some of them may have become key frames. */
     private refreshComputed(before: ILabel[]) {
@@ -338,7 +344,7 @@ export default class VamSession {
                     return;
                 }
                 if (!box.userData.computed) return;
-                const old = before.find((e) => e.id === label.id)?.computed.find((e) => e.frame === now);
+                const old = before.find((e) => e.id === label.id)?.computed.find((e) => e.frame === now) || this.dropped.get(box);
                 if (isKey) box.userData.computed = false;
                 // Somebody may have moved it while the save was on its way.
                 else if (old && toKeyframe(now, box, label.size, old) !== old) return;
@@ -346,6 +352,7 @@ export default class VamSession {
                     place(box, keyframe, label.size);
                     box.userData.occluded = keyframe.occluded;
                     box.userData.values = { ...keyframe.attributes };
+                    if (this.dropped.has(box)) this.drop(box);
                 } else {
                     gone.push(box);
                     return;

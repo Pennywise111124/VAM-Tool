@@ -302,6 +302,7 @@ export default class VamTools implements Notes {
     toggleKeyframe() {
         if (!this.ready('keyframe')) return false;
         const box = this.box as Box;
+        if (!box.userData.computed) this.session.drop(box);
         return this.group(() => this.setData([box], { computed: !box.userData.computed }));
     }
     /** Out of the scene on this frame. The box is kept grey until the page is loaded again. */

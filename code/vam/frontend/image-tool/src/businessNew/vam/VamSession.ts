@@ -337,12 +337,22 @@ export default class VamSession {
     } as any;
     return shape;
   }
-  /** True when the box on the screen is still the one the server worked out */
+  /** Shapes that stopped being key frames, as they were then. One that moved after that is a key frame again. */
+  private dropped = new WeakMap<object, Keyframe>();
+  drop(object: any) {
+    this.dropped.delete(object);
+    try {
+      this.dropped.set(object, this.toKeyframe(object, kindOf(object.className) as ImageKind, object.frame));
+    } catch {
+      // It cannot be saved as it is, so there is nothing to keep.
+    }
+  }
+  /** True when the box on the screen is still the one the server worked out, or the one that stopped being a key frame */
   isComputed(object: any) {
     if (!object.userData.computed) return false;
-    const label = this.labelOf(object.userData.trackId, kindOf(object.className));
-    const computed = label?.computed.get(object.frame?.vamFrame);
-    return !computed || this.toKeyframe(object, label!.kind, object.frame, computed) === computed;
+    const kind = kindOf(object.className) as ImageKind;
+    const computed = this.labelOf(object.userData.trackId, kind)?.computed.get(object.frame?.vamFrame) || this.dropped.get(object);
+    return !computed || this.toKeyframe(object, kind, object.frame, computed) === computed;
   }
   /** After a save the boxes between the key frames are new, and some of them may have become key frames. */
   private async refreshComputed() {
@@ -367,13 +377,14 @@ export default class VamSession {
           return;
         }
         if (!object.userData.computed) return;
-        const old = before.get(label.id)?.computed.get(now);
+        const old = before.get(label.id)?.computed.get(now) || this.dropped.get(object);
         if (keyframe) object.userData.computed = false;
         // Somebody may have moved it while the save was on its way.
         else if (old && this.toKeyframe(object, label.kind, frame, old) !== old) return;
         else if (computed) {
           object.setAttrs(toAttrs(label.kind, computed));
           Object.assign(object.userData, { occluded: computed.occluded, values: { ...computed.attributes }, z: computed.z || 0 });
+          if (this.dropped.has(object)) this.drop(object);
         } else {
           gone.push({ object, frame });
           return;
@@ -457,10 +468,10 @@ export default class VamSession {
         if (!object.userData.computed) {
           const keyframe = this.toKeyframe(object, kind, frame, before || computed);
           track.frames.set(now, keyframe);
-        } else if (before) track.removed.push(now);
-        else if (computed) {
-          const keyframe = this.toKeyframe(object, kind, frame, computed);
-          if (keyframe !== computed) track.frames.set(now, keyframe);
+        } else {
+          const from = computed || this.dropped.get(object);
+          if (from && this.toKeyframe(object, kind, frame, from) !== from) track.frames.set(now, this.toKeyframe(object, kind, frame, before || from));
+          else if (before) track.removed.push(now);
         }
       });
     });

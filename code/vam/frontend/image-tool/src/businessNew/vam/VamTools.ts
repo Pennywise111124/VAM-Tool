@@ -392,6 +392,7 @@ export default class VamTools implements Notes {
   toggleKeyframe() {
     if (!this.ready('keyframe')) return false;
     const [object] = this.chosen;
+    if (!object.userData.computed) this.session.drop(object);
     return this.group(() => this.setData([object], { computed: !object.userData.computed } as any));
   }
   /** Out of the scene on this frame. The shape is kept faint until the page is loaded again. */
