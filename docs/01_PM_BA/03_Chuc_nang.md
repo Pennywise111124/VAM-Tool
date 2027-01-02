@@ -62,7 +62,7 @@ Cột **Tuần** của FR là mốc kiểm thử dự kiến, số 1 ứng với
 | FR-20 | Nhiều người truy cập từ xa, làm cùng lúc | 5 người làm 5 task khác nhau trong 30 phút không lỗi | 1 | [TC-19](../09_QA/22_Test_cases.md#tc-19), [TC-20](../09_QA/22_Test_cases.md#tc-20) |
 | FR-21 | Chỉ phiên đang giữ khóa hợp lệ được ghi đúng phiên bản | Khóa cũ trả 423. Khóa hợp lệ nhưng phiên bản cũ trả 409. Mỗi ca đạt 20/20 lượt, giữ nguyên dữ liệu khi bị từ chối | 1 | [TC-18A](../09_QA/22_Test_cases.md#tc-18a), [TC-18B](../09_QA/22_Test_cases.md#tc-18b), [TC-19](../09_QA/22_Test_cases.md#tc-19) |
 | FR-22 | Tự lưu. Mất mạng không mất phần đang làm | Ngắt mạng 1 phút rồi nối lại: không mất thao tác nào | 2 | [TC-26](../09_QA/22_Test_cases.md#tc-26) |
-| FR-34 | Ghi nguồn của nhãn (tay, nội suy, AI, AI đã sửa) và thời gian thao tác | Xem được thời gian trung vị mỗi nhãn theo từng cách tạo | 2 | [TC-39](../09_QA/22_Test_cases.md#tc-39) |
+| FR-34 | Ghi nguồn của nhãn (tay, nội suy, AI, AI đã sửa) và thời gian thao tác | Xem được thời gian trung vị mỗi nhãn vẽ tay, AI và AI đã sửa. Hộp nội suy chỉ đếm số lượng | 2 | [TC-39](../09_QA/22_Test_cases.md#tc-39) |
 
 | Mã | Hành vi hoặc thuộc tính | Tiêu chí | Căn cứ ban đầu | Kiểm tra |
 |---|---|---|---|---|

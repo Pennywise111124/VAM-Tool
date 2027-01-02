@@ -418,11 +418,11 @@ Lớp thuộc về cả track, nên đổi lớp luôn áp dụng cho mọi khun
 
 ### TC-39 · FR-34 · Mức B
 
-1. **Chuẩn bị** — Bốn nguồn ở mục 16. Mỗi nguồn có ba nhãn với thời gian thao tác đã biết. Ví dụ nhóm vẽ tay có 2, 6 và 4 giây.
-2. **Thực hiện** — Tạo nhãn bằng 4 cách, xem báo cáo. Bài tự động `kiem_tra_thoi_gian.py` thử ba nguồn có thời gian thao tác, chưa gồm hộp nội suy.
-3. **Đối chiếu** — So sự kiện thô với báo cáo và tính lại thời lượng.
+1. **Chuẩn bị** — Ba nguồn có đo ở mục 16 là vẽ tay, AI và AI đã sửa. Mỗi nguồn có ba nhãn với thời gian thao tác đã biết. Ví dụ nhóm vẽ tay có 2, 6 và 4 giây. Thêm một việc hộp có mốc cách nhau để máy chủ nội suy, biết trước số hộp được tính.
+2. **Thực hiện** — Tạo nhãn bằng ba cách, nghiệm thu rồi xem tab Working time. Với hộp nội suy, đọc `interpolated_boxes` ở `GET /tasks/{t}/box-mode`. Bài tự động là `kiem_tra_thoi_gian.py` cho ba nguồn và `kiem_tra_noi_suy.py` cho số hộp nội suy.
+3. **Đối chiếu** — So sự kiện thô với báo cáo và tính lại thời lượng. Đếm riêng số hộp nội suy theo khung.
 
-**Đạt khi** — Cả bốn nguồn khớp sự kiện và trung vị tính độc lập. Nhóm vẽ tay có trung vị 4 giây. Không tính thời gian chờ hay tính hai lần khi gửi lại.
+**Đạt khi** — Cả ba nguồn khớp sự kiện và trung vị tính độc lập. Số hộp nội suy khớp số đếm riêng và không có thời gian, vì do máy chủ tính. Nhóm vẽ tay có trung vị 4 giây. Không tính thời gian chờ hay tính hai lần khi gửi lại.
 
 <a id="tc-40"></a>
 
