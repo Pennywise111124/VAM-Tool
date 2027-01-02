@@ -30,6 +30,11 @@
           <option v-for="s in states" :key="s.key" :value="s.key">{{ s.name }}</option>
         </select>
       </label>
+      <label>Source
+        <select data-results="source" aria-label="Source" :value="filter.source" @change="change('source', $event)">
+          <option v-for="s in SOURCES" :key="s.key" :value="s.key">{{ s.name }}</option>
+        </select>
+      </label>
       <label>Attribute
         <select data-results="attribute" aria-label="Attribute" :value="filter.attribute" @change="change('attribute', $event)">
           <option value="">Any</option>
@@ -68,7 +73,7 @@
 import { computed, ref, watch } from 'vue';
 import type { Definition } from './attributes';
 import { icons } from './icons';
-import { EMPTY, isEmpty } from './results';
+import { EMPTY, SOURCES, isEmpty } from './results';
 import type { Filter } from './results';
 
 const props = defineProps<{

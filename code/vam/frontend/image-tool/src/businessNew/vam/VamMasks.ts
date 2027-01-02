@@ -1,3 +1,4 @@
+import { Source, afterEdit } from '../../../../shared/results';
 import { v4 as uuid } from 'uuid';
 import { Mask } from '../../../../shared/mask';
 import { Definition, Values, carried, clampOrder, fill, leave, raised, regroup } from '../../../../shared/attributes';
@@ -14,6 +15,7 @@ export interface IMask extends INotes {
   id: string;
   /** 0 until the server has it */
   rev: number;
+  source: Source;
   frame: number;
   classKey: string;
   track: string;
@@ -61,7 +63,7 @@ export default class VamMasks {
         const path = `/tasks/${this.taskId}/annotations/${encodeURIComponent(e.id)}/mask?rev=${e.rev}`;
         const mask = await Mask.fromPng(await vamFile(path));
         const { frame, attributes = {}, group, z = 0 } = e.data;
-        return { id: e.id, rev: e.rev, frame, classKey: e.class, track: e.track || (taken.has(e.id) ? uuid() : e.id), mask, attributes, group, z, changed: false, noted: false };
+        return { id: e.id, rev: e.rev, source: e.source, frame, classKey: e.class, track: e.track || (taken.has(e.id) ? uuid() : e.id), mask, attributes, group, z, changed: false, noted: false };
       }),
     );
   }
@@ -168,7 +170,7 @@ export default class VamMasks {
     const id = uuid();
     const mask = new Mask(width, height);
     const track = `${classKey}-${id.slice(0, 8)}`;
-    const item: IMask = { id, rev: 0, frame, classKey, track, mask, attributes: {}, z: 0, changed: true, noted: false };
+    const item: IMask = { id, rev: 0, source: 'manual', frame, classKey, track, mask, attributes: {}, z: 0, changed: true, noted: false };
     // A new list each time, because a step of the history keeps the old one.
     this.list = [...this.list, item];
     return item;
@@ -265,9 +267,11 @@ export default class VamMasks {
     return change;
   }
   saved({ ids, removed }: IMaskChange, revs: Map<string, number>) {
+    // New pixels are a new label, which is sent as drawn by hand.
+    ids.forEach((id, item) => (item.source = id === item.id ? afterEdit(item.source) : 'manual'));
     ids.forEach((id, item) => Object.assign(item, { id, rev: revs.get(id) || 1, changed: false, noted: false }));
     // The server never takes a deleted id again. If undo brings such a mask back, it is a new one.
-    removed.forEach((e) => Object.assign(e, { rev: 0, changed: true }));
+    removed.forEach((e) => Object.assign(e, { rev: 0, source: 'manual', changed: true }));
     this.removed = this.removed.filter((e) => !removed.includes(e));
   }
 }

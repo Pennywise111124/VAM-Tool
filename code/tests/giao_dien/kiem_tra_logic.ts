@@ -7,7 +7,7 @@ import { Mask, crosses } from '../../vam/frontend/shared/mask';
 import { boundChoice, combine, readBound } from '../../vam/frontend/main/src/views/vam/catalogue';
 import { abilities, canSee, hasTeam, homeOf, pageBefore, progressOf, setupSteps } from '../../vam/frontend/shared/flow';
 import { Definition, carried, clampOrder, fill, keyFrom, leave, noted, raised, regroup, same } from '../../vam/frontend/shared/attributes';
-import { EMPTY, Entry, Filter, isEmpty, matches, sorted, united } from '../../vam/frontend/shared/results';
+import { EMPTY, Entry, Filter, afterEdit, sourceNote, isEmpty, matches, sorted, united } from '../../vam/frontend/shared/results';
 import { Locks } from '../../vam/frontend/shared/locks';
 import VamMasks from '../../vam/frontend/image-tool/src/businessNew/vam/VamMasks';
 
@@ -267,6 +267,12 @@ check('lọc theo trạng thái', finds({ state: 'occluded' }, entry('1', { occl
   && finds({ state: 'locked' }, entry('1', {}, { locked: true })) && !finds({ state: 'hidden' }, entry('1')) && finds({ state: 'shape' }, entry('1', { single: true })));
 check('lọc theo giá trị thuộc tính', finds({ attribute: 'color', value: 'Blue' }, entry('1', { fixed: { color: 'Blue' } })) && !finds({ attribute: 'color', value: 'Red' }, entry('1', { fixed: { color: 'Blue' } }))
   && finds({ attribute: 'brake', value: 'true' }, entry('1', { values: { brake: true } })) && finds({ attribute: 'seats', value: '4' }, entry('1', { fixed: { seats: 4 } })));
+const from = (source: any) => entry('1', {}, { source });
+check('lọc theo nguồn', ['manual', 'ai', 'ai_edited'].every((a) => ['manual', 'ai', 'ai_edited'].every((b) => finds({ source: a as any }, from(b)) === (a === b))));
+check('nhãn chưa lưu là vẽ tay', finds({ source: 'manual' }, entry('1')) && !finds({ source: 'ai' }, entry('1')));
+check('nguồn cũng là một điều kiện lọc', !isEmpty({ ...EMPTY, source: 'ai' }) && !finds({ source: 'ai', classId: '2' }, from('ai')));
+check('chỉ nhãn AI có ghi chú nguồn', [undefined, 'manual', 'ai', 'ai_edited'].map((e: any) => sourceNote(e)).join() === ',,AI,AI edited');
+check('nhãn AI được sửa thì đổi nguồn', afterEdit('ai') === 'ai_edited' && afterEdit('manual') === 'manual' && afterEdit('ai_edited') === 'ai_edited');
 check('lớp không có thuộc tính thì không khớp', !matches({ ...EMPTY, attribute: 'color', value: 'Red' }, entry('1'), []));
 check('xếp theo số', sorted(['10', '2', '1'], (e) => e, 'id').join() === '1,2,10' && sorted(['10', '2', '1'], (e) => e, '-id').join() === '10,2,1');
 check('gộp thuộc tính các lớp', json(united([defs, [{ ...defs[0], options: ['Red', 'Green'] }] as any]).map((e) => e.options)[0]) === '["Red","Blue","Green"]');
