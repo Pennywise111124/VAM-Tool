@@ -15,7 +15,9 @@ export class WorkClock<K> {
   /** Time that belongs to no label yet */
   private pending = 0;
   private touched = new Set<() => K | undefined>();
-  private times = new Map<K, number>();
+  private named = new Map<K, number>();
+  /** Times of labels that are objects. A mask that was thrown away must not stay in memory for its time. */
+  private items = new WeakMap<any, number>();
   private quiet = false;
 
   /** @param working false while the time does not count, for example in view mode */
@@ -57,6 +59,15 @@ export class WorkClock<K> {
     this.last = undefined;
   }
 
+  /** Nobody can work until the next input, for example while a save is on its way. */
+  rest() {
+    if (!this.away) this.input(false);
+    this.last = undefined;
+  }
+  private timesOf(label: K): Pick<Map<K, number>, 'get' | 'set' | 'delete'> {
+    return typeof label === 'object' ? this.items : this.named;
+  }
+
   /** A person changed this. The label is asked for later, because a new shape gets its name while it is added. */
   touch(...labels: (() => K | undefined)[]) {
     if (!this.quiet) labels.forEach((e) => this.touched.add(e));
@@ -76,13 +87,13 @@ export class WorkClock<K> {
     const labels = new Set([...this.touched].map((e) => e()).filter((e): e is K => e !== undefined));
     this.touched.clear();
     if (!labels.size) return;
-    labels.forEach((e) => this.times.set(e, (this.times.get(e) || 0) + this.pending / labels.size));
+    labels.forEach((e) => this.timesOf(e).set(e, (this.timesOf(e).get(e) || 0) + this.pending / labels.size));
     this.pending = 0;
   }
   /** Whole milliseconds that were not sent yet, undefined when nothing was measured */
   spent(label: K): number | undefined {
     this.settle();
-    const time = this.times.get(label);
+    const time = this.timesOf(label).get(label);
     return time === undefined ? undefined : Math.round(time);
   }
   /**
@@ -104,9 +115,10 @@ export class WorkClock<K> {
   /** The server has these times. What was added since then stays for the next save. Counts once, also when called again. */
   sent(noted: Map<K, number>) {
     noted.forEach((time, label) => {
-      const rest = (this.times.get(label) || 0) - time;
-      if (rest >= 1) this.times.set(label, rest);
-      else this.times.delete(label);
+      const times = this.timesOf(label);
+      const rest = (times.get(label) || 0) - time;
+      if (rest >= 1) times.set(label, rest);
+      else times.delete(label);
     });
     noted.clear();
   }

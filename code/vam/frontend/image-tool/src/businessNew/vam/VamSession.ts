@@ -641,6 +641,7 @@ export default class VamSession {
       editor.showMsg(MsgType.warning, 'You are in view mode, so nothing was saved');
       return false;
     }
+    if (!this.isBox) this.clock.rest();
     editor.bsState.doing.saving = true;
     try {
       if (this.waiting) await this.push(this.waiting);
