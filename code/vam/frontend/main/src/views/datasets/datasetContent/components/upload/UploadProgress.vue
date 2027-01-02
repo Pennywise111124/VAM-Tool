@@ -17,7 +17,7 @@
         <div class="flex items-center gap-10px h-16px">
           <Progress
             class="flex-1"
-            :strokeColor="item.status != UploadResultStatus.ERROR ? '#60A9FE' : '#F8827B'"
+            :strokeColor="item.status != UploadResultStatus.ERROR ? '#087568' : '#F8827B'"
             :percent="getProgress(item)"
             :strokeWidth="10"
             :showInfo="false"

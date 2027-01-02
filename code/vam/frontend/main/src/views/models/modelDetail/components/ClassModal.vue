@@ -15,7 +15,7 @@
       <a class="cursor-pointer link">
         <Icon
           size="18"
-          style="color: #60a9fe; margin-right: 10px"
+          style="color: #087568; margin-right: 10px"
           class="info-icon"
           icon="material-symbols:library-books-rounded"
         />

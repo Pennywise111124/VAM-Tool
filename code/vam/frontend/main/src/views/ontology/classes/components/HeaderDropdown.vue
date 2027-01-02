@@ -2,9 +2,9 @@
   <div class="h-36px inline-flex gap-10px items-center">
     <ImportModal @register="importRegister" type="ONTOLOGY" />
     <Dropdown placement="bottomRight" trigger="click" overlayClassName="headerDropdown">
-      <div class="ellipsis_box">
+      <button type="button" class="ellipsis_box" aria-label="Ontology actions">
         <Icon class="ellipsis_box-icon" icon="gridicons:ellipsis" :size="18" />
-      </div>
+      </button>
       <template #overlay>
         <Menu>
           <Menu.Item @click="handleImport">
@@ -62,7 +62,7 @@
     width: 44px;
     border-radius: 8px;
     border-width: 4px;
-    background-color: #ddebff;
+    background-color: #eefaf7;
     border-color: #fff;
     box-shadow: 0 0 0 1px #ccc;
     transition: all 0.3s;
@@ -88,7 +88,7 @@
       box-shadow: none;
       .ant-dropdown-menu-item {
         &:hover {
-          background: #e6f0fe;
+          background: #eefaf7;
         }
       }
     }

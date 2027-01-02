@@ -5,6 +5,11 @@
         v-for="item in list"
         :class="`item ${item.active ? 'active' : ''}`"
         :key="item.name"
+        role="button"
+        tabindex="0"
+        :aria-current="item.active ? 'page' : undefined"
+        @keydown.enter.prevent="handleGo(item)"
+        @keydown.space.prevent="handleGo(item)"
         @click="
           () => {
             handleGo(item);
@@ -59,7 +64,7 @@
 <style lang="less" scoped>
   @prefix-cls: ~'@{namespace}-virtualTab';
   @active-color: @primary-color;
-  @active-bgColor: #f0f7ff;
+  @active-bgColor: #eefaf7;
   @active-startColor: #07b9ee;
   @active-endColor: #3cefba;
   .@{prefix-cls} {
@@ -78,7 +83,7 @@
         padding: 7px 10px;
         font-size: 18px;
         line-height: 21px;
-        color: #ccc;
+        color: #5c5c61;
         cursor: pointer;
 
         &.active {

@@ -1,11 +1,11 @@
 <template>
-  <div v-bind="$attrs" class="data-info" @click="handleDetail">
+  <button type="button" v-bind="$attrs" class="data-info" :aria-label="'Frame information: ' + props.dataInfo.name" @click="handleDetail">
     <Tooltip placement="bottom" :title="props.dataInfo.name">
       <span class="name">{{ props.dataInfo.name }}</span>
     </Tooltip>
     <div class="header-info-divider"></div>
-    <i class="iconfont icon-information"></i>
-  </div>
+    <i class="iconfont icon-information" aria-hidden="true"></i>
+  </button>
   <Modal v-model:visible="thisState.visible" :title="editor.lang('titleData')" :footer="false">
     <div class="detail-content">
       <template v-for="data in props.dataInfo.details" :key="data.label">
@@ -71,6 +71,9 @@
     justify-content: center;
     align-items: center;
     height: 28px;
+    border: 0;
+    color: inherit;
+    font: inherit;
     background: #3a3a3e;
     flex-direction: row;
     cursor: pointer;

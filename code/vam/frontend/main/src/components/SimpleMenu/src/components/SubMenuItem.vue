@@ -1,7 +1,13 @@
 <template>
   <li :class="getClass">
     <template v-if="!getCollapse">
-      <div :class="`${prefixCls}-submenu-title`" @click.stop="handleClick" :style="getItemStyle">
+      <div :class="`${prefixCls}-submenu-title`"
+        role="button"
+        tabindex="0"
+        :aria-expanded="opened"
+        @click.stop="handleClick"
+        @keydown.enter.self.prevent="handleClick"
+        :style="getItemStyle">
         <slot name="title"></slot>
         <Icon
           icon="eva:arrow-ios-downward-outline"

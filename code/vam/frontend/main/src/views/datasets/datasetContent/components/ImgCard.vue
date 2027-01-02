@@ -10,7 +10,9 @@
     </div>
     <div class="img">
       <div :class="getCheckboxClass" v-if="!data.lockedBy && type !== PageTypeEnum.frame">
-        <Checkbox :checked="isSelected" @change="handleSelectedChange" />
+        <!-- The checkbox of ant-design-vue 2.2 drops aria-label, so the name comes from a label -->
+        <Checkbox :id="'pick-' + data.id" :checked="isSelected" @change="handleSelectedChange" />
+        <label class="sr-only" :for="'pick-' + data.id">Select {{ data.name || data.id }}</label>
       </div>
       <div
         :class="getMaskClass"
@@ -223,10 +225,10 @@
   });
 
   const getMaskClass = computed(() => {
-    return unref(hover) ? 'mask animate-fadeIn animate-animated' : 'mask hidden';
+    return unref(hover) ? 'mask' : 'mask quiet';
   });
   const getCheckboxClass = computed(() => {
-    return unref(hover) || unref(props.isSelected) ? 'checkbox' : 'checkbox hidden';
+    return unref(hover) || unref(props.isSelected) ? 'checkbox' : 'checkbox quiet';
   });
   const handleOver = () => {
     handleTrigger(true);
@@ -355,6 +357,29 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+
+      // Not seen until the pointer or the keyboard is on the card, but always there for the Tab key
+      .mask,
+      .checkbox {
+        transition: opacity 0.15s;
+      }
+      .quiet {
+        opacity: 0;
+      }
+      &:focus-within .quiet {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        .quiet {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mask,
+        .checkbox {
+          transition: none;
+        }
+      }
 
       .checkbox {
         position: absolute;

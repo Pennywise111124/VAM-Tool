@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
 <style>
 .vam-side.vam-menu { position: fixed; z-index: 950; inset: auto; width: 250px; max-height: calc(100vh - 16px); padding: 6px 8px 8px; box-sizing: border-box; border: 1px solid #57575c; border-radius: 6px; background: #2b2a2e; box-shadow: 0 6px 24px #0008; }
 .vam-side.vam-menu header { display: flex; align-items: center; gap: 6px; height: 24px; margin-bottom: 4px; font-size: 13px; }
-.vam-side.vam-menu header small { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.vam-side.vam-menu header small { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .vam-side.vam-menu header .dot { flex: none; margin: 0; }
 .vam-side.vam-menu header button { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; font-size: 17px; line-height: 1; }
 </style>

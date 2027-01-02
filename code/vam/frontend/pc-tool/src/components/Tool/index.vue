@@ -2,8 +2,8 @@
     <VamRail v-if="editor.bsState.vamMessage && editor.vam?.task" cloud :editor="editor" :on-tool="onTool">
         <template #foot>
             <Setting :config="{ noAnnotate: true }">
-                <template #titleInfo><span class="item" title="Info"><i class="iconfont icon-xinxi"></i></span></template>
-                <template #titleSetting><span class="item" title="Settings"><i class="iconfont icon-xianshi"></i></span></template>
+                <template #titleInfo><button type="button" class="item" title="Info" aria-label="Info"><i class="iconfont icon-xinxi"></i></button></template>
+                <template #titleSetting><button type="button" class="item" title="Display settings" aria-label="Display settings"><i class="iconfont icon-xianshi"></i></button></template>
             </Setting>
         </template>
     </VamRail>

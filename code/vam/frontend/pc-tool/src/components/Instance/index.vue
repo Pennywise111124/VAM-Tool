@@ -48,6 +48,10 @@
                                 </div>
                                 <template #header>
                                     <span
+                                        role="button"
+                                        tabindex="0"
+                                        :aria-pressed="!item.isModel && item.classId == editor.state.currentClass"
+                                        @keydown.enter.exact.stop.prevent="onClassTool('clickHeader', item)"
                                         @click="onClassTool('clickHeader', item)"
                                         :class="
                                             !item.isModel &&
@@ -72,28 +76,32 @@
                                     </span>
                                 </template>
                                 <template #extra>
-                                    <div class="extra-tool" v-show="item.data.length > 0">
+                                    <div class="extra-tool" v-show="item.data.length > 0" @keydown.enter.stop @keypress.stop>
                                         <slot name="class-tool" :ids="item.data.map((e) => e.id)"></slot>
-                                        <EditOutlined
+                                        <button
+                                            type="button"
+                                            class="icon-tool"
                                             :title="$$('title-edit')"
+                                            :aria-label="$$('title-edit') + ' ' + item.className"
                                             v-show="item.isModel"
                                             @click.stop="onClassTool('edit', item)"
-                                        />
-                                        <EyeOutlined
-                                            :title="$$('title-hide')"
+                                            ><EditOutlined /></button>
+                                        <button
+                                            type="button"
+                                            class="icon-tool"
+                                            :title="item.visible ? $$('title-hide') : $$('title-show')"
+                                            :aria-label="(item.visible ? $$('title-hide') : $$('title-show')) + ' ' + item.className"
                                             @click.stop="onClassTool('toggleVisible', item)"
-                                            v-if="item.visible"
-                                        />
-                                        <EyeInvisibleOutlined
-                                            :title="$$('title-show')"
-                                            @click.stop="onClassTool('toggleVisible', item)"
-                                            v-else
-                                        />
-                                        <DeleteOutlined
+                                            ><EyeOutlined v-if="item.visible" /><EyeInvisibleOutlined v-else
+                                        /></button>
+                                        <button
+                                            type="button"
+                                            class="icon-tool"
                                             :title="$$('title-delete')"
+                                            :aria-label="$$('title-delete') + ' ' + item.className"
                                             @click.stop="onClassTool('delete', item)"
                                             v-if="canEdit()"
-                                        />
+                                            ><DeleteOutlined /></button>
                                     </div>
                                 </template>
                             </a-collapse-panel>
@@ -287,12 +295,15 @@
             height: 100%;
             float: right;
             padding-right: 8px;
-            .anticon,
-            .iconfont {
-                margin-left: 6px;
-                &:hover {
-                    color: #ed4014;
-                }
+            .icon-tool {
+                width: 24px;
+                height: 24px;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                line-height: 1;
+                vertical-align: middle;
+                cursor: pointer;
             }
         }
 

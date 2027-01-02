@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
-    <div class="vam-keys" @click.self="$emit('close')">
-      <section role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="vam-keys" @click.self="$emit('close')" @keydown.tab.prevent="closer?.focus()">
+      <section tabindex="-1" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
         <header>
           <h2>Keyboard shortcuts</h2>
           <p>Press <kbd>?</kbd> to open or close this window.</p>
@@ -26,18 +26,22 @@
   </Teleport>
 </template>
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { EditorKind, USES, caps, helpOf } from './commands';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { EditorKind, USES, caps, helpOf, usingTab } from './commands';
 import { icons } from './icons';
 
 const props = defineProps<{ kind: EditorKind }>();
 defineEmits<{ (e: 'close'): void }>();
 const groups = helpOf(props.kind);
 const closer = ref<HTMLButtonElement>();
+/** Close is the only control here, so Tab stays on it. After closing, the focus goes back to where it was. */
+const before = document.activeElement as HTMLElement | null;
 onMounted(() => closer.value?.focus());
+onBeforeUnmount(() => usingTab() && before?.isConnected && before.focus());
 </script>
 <style>
 .vam-keys { position: fixed; inset: 0; z-index: 13000; display: grid; place-items: center; padding: 20px; background: #071320b8; font: 14px/1.45 'Segoe UI', sans-serif; }
+.vam-keys section:focus { outline: 0; }
 .vam-keys section { width: min(1040px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 22px 26px 26px; border-radius: 14px; background: #f5f9fb; color: #17354c; box-shadow: 0 20px 70px #0008; }
 .vam-keys header { display: flex; align-items: baseline; gap: 16px; }
 .vam-keys h2 { margin: 0; color: inherit; font-size: 21px; font-weight: 650; }

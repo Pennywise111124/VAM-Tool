@@ -8,10 +8,10 @@
                 <Setting :config="config" />
             </template>
             <slot v-if="$slots.titleInfo" name="titleSetting"></slot>
-            <span v-else class="item" title=""
+            <button v-else type="button" class="item"
                 ><i class="iconfont icon-xianshi"></i
                 ><span class="title">{{ $$('btn_setting') }}</span>
-            </span>
+            </button>
         </a-tooltip>
 
         <a-tooltip
@@ -25,9 +25,9 @@
                 <Info />
             </template>
             <slot v-if="$slots.titleInfo" name="titleInfo"></slot>
-            <span v-else class="item" title="">
+            <button v-else type="button" class="item">
                 <i class="iconfont icon-xinxi"></i><span class="title">{{ $$('btn_msg') }}</span>
-            </span>
+            </button>
         </a-tooltip>
     </div>
 </template>
@@ -64,6 +64,7 @@
 
         .item {
             width: 38px;
+            border: 0;
             font-size: 12px;
             border-radius: 4px;
             background: #1e1f22;

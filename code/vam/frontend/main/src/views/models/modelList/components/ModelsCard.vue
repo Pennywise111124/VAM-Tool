@@ -1,6 +1,15 @@
 <template>
   <div :class="`${prefixCls}`">
-    <div v-for="(item, index) in currentList" :key="index" class="card" @click="handleRouter(item)">
+    <div
+      v-for="(item, index) in currentList"
+      :key="index"
+      class="card"
+      role="link"
+      tabindex="0"
+      :aria-label="item.name"
+      @click="handleRouter(item)"
+      @keydown.enter="handleRouter(item)"
+    >
       <div class="card__header">
         <div
           class="card__header--type"
@@ -9,7 +18,7 @@
         >
           {{
             item.datasetType == datasetTypeEnum.IMAGE
-              ? t('business.dataset.image')
+              ? datasetTypeFormater.IMAGE
               : t('business.ontology.modal.datasetType.lidar')
           }}
         </div>
@@ -66,6 +75,7 @@
   import LidarModelImg from '/@/assets/images/models/lidarModel.png';
   // 接口
   import { ModelListItem } from '/@/api/business/model/modelsModel';
+  import { datasetTypeFormater } from '/@/utils/formatter/dataset';
   import { datasetTypeEnum } from '/@/api/business/model/datasetModel';
 
   const { prefixCls } = useDesign('modelsCard');
@@ -154,11 +164,11 @@
           border-radius: 4px;
 
           &.image {
-            background: #fcb17a;
+            background: #8a4b12;
           }
 
           &.lidar {
-            background: #86affe;
+            background: #2f5fb3;
           }
         }
       }
@@ -202,14 +212,14 @@
 
         & > div {
           font-size: 12px;
-          color: #57ccef;
+          color: #087568;
 
           display: flex;
           justify-content: center;
           align-items: center;
           height: 22px;
           padding: 4px 8px;
-          border: 1px solid #57ccef;
+          border: 1px solid #087568;
           border-radius: 40px;
         }
       }
@@ -229,11 +239,11 @@
         border-radius: 4px;
 
         &.image {
-          background: #fcb17a;
+          background: #8a4b12;
         }
 
         &.lidar {
-          background: #86affe;
+          background: #2f5fb3;
         }
       }
     }

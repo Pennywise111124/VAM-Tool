@@ -168,17 +168,17 @@
           .ant-btn-default {
             height: 36px;
             padding: 0px 10px !important;
-            border-color: #60a9fe !important;
+            border-color: #087568 !important;
             border-radius: 8px !important;
             font-size: 14px !important;
             line-height: 16px !important;
-            color: #60a9fe !important;
+            color: #087568 !important;
           }
 
           .ant-btn-primary {
             height: 36px;
             padding: 0px 10px !important;
-            border-color: #60a9fe !important;
+            border-color: #087568 !important;
             border-radius: 8px !important;
             font-size: 14px !important;
             line-height: 16px !important;

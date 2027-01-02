@@ -5,7 +5,7 @@ export const datasetTypeFormater = {
 };
 
 export const datasetTypeColorFormater = {
-  LIDAR_FUSION: '#86AFFE',
-  LIDAR_BASIC: '#57CCEF',
-  IMAGE: '#FCB17A',
+  LIDAR_FUSION: '#2F5FB3',
+  LIDAR_BASIC: '#087568',
+  IMAGE: '#8A4B12',
 };

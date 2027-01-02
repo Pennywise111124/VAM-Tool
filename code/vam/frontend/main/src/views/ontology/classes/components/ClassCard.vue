@@ -53,14 +53,16 @@
           <span>{{ getDate(item.createdAt) }}</span>
         </div>
       </div>
-      <div v-if="!hasBorder" class="card__mask animate-fadeIn animate-animated">
+      <div v-if="!hasBorder" class="card__mask">
         <div class="delete">
-          <EllipsisOutlined style="color: #aaa" />
+          <button type="button" class="more" :aria-label="'Actions for ' + item.name" title="More actions">
+            <EllipsisOutlined />
+          </button>
           <div class="action-list">
-            <div class="item" @click.stop="handleDelete(item)">
+            <button type="button" class="item" @click.stop="handleDelete(item)">
               <img class="ml-2 mr-3" :src="deleteSvg" alt="" />
               <span class="text-lg">{{ t('common.delText') }}</span>
-            </div>
+            </button>
           </div>
         </div>
         <div class="btn">
@@ -322,7 +324,9 @@
       }
 
       .card__mask {
-        display: none;
+        display: flex;
+        opacity: 0;
+        transition: opacity 0.15s;
         align-items: flex-end;
         justify-content: center;
         position: absolute;
@@ -336,8 +340,8 @@
 
         .delete {
           position: absolute;
-          width: 24px;
-          height: 24px;
+          width: 32px;
+          height: 32px;
           right: 10px;
           top: 10px;
           display: flex;
@@ -348,7 +352,18 @@
           border-radius: 4px;
           cursor: pointer;
 
-          &:hover {
+          .more {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #5c5c61;
+            cursor: pointer;
+          }
+
+          &:hover,
+          &:focus-within {
             .action-list {
               display: block;
             }
@@ -360,7 +375,7 @@
             width: 160px;
             height: 48px;
             right: 6px;
-            top: 22px;
+            top: 30px;
             padding: 6px 0;
             background: #fff;
             box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
@@ -369,6 +384,9 @@
 
             .item {
               cursor: pointer;
+              padding: 0;
+              border: 0;
+              background: transparent;
               width: 160px;
               height: 36px;
               line-height: 36px;
@@ -403,14 +421,25 @@
             border-radius: 6px;
           }
           .push {
-            background-color: #fcb17a;
+            background-color: #8a4b12;
           }
         }
       }
 
-      &:hover {
+      &:hover,
+      &:focus-within {
         .card__mask {
-          display: flex;
+          opacity: 1;
+        }
+      }
+      @media (hover: none) {
+        .card__mask {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card__mask {
+          transition: none;
         }
       }
     }

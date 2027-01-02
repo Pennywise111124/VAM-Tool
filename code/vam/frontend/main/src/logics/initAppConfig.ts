@@ -28,6 +28,8 @@ export function initAppConfigStore() {
   const appStore = useAppStore();
   let projCfg: ProjectConfig = Persistent.getLocal(PROJ_CFG_KEY) as ProjectConfig;
   projCfg = deepMerge(projectSetting, projCfg || {});
+  // A browser that was here before still keeps the old main colour, which was too pale to read.
+  if (projCfg.themeColor?.toLowerCase() === '#60a9fe') projCfg.themeColor = primaryColor;
   const darkMode = appStore.getDarkMode;
   const {
     colorWeak,

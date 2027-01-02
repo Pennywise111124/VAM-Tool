@@ -50,16 +50,16 @@
 
     <div class="wrapper">
       <div class="actions" v-if="props.pageType != PageTypeEnum.frame">
-        <Dropdown placement="bottomLeft">
-          <div class="actionSelect">
-            <div class="label">
+        <Dropdown placement="bottomLeft" trigger="click">
+          <button type="button" class="actionSelect">
+            <span class="label">
               <span class="count">{{ selectedList.length }}</span>
               <span class="tips">
                 Selected
                 <Icon icon="ri:arrow-down-s-fill" />
               </span>
-            </div>
-          </div>
+            </span>
+          </button>
           <template #overlay>
             <Menu>
               <template
@@ -83,7 +83,7 @@
                     "
                   >
                     <div class="action-item">
-                      <Icon v-if="item.icon" style="color: #57ccef" size="20" :icon="item.icon" />
+                      <Icon v-if="item.icon" style="color: #087568" size="20" :icon="item.icon" />
                       <img width="20" height="20" v-if="item.img" :src="item.img" alt="" />
                       <span style="display: inline-block; margin-left: 5px">{{ item.text }} </span>
                     </div>
@@ -122,7 +122,7 @@
               step="4"
             />
           </div>
-          <SvgIcon @click="cardResetWidth" class="cursor-pointer" name="screen" />
+          <button type="button" class="icon-button" aria-label="Reset the card size" title="Reset the card size" @click="cardResetWidth"><SvgIcon name="screen" /></button>
         </div>
 
         <UnLock @fetchList="reloadList" />
@@ -130,14 +130,11 @@
         <div class="view-tag mr-2" v-if="dataId">
           <Icon icon="mdi:filter-minus" />
           Filtering by selected data
-          <Icon icon="material-symbols:close" class="cursor-pointer" @click="handleDeleteDataId" />
+          <button type="button" class="icon-button" aria-label="Remove this filter" title="Remove this filter" @click="handleDeleteDataId"><Icon icon="material-symbols:close" /></button>
         </div>
-        <div
-          class="bg-white h-28px w-36px text-center leading-7 rounded cursor-pointer"
-          @click="reloadList"
-        >
+        <button type="button" class="icon-button bg-white" aria-label="Reload" title="Reload" @click="reloadList">
           <SvgIcon name="reload" />
-        </div>
+        </button>
       </div>
     </div>
   </div>

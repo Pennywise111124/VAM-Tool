@@ -33,7 +33,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      color: #60a9fe;
+      color: #1f4e8c;
     }
   }
 </style>

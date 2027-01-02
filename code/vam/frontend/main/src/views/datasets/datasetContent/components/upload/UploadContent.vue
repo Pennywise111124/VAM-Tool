@@ -50,7 +50,7 @@
         </Form>
         <Button
           type="primary"
-          style="background: #60a9fe; border-radius: 8px"
+          style="background: #087568; border-radius: 8px"
           @click="handleSubmit"
           :loading="isLoading"
         >
@@ -179,7 +179,7 @@
         .icon {
           // position: relative;
           // top: 3px;
-          color: #57ccef;
+          color: #087568;
         }
 
         .text {
@@ -188,10 +188,10 @@
           line-height: 20px;
           color: #666666;
           .highlight {
-            color: #60a9fe;
+            color: #087568;
             cursor: pointer;
             &:hover {
-              color: #60a9fe;
+              color: #087568;
             }
           }
         }
@@ -202,7 +202,7 @@
         height: 208px;
 
         background: #f9fcff;
-        border: 1px dashed #60a9fe;
+        border: 1px dashed #087568;
         border-radius: 10px;
 
         .ant-upload-btn {
@@ -225,7 +225,7 @@
                 color: #333333;
 
                 &:last-child {
-                  color: #60a9fe;
+                  color: #087568;
                 }
               }
             }

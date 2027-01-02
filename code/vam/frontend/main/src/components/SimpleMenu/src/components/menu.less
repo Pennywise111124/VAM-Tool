@@ -220,13 +220,11 @@
       &-active:not(.@{menu-prefix-cls}-submenu) {
         z-index: 2;
         color: @primary-color;
-        background-color: #60A9FE;
-        // background: linear-gradient(135deg, #57ccef 0%, #86e5c9 100%);
+        background-color: @primary-color;
         color: white;
         border-radius: 6px;
-        .@{menu-svg-icon}{
-          /* stylelint-disable */
-          stroke: white;
+        .@{menu-svg-icon} {
+          filter: brightness(0) invert(1);
         }
 
         .light-border();
@@ -246,9 +244,6 @@
       }
       > li.@{menu-prefix-cls}-item-active,
       .@{menu-prefix-cls}-submenu-active {
-        .@{menu-svg-icon}{
-          stroke: white;
-        }
         position: relative;
         // background-color: fade(@primary-color, 5);
 

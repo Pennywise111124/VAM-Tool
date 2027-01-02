@@ -1,15 +1,14 @@
 <template>
   <div :class="`${prefixCls}`">
-    <div
+    <button
+      type="button"
       class="mr-2 leading-7 text-center bg-white rounded cursor-pointer h-28px w-36px"
-      @click="
-        () => {
-          openModal();
-        }
-      "
+      :aria-label="t('business.datasetContent.unLock.forceUnlock')"
+      :title="t('business.datasetContent.unLock.forceUnlock')"
+      @click="openModal()"
     >
-      <Icon icon="ri:lock-unlock-fill" color="#AAAAAA" />
-    </div>
+      <Icon icon="ri:lock-unlock-fill" color="#5c5c61" />
+    </button>
     <BasicModal
       wrapClassName="unlock__modal"
       :width="500"

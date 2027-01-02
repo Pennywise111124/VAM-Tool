@@ -48,6 +48,7 @@
   import { useInjectBSEditor } from '../context';
   import type { IMask } from './VamMasks';
   import { Mask, crosses } from '../../../../shared/mask';
+  import { onControl } from '../../../../shared/commands';
   import { LOCKED, Locks } from '../../../../shared/locks';
   import type { Notes } from '../../../../shared/attributes';
   import { objectColor, textOn } from '../../../../shared/colors';
@@ -316,6 +317,7 @@
   function shortcuts(e: KeyboardEvent) {
     if (!visible.value || e.altKey || e.isComposing || (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable=true]')) return;
     if(e.code==='Space' && !e.ctrlKey && !e.metaKey) {
+      if (onControl(e)) return;
       e.preventDefault(); e.stopImmediatePropagation(); space.value=true; return;
     }
     const key = e.key.toLowerCase();

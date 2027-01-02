@@ -40,7 +40,7 @@
         </Form>
       </div>
       <div v-if="!props.isDisabled" class="editor__add" @click="handleAdd">
-        <Icon style="color: #57ccef" icon="ic:baseline-add" size="20" />
+        <Icon style="color: #087568" icon="ic:baseline-add" size="20" />
         {{ t('common.addText') }}
       </div>
     </div>

@@ -12,7 +12,7 @@
         <div class="quick" role="group" aria-label="Quick comments">
           <button v-for="q in quick" :key="q" type="button" @click="fill(q)">{{ q }}</button>
         </div>
-        <textarea ref="input" v-model.trim="comment" placeholder="What needs to change?" @keydown.ctrl.enter.prevent.stop="create"></textarea>
+        <textarea ref="input" v-model.trim="comment" aria-label="What needs to change?" placeholder="What needs to change?" @keydown.ctrl.enter.prevent.stop="create"></textarea>
         <button class="accent" :disabled="!comment" @click="create">Report issue</button>
         <button @click="anchor=null; comment=''">Cancel</button>
       </template>
@@ -38,7 +38,7 @@
       <p v-else-if="unfinished">Close the issues before you approve.</p>
       <button class="accent" :disabled="unfinished || !!comment" @click="decide('approve')">{{ round===1?'Approve review 1':'Accept' }}</button>
       <p v-if="!canReturn">To return the task, report an issue in this round.</p>
-      <textarea v-else v-model.trim="reason" placeholder="Reason for returning"></textarea>
+      <textarea v-else v-model.trim="reason" aria-label="Reason for returning" placeholder="Reason for returning"></textarea>
       <button :disabled="!canReturn || !reason || !!comment" @click="decide('return')">Return task</button>
     </fieldset>
     </div>

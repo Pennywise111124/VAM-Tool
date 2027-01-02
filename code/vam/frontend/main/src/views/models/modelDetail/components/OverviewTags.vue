@@ -53,7 +53,7 @@
     height: 32px;
     font-size: 14px;
     line-height: 16px;
-    color: #57ccef;
+    color: #087568;
     overflow: hidden;
     margin-left: 10px;
     margin-right: 20px;
@@ -66,7 +66,7 @@
       width: auto;
       height: 100%;
       margin-left: 10px;
-      border: 1px solid #57ccef;
+      border: 1px solid #087568;
       border-radius: 40px;
       // background-color: #f0fafe;
 
@@ -77,7 +77,7 @@
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        border: 1px solid #57ccef;
+        border: 1px solid #087568;
         transform: translateX(-1px);
       }
 

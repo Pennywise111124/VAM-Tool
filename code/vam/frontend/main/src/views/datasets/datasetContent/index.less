@@ -1,10 +1,26 @@
 @prefix-cls: ~'@{namespace}-datasetContent';
 .@{prefix-cls} {
   display: flex;
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    &.bg-white {
+      background-color: #fff;
+    }
+  }
   .view-tag {
     padding-left: 8px;
     display: inline-flex;
-    background-color: #60a9fe;
+    background-color: #087568;
     color: white;
     align-items: center;
     background: url('../../../assets/images/dataset/filter-bg.png');
@@ -122,16 +138,17 @@
         position: relative;
         padding: 6px 16px;
         display: inline-block;
-        border: 1px solid #57ccef;
+        border: 1px solid @primary-color;
         box-sizing: border-box;
         border-radius: 8px;
         background: #fff;
+        cursor: pointer;
         :global(.action-item) {
           display: inline-flex;
           align-items: center;
         }
         .label {
-          color: #57ccef;
+          color: @primary-color;
           .count {
             display: inline-block;
             margin-right: 4px;
@@ -225,7 +242,7 @@
             font-size: 18px;
             line-height: 36px;
             margin: 0 9px;
-            color: #57ccef;
+            color: #087568;
             vertical-align: middle;
           }
         }
@@ -368,7 +385,7 @@
       .back-btn {
         // margin-left: 5px;
         // background: #e6f7fd;
-        color: #57ccef;
+        color: #087568;
         border-radius: 6px;
         width: 76px;
         height: 28px;

@@ -125,14 +125,16 @@ function escape(event: KeyboardEvent) {
 .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
 .filters label { min-width: 0; }
 /* Three classes, to win over the inputs of .vam-side */
-.results-bar.results-bar.results-bar :is(input, select, button) { box-sizing: border-box; min-width: 0; height: 26px; padding: 0 6px; border: 1px solid #57575c; border-radius: 4px; background: #1e1f22; color: #fff; font: inherit; }
+.results-bar.results-bar.results-bar :is(input, select, button) { box-sizing: border-box; min-width: 0; height: 26px; padding: 0 6px; border: 1px solid #8e8e98; border-radius: 4px; background: #1e1f22; color: #fff; font: inherit; }
 .results-bar.results-bar.results-bar .filters :is(input, select) { display: block; width: 100%; height: 24px; }
 .actions input { flex: 1 1 0; }
 .results-bar button { cursor: pointer; }
 .results-bar.results-bar.results-bar .actions button { flex: 0 0 26px; padding: 0; border-color: transparent; background: transparent; color: #bec1ca; }
 .actions svg { display: block; margin: auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .results-bar.results-bar.results-bar :is(button:hover, .actions button[aria-pressed='true']) { background: #4a494f; color: #fff; }
+.results-bar.results-bar.results-bar .actions button[aria-pressed='true'] { box-shadow: inset 0 -2px #57ccef; }
 .results-bar.results-bar.results-bar .actions button.active { color: #57ccef; }
+.results-bar input::placeholder { color: #a9abb3; opacity: 1; }
 .results-bar :focus-visible { outline: 2px solid #ffce76; outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .results-bar * { transition: none; animation: none; }

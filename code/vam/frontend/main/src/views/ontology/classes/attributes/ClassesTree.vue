@@ -179,7 +179,7 @@
             .root,
             .attributes,
             .options {
-              color: #57ccef;
+              color: #087568;
               border: 1px solid transparent;
             }
           }
