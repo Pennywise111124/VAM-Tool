@@ -64,9 +64,9 @@ const rows = [toRow({ name: 'A', type: 'select' }), toRow({ name: 'a', type: 'te
 check('báo lỗi theo từng hàng', Object.keys(problemsOf(rows)).length === 2, problemsOf(rows));
 check('xem trước bỏ hàng chưa đủ', toPreview(rows).length === 1);
 
-const report = { valid: true, tasks: [{ source_task: 7, task_id: null, kind: 'box3d' }], labels: 2, masks: 0, errors: [] as any[], warnings: [{ task: 99, id: 'a17', frame: 41, message: 'Both flags are true' }], unsupported: [{ task: 8, kind: 'lane', reason: 'Not yet' }] };
+const report = { valid: true, tasks: [{ source_task: 7, task_id: null, kind: 'box3d' }], labels: 2, masks: 0, errors: [] as any[], warnings: [{ task: 99, id: 'a17', track: 'xe-17', frame: 41, message: 'Both flags are true' }], unsupported: [{ task: 8, kind: 'lane', reason: 'Not yet' }] };
 check('tóm tắt gói', summary(report) === '1 task (3D), 2 labels.', summary(report));
-check('phần bị bỏ qua hiện trước cảnh báo', listsOf(report).map((l) => l.lines[0]).join('|') === 'Task 8, HD Map: Not yet|label a17, frame 41: Both flags are true', listsOf(report));
+check('phần bị bỏ qua hiện trước cảnh báo', listsOf(report).map((l) => l.lines[0]).join('|') === 'Task 8, HD Map: Not yet|label a17, track xe-17, frame 41: Both flags are true', listsOf(report));
 report.errors = Array.from({ length: 50 }, (_, n) => ({ task: 7, id: 'b' + n, message: 'x' }));
 check('lỗi đứng đầu, chỉ hiện 20 dòng nhưng đếm đủ', listsOf(report)[0].total === 50 && listsOf(report)[0].lines.length === 20 && listsOf(report)[0].lines[0] === 'Task 7, label b0: x');
 

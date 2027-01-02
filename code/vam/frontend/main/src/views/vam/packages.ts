@@ -25,7 +25,7 @@ export function summary({ tasks, labels }: Report) {
 
 /** The task number of a warning is the one the server tried out, which nobody can look up. */
 function lineOf(e: Finding, withTask: boolean) {
-  const where = [withTask && e.task != null && 'Task ' + e.task, e.id && 'label ' + e.id, !e.id && e.kind && (KINDS[e.kind] || e.kind), e.frame != null && 'frame ' + e.frame];
+  const where = [withTask && e.task != null && 'Task ' + e.task, e.id && 'label ' + e.id, e.track && 'track ' + e.track, !e.id && e.kind && (KINDS[e.kind] || e.kind), e.frame != null && 'frame ' + e.frame];
   return [where.filter(Boolean).join(', '), e.message || e.reason].filter(Boolean).join(': ');
 }
 

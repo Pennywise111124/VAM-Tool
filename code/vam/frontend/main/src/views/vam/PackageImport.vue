@@ -84,6 +84,9 @@
       if (input.value) input.value.value = '';
       emit('imported');
     } catch (e) {
+      // The check no longer holds, so the package has to be chosen and checked again.
+      if (input.value) input.value.value = '';
+      report.value = zip = undefined;
       error.value = e instanceof VamError && e.uncertain
         ? 'The result is unknown. Open the tasks before you try again. A package cannot be imported twice into the same sequence.'
         : refused(e);

@@ -163,7 +163,7 @@ Danh sách gồm 36 ý tưởng ban đầu, 13 ý tưởng nhóm G và 10 chức
 | H6 | Nối track của hai việc kề nhau | Có, đã qua bài thử máy chủ. Gợi ý theo vị trí, quản lý chọn, không sửa nhãn |
 | H7 | Thuộc tính bắt buộc, đánh dấu khung hỏng | Chưa có |
 | H8 | Hướng dẫn gán ngay trong trang vẽ | Chưa có |
-| H9 | Nút nhập gói trên trang dự án | Chưa có, TC-12 |
+| H9 | Nút nhập gói trên trang dự án | Đã có, kiểm tra trước khi ghi. Phần sửa nhãn sau khi nhập của TC-12 chưa thử trên giao diện |
 | H10 | Buộc đổi mật khẩu lần đầu | Có từ V13, TC-01 |
 
 ## Quy tắc chấm và phạm vi thử nghiệm
