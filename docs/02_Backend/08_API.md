@@ -184,7 +184,7 @@ Ví dụ dùng bản sao ở chế độ interpolate với hai mốc 40 và 42. 
 
 Mỗi ví dụ dùng bản sao nhiệm vụ đang gán ở task_rev 2, đã cấp khóa riêng. Sau PATCH thành công, task_rev là 3 và các nhãn mới có rev 1. Các mã khóa chỉ minh họa. Không dùng lại giữa nhiệm vụ. Tất cả PATCH dưới đây gọi `/tasks/{t}/annotations`.
 
-Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md). `active_ms` là thời gian thao tác, số nguyên từ 0. `model_version` bắt buộc khi `source` là `ai` hoặc `ai_edited`, không được có khi `source` là `manual`. Nhãn `ai` được sửa thì máy chủ đổi nguồn thành `ai_edited` và giữ phiên bản mô hình.
+Mỗi phần tử của `ops` có thêm hai trường tùy chọn theo [mục 16](../07_AI_QC/16_Tu_dong_hoa.md). `active_ms` là thời gian thao tác, số nguyên từ 0, đặt ở lệnh đầu của mỗi nhãn. Không gửi thì máy chủ ghi là chưa đo, khác với 0. `model_version` bắt buộc khi `source` là `ai` hoặc `ai_edited`, không được có khi `source` là `manual`. Nhãn `ai` được sửa thì máy chủ đổi nguồn thành `ai_edited` và giữ phiên bản mô hình.
 
 ### Việc 13 · Tải mặt nạ rồi gắn vào nhãn
 

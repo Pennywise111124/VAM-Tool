@@ -16,6 +16,8 @@
 
 `kiem_tra_nhap.ts` kiểm tra chữ góp ý chưa gửi được giữ riêng cho từng người trên cùng một tab. Bài này cần thêm `vue@3.2`.
 
+`kiem_tra_thoi_gian.ts` kiểm tra đồng hồ thời gian thao tác ở `frontend/shared/worktime.ts`: bỏ lúc dừng tay và rời tab, chia cho nhiều nhãn, lưu hỏng rồi gửi lại, nét tô mặt nạ. Bài này cần thêm các gói như bài gộp.
+
 Chạy từ thư mục `code`, cần Docker:
 
 ```powershell

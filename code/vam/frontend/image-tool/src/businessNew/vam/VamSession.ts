@@ -22,6 +22,7 @@ import { IMAGE_KINDS, ImageKind, Keyframe, kindOf, measure, nearest, toAttrs, to
 import { Definition, Values, fill, noted, same } from '../../../../shared/attributes';
 import { uncovered } from '../../../../shared/tracks';
 import { startAutosave } from '../../../../shared/autosave';
+import { WorkClock } from '../../../../shared/worktime';
 import { VamError, VamLease, vam, vamFile, vamMessage } from '../../../../shared/vam';
 
 const TAG_COLORS = ['#57ccef', '#b39ddb', '#ffcc80', '#a5d6a7', '#ef9a9a'];
@@ -73,6 +74,8 @@ interface IRequest {
   clientOp: string;
   taskRev: number;
   change: IChange;
+  /** Working time that the request carries */
+  times: Map<any, number>;
 }
 
 /** Everything the image tool does differently when it is opened with vamTaskId. */
@@ -105,11 +108,13 @@ export default class VamSession {
   private elsewhere: Map<string, string[]> = new Map();
   /** Label that each shape was in at the last save. A shape that was read keeps the label in its own id. */
   private homes: Map<string, string> = new Map();
+  /** Working time of each shape of a track, or of each mask */
+  private clock: WorkClock<any> = new WorkClock<any>(() => this.state.editing && !this.answering);
 
   constructor(editor: Editor, taskId: string) {
     this.editor = editor;
     this.taskId = taskId;
-    this.masks = new VamMasks(taskId);
+    this.masks = new VamMasks(taskId, this.clock);
     this.tools = new VamTools(editor, this);
     this.lease = new VamLease(taskId, (error) => this.readOnly(vamMessage(error), true));
   }
@@ -163,6 +168,15 @@ export default class VamSession {
     };
     if (this.lease.leaseId) this.editable();
     this.autosave();
+    const touch = (objects: any[]) => this.clock.touch(...objects.map((e) => () => this.timeKey(kindOf(e.className), e.userData.trackId)));
+    [Event.ANNOTATE_ADD, Event.ANNOTATE_CHANGE, Event.ANNOTATE_REMOVE].forEach((e) => this.editor.on(e, touch));
+    this.clock.start();
+  }
+  private timeKey(kind?: ImageKind, trackId?: string) {
+    return kind && trackId ? `${kind}|${trackId}` : undefined;
+  }
+  private timeKeyOf({ op, id, kind }: any, { created }: IChange) {
+    return op === 'create' ? this.timeKey(kind, created.get(id)) : this.timeKey(this.labels.get(id)?.kind, this.trackOfLabel.get(id));
   }
 
   private createFrames(): IFrame[] {
@@ -393,8 +407,10 @@ export default class VamSession {
         changed.push(object);
       });
     });
-    gone.forEach(({ object, frame }) => dataManager.removeAnnotates(object, frame));
-    fresh.forEach(({ object, frame }) => dataManager.addAnnotates(object, frame));
+    this.clock.ignore(() => {
+      gone.forEach(({ object, frame }) => dataManager.removeAnnotates(object, frame));
+      fresh.forEach(({ object, frame }) => dataManager.addAnnotates(object, frame));
+    });
     steps = gone.length + fresh.length;
     editor.mainView.updateObjectByUserData([...changed, ...fresh.map((e) => e.object)]);
     editor.mainView.updateToolStyleByClass();
@@ -628,7 +644,8 @@ export default class VamSession {
       const change = this.isBox ? this.diff() : await this.maskChange();
       if (change.ops.length > 0) {
         if (!(await this.confirm(change))) return false;
-        await this.push({ clientOp: uuid(), taskRev: this.taskRev, change });
+        const times = change.masks ? change.masks.times : this.clock.note(change.ops, (op) => this.timeKeyOf(op, change));
+        await this.push({ clientOp: uuid(), taskRev: this.taskRev, change, times });
       }
       this.markFrames();
       state.savedAt = new Date().toLocaleTimeString('en-GB');
@@ -703,6 +720,7 @@ export default class VamSession {
     }
     this.waiting = undefined;
     this.state.unconfirmed = false;
+    this.clock.sent(request.times);
     if (seen !== undefined && seen !== taskRev && seen !== answer.task_rev) throw new VamError(409, 'STALE_REV', 'Somebody else saved after this');
     this.taskRev = this.state.taskRev = answer.task_rev;
     if (change.masks) {
